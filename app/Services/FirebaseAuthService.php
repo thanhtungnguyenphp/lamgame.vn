@@ -110,6 +110,9 @@ class FirebaseAuthService
                     'kty' => 'RSA',
                     'kid' => $kid,
                     'use' => 'sig',
+                    // Firebase ID tokens are always signed with RS256. firebase/php-jwt
+                    // v6+ requires each JWK to declare "alg" in JWK::parseKeySet().
+                    'alg' => 'RS256',
                     'x5c' => [base64_encode(
                         (string) openssl_pkey_get_details(openssl_pkey_get_public($cert))['key']
                     )],

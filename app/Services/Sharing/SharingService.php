@@ -67,7 +67,9 @@ class SharingService
                     'share_percent' => $percent, 'message' => $message ?: null,
                     'terms_version' => config('sharing.terms_version'),
                     'status' => $recipient->kind === 'registered' ? 'pending' : 'awaiting_registration',
-                    'result_status' => 'pending', 'expires_at' => $this->expiresAt($ticket),
+                    'result_status' => 'pending', 'result_final' => false,
+                    'result_version' => 0, 'version' => 1,
+                    'expires_at' => $this->expiresAt($ticket),
                 ]);
                 $this->audit($share, $uid, 'share_created', ['image_sha256' => $hash]);
                 if ($possibleDuplicate) $this->audit($share, $uid, 'possible_duplicate_ticket_image', ['image_sha256' => $hash]);
@@ -214,8 +216,11 @@ class SharingService
 
     private function expiresAt(array $ticket): CarbonImmutable
     {
+        // Keep the value in the app timezone (Asia/Ho_Chi_Minh) so that, once stored
+        // through Eloquent datetime casts and re-read, isPast() compares correctly.
+        // serialise() converts to UTC ISO-8601 on output.
         $time = config("lottery.draw_times.{$ticket['region']}");
-        return CarbonImmutable::createFromFormat('Y-m-d H:i', "{$ticket['draw_date']} {$time}", 'Asia/Ho_Chi_Minh')->utc();
+        return CarbonImmutable::createFromFormat('Y-m-d H:i', "{$ticket['draw_date']} {$time}", 'Asia/Ho_Chi_Minh');
     }
 
     private function normaliseImage(UploadedFile $image): array
@@ -248,7 +253,7 @@ class SharingService
 
     private function outbox(TicketShare $share, ?string $recipientUid, string $type): void
     {
-        $version = $share->result_version;
+        $version = (int) ($share->result_version ?? 0);
         SharingOutboxEvent::firstOrCreate(['dedup_key' => implode(':', [$share->share_id, $type, $version, $recipientUid ?: 'email'])], [
             'event_id' => 'evt_' . Str::lower(Str::random(24)), 'share_id' => $share->share_id,
             'recipient_uid' => $recipientUid, 'type' => $type, 'result_version' => $version,

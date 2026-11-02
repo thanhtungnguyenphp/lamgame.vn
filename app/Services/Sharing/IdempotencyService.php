@@ -38,7 +38,7 @@ class IdempotencyService
                 'route' => $route,
                 'key_hash' => $keyHash,
                 'payload_hash' => $payloadHash,
-                'expires_at' => Carbon::now('UTC')->addDays((int) config('sharing.idempotency_days')),
+                'expires_at' => now()->addDays((int) config('sharing.idempotency_days')),
             ]);
         } catch (\Throwable) {
             // A concurrent request won the unique key. Its next retry will replay.

@@ -26,7 +26,7 @@ class SharingIdentityService
         $profile->display_name = $this->displayName($auth['name'] ?? null, $profile->display_name ?? null);
         $profile->email_hash = $this->emailHash($email);
         $profile->email_encrypted = Crypt::encryptString($email);
-        $profile->email_verified_at = Carbon::now('UTC');
+        $profile->email_verified_at = now();
         $profile->save();
         $this->claimInvitations($profile);
         return $profile;
@@ -66,7 +66,7 @@ class SharingIdentityService
             'email_encrypted' => isset($email) ? Crypt::encryptString($email) : null,
             'kind' => $recipient ? 'registered' : 'email_invitation',
             'display_label' => $label,
-            'expires_at' => Carbon::now('UTC')->addMinutes((int) config('sharing.recipient_token_minutes')),
+            'expires_at' => now()->addMinutes((int) config('sharing.recipient_token_minutes')),
         ]);
 
         return [
@@ -84,7 +84,7 @@ class SharingIdentityService
             throw new SharingException('recipient_token_expired', 422);
         }
         if ($token->recipient_uid && $this->isBlocked($senderUid, $token->recipient_uid)) throw new SharingException('blocked', 403);
-        $token->update(['used_at' => Carbon::now('UTC')]);
+        $token->update(['used_at' => now()]);
         return $token;
     }
 

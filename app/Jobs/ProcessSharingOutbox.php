@@ -48,15 +48,31 @@ class ProcessSharingOutbox implements ShouldQueue
         $title = $type === 'share_invitation' ? 'Bạn có lời mời chia sẻ mới' : ($type === 'share_result' ? 'Kết quả vé chia sẻ đã cập nhật' : 'Lời mời chia sẻ đã cập nhật');
         $body = 'Mở Lotto Live để xem chi tiết.';
         $success = true;
+
+        // Tokens already delivered on a previous attempt must never be pushed
+        // again. Without this, every retry (and the 5-minute maintain re-dispatch
+        // of pending events) re-sends to devices that already received the push,
+        // which is the cause of the notification spam.
+        $delivered = collect($event->delivered_tokens ?? []);
+
         foreach (SharingDevice::where('firebase_uid', $event->recipient_uid)->get() as $device) {
+            $tokenHash = hash('sha256', $device->fcm_token);
+            if ($delivered->contains($tokenHash)) continue;
+
             $delivery = $fcm->sendToTokenDetailed($device->fcm_token, ['title' => $title, 'body' => $body], [
                 'type' => $type, 'share_id' => (string) $event->share_id,
                 'event_id' => (string) $event->event_id, 'result_version' => (string) $event->result_version,
             ]);
-            if ($delivery === 'invalid') $device->delete();
-            $success = $delivery !== 'failed' && $success;
+            if ($delivery === 'invalid') { $device->delete(); continue; }
+            if ($delivery === 'failed') { $success = false; continue; }
+            $delivered->push($tokenHash);
         }
-        $event->update(['status' => $success ? 'sent' : 'pending', 'sent_at' => $success ? now() : null, 'attempts' => $event->attempts + 1]);
+        $event->update([
+            'status' => $success ? 'sent' : 'pending',
+            'sent_at' => $success ? now() : null,
+            'attempts' => $event->attempts + 1,
+            'delivered_tokens' => $delivered->unique()->values()->all(),
+        ]);
         if (!$success) $this->release(60);
     }
 

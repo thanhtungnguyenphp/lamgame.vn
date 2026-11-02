@@ -17,12 +17,12 @@ return [
     |--------------------------------------------------------------------------
     | Set these in .env. If FIREBASE_WEB_API_KEY is empty, FCM web is disabled.
     */
-    'web' => env('FIREBASE_WEB_API_KEY') ? [
-        'apiKey'            => env('FIREBASE_WEB_API_KEY'),
-        'authDomain'        => env('FIREBASE_WEB_AUTH_DOMAIN'),
+    'web' => env('LOTTO_LIVE_FIREBASE_WEB_API_KEY', env('FIREBASE_WEB_API_KEY')) ? [
+        'apiKey'            => env('LOTTO_LIVE_FIREBASE_WEB_API_KEY', env('FIREBASE_WEB_API_KEY')),
+        'authDomain'        => env('LOTTO_LIVE_FIREBASE_AUTH_DOMAIN', env('FIREBASE_WEB_AUTH_DOMAIN')),
         'projectId'         => env('FIREBASE_PROJECT_ID', 'lotto-live-vn'),
-        'messagingSenderId' => env('FIREBASE_WEB_MESSAGING_SENDER_ID'),
-        'appId'             => env('FIREBASE_WEB_APP_ID'),
+        'messagingSenderId' => env('LOTTO_LIVE_FIREBASE_MESSAGING_SENDER_ID', env('FIREBASE_WEB_MESSAGING_SENDER_ID')),
+        'appId'             => env('LOTTO_LIVE_FIREBASE_APP_ID', env('FIREBASE_WEB_APP_ID')),
         'vapidKey'          => env('FIREBASE_WEB_VAPID_KEY'),
     ] : null,
 
@@ -37,7 +37,7 @@ return [
     | backwards-compatible fallback.
     |
     */
-    'identity_toolkit_api_key' => env('FIREBASE_IDENTITY_TOOLKIT_API_KEY', env('FIREBASE_WEB_API_KEY')),
+    'identity_toolkit_api_key' => env('FIREBASE_IDENTITY_TOOLKIT_API_KEY', env('LOTTO_LIVE_FIREBASE_WEB_API_KEY', env('FIREBASE_WEB_API_KEY'))),
 
     /*
     |--------------------------------------------------------------------------
