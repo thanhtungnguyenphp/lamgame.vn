@@ -11,6 +11,13 @@ use Webkul\Shop\Http\Controllers\SearchController;
 use Webkul\Shop\Http\Controllers\SubscriptionController;
 
 /**
+ * Lotto Live — Account Deletion page (Google Play requirement).
+ * Must be declared BEFORE the generic page/{slug} CMS route.
+ */
+Route::get('page/chinh-sach-bao-mat-lotto-live', fn() => view('lamgame.pages.legal.lotto-privacy'))
+    ->name('legal.lotto-privacy');
+
+/**
  * CMS pages.
  */
 Route::get('page/{slug}', [PageController::class, 'view'])

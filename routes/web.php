@@ -95,6 +95,9 @@ Route::get('chinh-sach-hoan-tien', fn() => view('lamgame.pages.legal.refund'))->
 Route::get('dieu-khoan-marketplace', fn() => view('lamgame.pages.legal.marketplace'))->name('legal.marketplace');
 Route::get('dieu-khoan-ai', fn() => view('lamgame.pages.legal.ai-terms'))->name('legal.ai-terms');
 
+// Lotto Live app — Privacy Policy & Account Deletion (Google Play requirement)
+Route::get('page/chinh-sach-bao-mat-lotto-live', fn() => view('lamgame.pages.legal.lotto-privacy'))->name('legal.lotto-privacy');
+
 // ============================================================================
 // PILLAR PAGES — Topic Clusters
 // ============================================================================
