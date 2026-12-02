@@ -63,7 +63,7 @@ Route::get('collection/{slug}', [App\Http\Controllers\CollectionController::clas
 // Contact routes
 // AI Tools / Subscription
 Route::get('ai-tools', [LamGamePageController::class, 'aiTools'])->name('lamgame.ai-tools');
-Route::post('ai-tools/subscribe', [LamGamePageController::class, 'aiSubscribe'])->name('lamgame.ai-subscribe')->middleware('customer');
+Route::post('ai-tools/subscribe', [LamGamePageController::class, 'aiSubscribe'])->name('lamgame.ai-subscribe.store')->middleware('customer');
 Route::get('ai-tools/dashboard', [LamGamePageController::class, 'aiToolsDashboard'])->name('lamgame.ai-tools-dashboard')->middleware('customer');
 Route::get('ai', [LamGamePageController::class, 'aiChat'])->name('lamgame.ai-chat');
 
@@ -435,18 +435,18 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::middleware('guest:customer')->group(function () {
         // Login routes
         Route::get('/login', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'showLoginForm'])->name('login');
-        Route::post('/login', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'login']);
+        Route::post('/login', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'login'])->name('login.submit');
         
         // Register routes
         Route::get('/register', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'showRegisterForm'])->name('register');
-        Route::post('/register', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'register']);
+        Route::post('/register', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'register'])->name('register.submit');
         
         // Email verification route
         Route::get('/verify/{id}/{hash}', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'verifyEmail'])->name('verify');
         
         // Forgot password routes
         Route::get('/forgot-password', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'showForgotPasswordForm'])->name('forgot-password');
-        Route::post('/forgot-password', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'sendPasswordResetLink']);
+        Route::post('/forgot-password', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'sendPasswordResetLink'])->name('forgot-password.submit');
         
         // Password reset routes
         Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\CustomerAuthController::class, 'showPasswordResetForm'])->name('password.reset');
