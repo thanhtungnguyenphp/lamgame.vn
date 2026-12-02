@@ -55,6 +55,12 @@ class Handler extends BaseHandler
     protected function handleHttpException(): void
     {
         $this->renderable(function (HttpException $exception, Request $request) {
+            // 419 = CSRF token missing or expired (TokenMismatchException), e.g. a form left open longer than
+            // the session lifetime. It used to fall through to the generic 500 page below (T-012).
+            if ($exception->getStatusCode() === 419) {
+                return $this->renderCsrfExpired($request);
+            }
+
             $namespace = $request->is(config('app.admin_url').'/*') ? 'admin' : 'shop';
 
             $errorCode = in_array($exception->getStatusCode(), [401, 403, 404, 410, 503])
@@ -76,6 +82,29 @@ class Handler extends BaseHandler
 
             return response()->view($viewPath, compact('errorCode'), $errorCode);
         });
+    }
+
+    /**
+     * Expired or missing CSRF token: send the user back to the form with their input and a message,
+     * or return 419 for JSON requests.
+     */
+    protected function renderCsrfExpired(Request $request)
+    {
+        $message = 'Phiên làm việc đã hết hạn. Vui lòng gửi lại biểu mẫu.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 419);
+        }
+
+        // Only plain input is flashed (no uploaded files); secrets and tokens are dropped.
+        $input = \Illuminate\Support\Arr::except($request->input(), [
+            '_token', 'form_token', 'password', 'password_confirmation', 'current_password', 'new_password', 'cf-turnstile-response',
+        ]);
+
+        return redirect()->back()
+            ->withInput($input)
+            ->withErrors(['email' => $message])
+            ->with('error', $message);
     }
 
     /**
