@@ -13,7 +13,7 @@ Ngày thực hiện: 02/12/2026, trừ khi ghi khác. Các thay đổi đã nằ
 | 3 | Cổng dịch vụ mở ra Internet | Redis (63794, không mật khẩu), Meilisearch (7703), Mailpit (49170, 8028), Soketi (6001) và web (49171) lắng nghe `0.0.0.0` | Tất cả bind `127.0.0.1` trong `docker-compose.yml`. Container vẫn nói chuyện với nhau qua mạng Docker. |
 | 4 | OPcache | `validate_timestamps=1` (cấu hình dev) | `docker/php/zz-opcache.ini`: `validate_timestamps=0`, 256 MB, 30.000 file, JIT tắt, `enable_cli=0`. |
 | 5 | php-fpm | `pm=ondemand`, 3 worker | `docker/php/zz-fpm-pool.conf`: `pm=dynamic`, `max_children=10`, `start=3`, spare 2-5, `max_requests=500`. |
-| 6 | Cache Laravel | Không cache config, route, event | `config:cache` và `event:cache` đã bật. `route:cache` **không dùng được** do route trùng tên (T-006). |
+| 6 | Cache Laravel | Không cache config, route, event | `config:cache`, `event:cache` đã bật; `route:cache` bật từ T-006 (02/12/2026). Sau khi sửa file route phải chạy lại `route:cache`. |
 | 7 | nginx | Không nén, không cache trình duyệt | gzip; CSS/JS cache 1 giờ, ảnh và font cache 30 ngày. Cloudflare đang ghi đè TTL trình duyệt thành 4 giờ (đặt "Browser Cache TTL: Respect Existing Headers" nếu muốn dùng giá trị của origin). |
 | 8 | Logrotate | Chưa cài trên host | `/etc/logrotate.d/lamgame` (từ `docker/logrotate/lamgame`): `laravel*.log` giữ 3 bản, các log còn lại giữ 7 bản, `copytruncate`. Đã sửa lỗi hai khối cùng khớp `laravel*.log`. |
 | 9 | Backup DB | Chỉ có một file tay ngày 20/10 | `scripts/backup-db.sh` chạy cron 03:30 (`/etc/cron.d/lamgame-backup`), nén gzip, giữ 7 ngày tại `storage/app/db-backups` (thư mục quyền 700). |
@@ -89,7 +89,7 @@ Luôn chạy trong container: `docker exec lg-php php artisan ...`. PHP trên ho
 
 | Vấn đề | Task |
 |---|---|
-| `route:cache` lỗi vì trùng tên route `lamgame.ai-subscribe` (deploy vẫn chạy tiếp các bước sau) | T-006 |
+| CSRF token hết hạn (419) hiển thị thành trang lỗi 500 | T-006 (phát hiện), chưa giao |
 | Bảng `failed_jobs` còn 6.516 dòng `ProcessSharingOutbox` từ 30/10-07/11 | T-009 |
 | Backup chưa có bản ngoài máy | T-007 |
 | `DELETE /api/banners/{id}` không cần đăng nhập | T-001 |

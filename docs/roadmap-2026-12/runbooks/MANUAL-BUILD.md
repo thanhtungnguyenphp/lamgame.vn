@@ -11,7 +11,7 @@ Mọi lệnh chạy trong thư mục `/data/www/lamgame.vn`. Lệnh PHP và Node
 - Máy chủ chạy mã **từ thư mục làm việc** (`/data/www/lamgame.vn`), không phải từ một bản build riêng. Mọi thay đổi chưa commit trong thư mục này đang chạy thật. Build thủ công không xóa chúng, nhưng cũng không kiểm tra chúng.
 - OPcache production đặt `validate_timestamps=0`: PHP **không tự nhận file đã đổi**. Bắt buộc `docker restart lg-php` (bước 7) sau khi đổi mã.
 - Pipeline `deploy.yml` chỉ chạy `npm run build` (tạo `public/build`). Nó **không** build bundle theme `public/themes/shop/emsaigon/build` và `themes/admin/default/build`; hai thư mục đó được commit tay (xem mục 9).
-- `route:cache` hiện không chạy được do route trùng tên (task T-006). Bỏ qua bước này.
+- Route cache **đang bật** (từ T-006, 02/12/2026). Mọi thay đổi file route phải chạy lại `route:cache`, nếu không route mới không có hiệu lực.
 
 ## 1. Kiểm tra trước
 
@@ -79,7 +79,7 @@ Không chạy `migrate:fresh`, `migrate:refresh` hay `db:wipe` trên production.
 docker exec lg-php php artisan config:cache
 docker exec lg-php php artisan event:cache
 docker exec lg-php php artisan view:clear && docker exec lg-php php artisan view:cache
-# KHÔNG chạy route:cache cho tới khi T-006 xong
+docker exec lg-php php artisan route:cache     # bắt buộc khi file route đổi; nếu lỗi, chạy route:clear để site dùng route không cache
 ```
 
 `cache:clear` thường không cần. Nếu cần xóa cache dữ liệu: lệnh chỉ xóa Redis DB 1 (cache và response cache, hiện khoảng 15.000 key). **Session và hàng đợi nằm ở DB 0 nên không mất.** Trang sẽ chậm hơn trong vài phút tới khi cache được tạo lại.
@@ -114,7 +114,6 @@ Theo dõi Sentry khoảng 15 phút sau build. Nếu có lỗi mới, chuyển sa
 |---|---|---|
 | `public/themes/shop/emsaigon/build` (bundle theme shop, gồm ứng dụng Vue của Bagisto Shop) | Không thuộc `deploy.yml`, được commit tay (lần cuối 03/04/2026). SCSS đã đổi ở commit `4dd1566` (22/05/2026, redesign UI) nhưng chưa được build vào bundle này. Build lại bằng cấu hình tối giản của repo gốc **không tái tạo được** bundle (thiếu phần Shop). | Cần cấu hình build của package Shop. Nếu thay bundle, giao diện các trang đăng ký, tìm kiếm, thanh toán sẽ đổi, nên phải kiểm tra bằng mắt trước. Theo dõi ở T-206. |
 | `public/themes/admin/default/build` (admin) | Không thuộc `deploy.yml`, lần cuối 24/02/2026. | Chỉ build khi sửa `packages/Webkul/Admin/src/Resources/assets`. |
-| `route:cache` | Route trùng tên `lamgame.ai-subscribe`. | T-006. |
 | Image Docker | Chỉ dựng lại khi `Dockerfile` đổi. | Mục 4.2 của `01-OPERATIONS-CHANGELOG.md`. |
 
 ## 10. Quay lại khi có sự cố
@@ -126,7 +125,7 @@ tar xzf /root/lamgame-backups/<TS>/public-build.tar.gz -C /data/www/lamgame.vn
 # Mã: quay về commit trước (an toàn hơn reset). Chỉ khi thư mục làm việc không có thay đổi chưa commit cần giữ
 git log --oneline -5
 git checkout <sha-cu> -- <file>      # khôi phục từng file, không đổi cả nhánh
-docker exec lg-php php artisan config:cache && docker restart lg-php
+docker exec lg-php php artisan config:cache && docker exec lg-php php artisan route:cache && docker restart lg-php
 
 # Cơ sở dữ liệu: chỉ khi migration gây lỗi và đã sao lưu ở bước 2
 zcat storage/app/db-backups/lamgame_<TS>.sql.gz | mysql lamgame    # xem RESTORE (T-007); thử trên DB tạm trước
