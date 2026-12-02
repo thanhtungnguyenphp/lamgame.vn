@@ -10,8 +10,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 | Chỉ số | Giá trị |
 |---|---|
 | Task xong | 1 trên 33 (T-011), 0,5 trên 138 người-ngày |
-| Task đang làm | 0 |
-| Task chưa bắt đầu | 32 |
+| Task đang làm | 1 (T-001) |
+| Task chưa bắt đầu | 31 |
 
 **Đã xong:** [T-011](tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md) (nginx tự phân giải lại IP container). Đo nghiệm thu: recreate `lg-php` trong lúc gọi mỗi 0,5 giây cho 0 lỗi trên 135 request.
 
@@ -32,7 +32,7 @@ Tổng ước lượng: 17 người-ngày.
 
 | ID | Task | Ưu tiên | Team gợi ý | Ước lượng | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|---|
-| [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) | Vá lỗ hổng xóa banner không cần đăng nhập | P0 | Backend | 0,5 | - | Chưa bắt đầu |
+| [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) | Vá lỗ hổng xóa banner không cần đăng nhập | P0 | Backend | 0,5 | - | Đang làm |
 | [T-002](tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md) | Cập nhật các gói PHP có lỗ hổng bảo mật | P0 | Backend | 3 | - | Chưa bắt đầu |
 | [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Chưa bắt đầu |
 | [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Chưa bắt đầu |
