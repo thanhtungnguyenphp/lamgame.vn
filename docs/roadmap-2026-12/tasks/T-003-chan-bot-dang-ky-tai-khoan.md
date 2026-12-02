@@ -7,7 +7,7 @@
 | Team gợi ý | Backend + Frontend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Đang làm phần 2 (02/12/2026): luồng đăng ký Bagisto. Xóa tài khoản bot để sau |
+| Trạng thái | Phần mã xong (02/12/2026). Còn lại: xóa tài khoản bot (để sau), khóa Turnstile, 7 ngày theo dõi |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -70,14 +70,22 @@ docker exec lg-php php artisan customers:prune-unverified --bots-only --force  #
 
 Các file CSV trong `storage/logs/` chứa email, chỉ dùng để duyệt; nên xóa sau khi xong.
 
+### Phần 2 (02/12/2026)
+
+**1. Một luồng đăng ký duy nhất (commit `3cb9269`).** `GET` và `POST /customer/register` (Bagisto `RegistrationController`) chuyển hướng về `/auth/register`, luồng của lamgame có xác minh email và chống bot. Lý do: cấu hình Bagisto `customer.settings.email.verification` chưa đặt, nên tài khoản đăng ký qua đây được xác minh ngay, không cần email. Thực tế đường này không được dùng: luồng Bagisto luôn ghi `token`, nhưng 164 trên 165 tài khoản không có `token` hay `api_token`. Tên route giữ nguyên nên các link ở header, trang giới thiệu, trang đặt hàng thành công và route cache vẫn chạy. `POST` mang theo họ, tên, email sang form mới. Thân hàm `store()` cũ giữ lại phía sau `return` để khôi phục bằng cách xóa một dòng. Kiểm chứng: link chuyển tới `/auth/register` (200), POST hợp lệ không tạo tài khoản. `scripts/smoke-check.sh` cập nhật: `/customer/register` chờ 302.
+
+**2. Lỗ hổng nghiêm trọng: API đăng ký tạo tài khoản quản trị (commit `11890b7`).** `POST /api/auth/register` (`App\Http\Controllers\Api\AuthController@register`) công khai, không cần xác thực, nhưng tạo bản ghi **`Admin`** với `role_id = 1` (vai trò "Administrator", `permission_type = all`), `status = true`, và trả về Sanctum token. Guard Sanctum là `admin`, nên token dùng được cho 52 route API có `Authenticate:sanctum`, và tài khoản đăng nhập được trang quản trị. **Ai cũng có thể tự cấp toàn quyền quản trị.** Đã tắt: endpoint trả 403 trước khi tạo gì. Kiểm chứng bằng dữ liệu hợp lệ đầy đủ trong transaction có rollback: 403, số admin không đổi (8). Không khai thác thử trên production.
+
+**Cần chủ dự án xử lý ngay:** có 4 tài khoản **Administrator** đang hoạt động dùng email yopmail (dịch vụ email dùng một lần), tạo tháng 10/2025: #8 "Test User", #12 "Nguyễn Văn Admin", #13 "tungdd", #14 "gia bao". Nhiều khả năng do dev tạo khi thử endpoint này, nhưng ai có hộp thư yopmail tương ứng (công khai) có thể đặt lại mật khẩu và đăng nhập. Đề xuất: khóa (`status = 0`) hoặc xóa, thu hồi token Sanctum của các tài khoản đó, rà lịch sử thao tác admin. Cũng nên rà 117 token Sanctum của admin đang tồn tại. Tôi chưa thay đổi tài khoản hay token nào.
+
 ### Còn lại
-1. **Quyết định xóa** 45 tài khoản bot (lệnh ở trên).
+1. **Xóa 45 tài khoản bot:** chủ dự án quyết định để sau (lệnh ở trên).
 2. **Bật Turnstile**: tạo widget trong Cloudflare (Turnstile, thêm `lamgame.vn`), điền hai khóa vào `.env`, chạy `docker exec lg-php php artisan config:cache`. Các lớp hiện tại đủ chặn mẫu bot đang thấy; Turnstile dành cho khi bot thay đổi cách làm.
-3. **Đường Bagisto bỏ qua xác minh email.** Cấu hình `customer.settings.email.verification` đang `NULL`, nên `RegistrationController@store` đặt `is_verified = 1` ngay khi đăng ký qua `/customer/register` (form này được dùng ở menu header, trang giới thiệu và trang đặt hàng thành công). Bot hiện không dùng đường này, và đã có các lớp chặn ở trên, nhưng tài khoản đăng ký qua đây không cần xác minh email. Hai cách: bật cấu hình này trong admin Bagisto (Cấu hình > Khách hàng > Cài đặt > Xác minh email) rồi thử luồng email của Bagisto; hoặc đổi các link sang `auth/register` để chỉ còn một luồng đăng ký. Cần chủ dự án chọn.
+3. ~~**Đường Bagisto bỏ qua xác minh email.**~~ **Đã xử lý ở phần 2** (chuyển hướng về `/auth/register`). Nội dung cũ: Cấu hình `customer.settings.email.verification` đang `NULL`, nên `RegistrationController@store` đặt `is_verified = 1` ngay khi đăng ký qua `/customer/register` (form này được dùng ở menu header, trang giới thiệu và trang đặt hàng thành công). Bot hiện không dùng đường này, và đã có các lớp chặn ở trên, nhưng tài khoản đăng ký qua đây không cần xác minh email. Hai cách: bật cấu hình này trong admin Bagisto (Cấu hình > Khách hàng > Cài đặt > Xác minh email) rồi thử luồng email của Bagisto; hoặc đổi các link sang `auth/register` để chỉ còn một luồng đăng ký. Cần chủ dự án chọn.
 4. **Cloudflare Bot Fight Mode** (dashboard Cloudflare): tùy chọn.
 5. **Theo dõi 7 ngày**: số tài khoản mới chưa xác minh mỗi ngày (mục tiêu dưới 1) và số lần chặn:
    `docker exec lg-php php artisan tinker --execute='foreach (["honeypot","too_fast","random_name","no_token","expired","turnstile","rate_limit_register","rate_limit_login"] as $r) echo $r,"=",Cache::get("auth_abuse_blocked:$r:".now()->format("Y-m-d"),0),PHP_EOL;'`
-6. Đăng ký qua `POST /api/auth/register` (app di động) hiện chỉ có giới hạn tốc độ, chưa có lớp chống bot nào khác.
+6. ~~Đăng ký qua `POST /api/auth/register`~~ **Đã tắt ở phần 2** (endpoint tạo tài khoản quản trị, xem trên).
 
 ## Rủi ro và lưu ý
 
