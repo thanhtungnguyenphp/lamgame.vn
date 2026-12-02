@@ -31,7 +31,7 @@ Cổng 6001 là **Soketi**, một WebSocket server tương thích Pusher, dùng 
 
 Hiện **không có client nào nghe**: `window.Echo` bị comment trong `resources/js/bootstrap.js`; `resources/js/forum-realtime.js` không được nạp ở đâu; game cờ caro đồng bộ bằng cách gọi API mỗi 1,5 giây; `/broadcasting/auth` trả 500; tài liệu API mobile không nhắc WebSocket. Đây là hạ tầng chạy không dùng. Xem T-207 để quyết định tắt hoặc thiết kế lại.
 
-Trang `resources/views/lamgame/pages/ai-chat.blade.php` gọi `/ws/ai` nhưng không có route nào dẫn tới trang đó (`/ai-chat` trả 404) và nginx không có location `/ws/`. Đây là code cũ không dùng (T-004).
+Trang `resources/views/lamgame/pages/ai-chat.blade.php` (route `/ai`) gọi `/ws/ai`, nhưng nginx không có location `/ws/` và `lg-ohha-ai` không có endpoint WebSocket. Từ T-004 (02/12/2026) `/ai` chuyển hướng về `/ai-tools`.
 
 ## 3. Sự cố và bài học trong ngày
 

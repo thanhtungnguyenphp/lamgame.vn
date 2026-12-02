@@ -10,7 +10,7 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 | Chỉ số | Giá trị |
 |---|---|
 | Task xong | 6 trên 35 (T-001, T-002, T-006, T-011, T-012, T-013), 5,5 trên 139 người-ngày |
-| Task đang làm | 2 (T-004; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
+| Task đang làm | 2 (T-003: còn Turnstile và theo dõi tới 09/12/2026; T-004: chờ nạp tiền Gemini) |
 | Task chưa bắt đầu | 26 |
 | Task tạm hoãn | 1 (T-007) |
 
@@ -19,6 +19,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 **Đang theo dõi:** [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) (chống bot đăng ký): mã đã chạy trên production, đã gộp về một luồng đăng ký. Đã xóa 77 tài khoản bot (`customers` còn 88). Còn khóa Turnstile (chờ chủ dự án) và theo dõi tới 09/12/2026.
 
 **Cảnh báo bảo mật (02/12/2026):** `POST /api/auth/register` công khai từng tạo tài khoản **Administrator toàn quyền**. Đã tắt (commit `11890b7`). 4 tài khoản Administrator dùng email yopmail đã xóa ở [T-013](tasks/T-013-xoa-tai-khoan-admin-yopmail.md), cùng 111 token Sanctum (15 của chúng, 96 mồ côi).
+
+**Bị chặn:** [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) (AI Tools và AI Chat): nguyên nhân là **tài khoản Gemini trả trước đã hết tiền** (HTTP 402) và key OpenAI sai. Mã xử lý lỗi, cảnh báo và kiểm tra định kỳ đã xong; AI chỉ chạy lại khi chủ dự án nạp tiền hoặc cung cấp key hợp lệ.
 
 **Có sẵn một phần, chưa tính là xong:**
 - T-007 (**tạm hoãn** 02/12/2026): đã có backup DB hằng ngày nhưng cùng ổ đĩa với dữ liệu; chưa có bản ngoài máy, chưa backup `storage/app`, chưa có quy trình khôi phục đã diễn tập.
@@ -40,7 +42,7 @@ Tổng ước lượng: 18 người-ngày.
 | [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) | Vá lỗ hổng xóa banner không cần đăng nhập | P0 | Backend | 0,5 | - | Xong phần vá, còn 2 mục theo dõi |
 | [T-002](tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md) | Cập nhật các gói PHP có lỗ hổng bảo mật | P0 | Backend | 3 | - | Xong đợt 1 (còn 4 gói cần đổi constraint) |
 | [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Mã và dọn dữ liệu xong, còn Turnstile và theo dõi tới 09/12 |
-| [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Đang làm |
+| [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Phần mã xong, **bị chặn: Gemini hết tiền** |
 | [T-005](tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md) | Đo lường doanh thu và phễu chuyển đổi | P0 | Backend + Product | 3 | - | Chưa bắt đầu |
 | [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) | Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được | P1 | Backend | 0,5 | - | Xong (02/12/2026) |
 | [T-007](tasks/T-007-backup-ra-ngoai-may-va-quy-trinh-khoi-phuc.md) | Backup ra ngoài máy và quy trình khôi phục | P0 | DevOps | 1,5 | - | Tạm hoãn |

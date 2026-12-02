@@ -66,6 +66,7 @@ Từ 16/11/2026, đều 5-7 đăng ký mỗi ngày với khoảng 85% chưa xác
 
 - `ai_tool_histories`: 4 dòng từ trước đến nay, 1 người dùng, tất cả vào tháng 06/2026, **cả 4 đều lỗi** (`403 unregistered callers`, `404 gemini-2.0-flash no longer available`, 2 lỗi để trống thông điệp). Không có lượt nào trong 30 ngày. Xem T-004.
 - Dịch vụ `lg-ohha-ai` đang `healthy`; chưa kiểm tra chạy thật từ đầu đến cuối.
+- **Cập nhật 02/12/2026 (T-004):** nguyên nhân là tài khoản Gemini trả trước hết tiền (HTTP 402) và key OpenAI sai (401); cả AI Tools và AI Chat (qua `lg-ohha-ai`) đều bị ảnh hưởng.
 
 ### 4.4 Cách tái tạo số liệu
 
