@@ -192,6 +192,7 @@
 
         <form id="registerForm" action="{{ route('auth.register') }}" method="POST">
             @csrf
+            @include('partials.anti-bot-fields')
             
             <div class="form-row">
                 <div class="form-group">

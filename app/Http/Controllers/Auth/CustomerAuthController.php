@@ -163,12 +163,8 @@ class CustomerAuthController extends Controller
         // Create the customer (not verified yet)
         $customer = $this->createCustomer($request->all());
 
-        // Generate verification URL (simple, no signature)
-        $verificationUrl = route('auth.verify', [
-            'id' => $customer->id,
-            'hash' => sha1($customer->email),
-            'expires' => now()->addHours(24)->timestamp
-        ]);
+        // Generate a signed verification URL (HMAC over id, email and expiry; valid for 24 hours)
+        $verificationUrl = $this->verificationUrl($customer);
 
         // Send verification email
         try {
@@ -233,20 +229,44 @@ class CustomerAuthController extends Controller
     }
 
     /**
+     * Build the e-mail verification link for a customer.
+     */
+    protected function verificationUrl($customer): string
+    {
+        $expires = now()->addHours(24)->timestamp;
+
+        return route('auth.verify', [
+            'id' => $customer->id,
+            'hash' => $this->verificationSignature($customer, $expires),
+            'expires' => $expires,
+        ]);
+    }
+
+    /**
+     * HMAC signature for a verification link, bound to the customer, e-mail and expiry.
+     */
+    protected function verificationSignature($customer, int $expires): string
+    {
+        return hash_hmac('sha256', $customer->id.'|'.strtolower($customer->email).'|'.$expires, (string) config('app.key'));
+    }
+
+    /**
      * Verify email address
      */
     public function verifyEmail(Request $request, $id)
     {
         $customer = Customer::findOrFail($id);
 
-        // Check if hash matches
-        if (sha1($customer->email) !== $request->hash) {
+        // The link must carry a valid expiry and an HMAC signature over id, email and expiry.
+        // (It used to be sha1(email), which anyone could compute, and the expiry was optional.)
+        $expires = (int) $request->query('expires');
+
+        if ($expires <= 0 || ! hash_equals($this->verificationSignature($customer, $expires), (string) $request->hash)) {
             return redirect(route('auth.login'))
                 ->withErrors(['email' => 'Link xác thực không hợp lệ.']);
         }
 
-        // Check expiration (24 hours)
-        if ($request->has('expires') && now()->timestamp > $request->expires) {
+        if (now()->timestamp > $expires) {
             return redirect(route('auth.login'))
                 ->withErrors(['email' => 'Link xác thực đã hết hạn.']);
         }

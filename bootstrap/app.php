@@ -85,6 +85,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Add site metrics injection to web group
         $middleware->appendToGroup('web', \App\Http\Middleware\InjectSiteMetrics::class);
 
+        // T-003: rate limits for sign-up/sign-in/etc. and anti-bot checks on POST /auth/register
+        $middleware->appendToGroup('web', \App\Http\Middleware\GuardAuthAbuse::class);
+        $middleware->appendToGroup('api', \App\Http\Middleware\GuardAuthAbuse::class);
+
         // Áp dụng Locale middleware của Bagisto cho toàn bộ route web (gồm các trang
         // custom lamgame) để đổi ngôn ngữ ?locale= + session hoạt động trên mọi trang.
         $middleware->appendToGroup('web', \Webkul\Shop\Http\Middleware\Locale::class);

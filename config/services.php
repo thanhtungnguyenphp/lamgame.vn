@@ -87,4 +87,16 @@ return [
     'indexnow' => [
         'key' => env('INDEXNOW_KEY'),
     ],
+    /*
+    |--------------------------------------------------------------------------
+    | Cloudflare Turnstile (T-003)
+    |--------------------------------------------------------------------------
+    | Leave both values empty to keep the widget and the server-side check off.
+    | Create the widget in Cloudflare dashboard > Turnstile, add lamgame.vn.
+    */
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
 ];
