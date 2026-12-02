@@ -7,8 +7,8 @@
 | Team gợi ý | Backend + Frontend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Chưa bắt đầu |
-| Người nhận | (điền khi giao việc) |
+| Trạng thái | Đang làm (bắt đầu 02/12/2026) |
+| Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
 
