@@ -10,8 +10,9 @@ services:
     volumes:
       - .:/var/www/html:cached
       - ./docker/php/php.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+      - ./docker/php/zz-opcache.ini:/usr/local/etc/php/conf.d/zz-opcache.ini:ro
+      - ./docker/php/zz-fpm-pool.conf:/usr/local/etc/php-fpm.d/zz-pool.conf:ro
     environment:
-      - PHP_OPCACHE_VALIDATE_TIMESTAMPS=1
       - DB_HOST=host.docker.internal
       - DB_PORT=3306
       - DB_DATABASE=lamgame
@@ -37,7 +38,7 @@ services:
     depends_on:
       - php
     ports:
-      - "49171:80"
+      - "127.0.0.1:49171:80"
     networks:
       - lamgame-network
       - traefik-public
@@ -70,7 +71,7 @@ services:
     container_name: lg-redis
     command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
     ports:
-      - "63794:6379"
+      - "127.0.0.1:63794:6379"
     networks:
       - lamgame-network
     restart: unless-stopped
@@ -79,7 +80,7 @@ services:
     image: getmeili/meilisearch:v1.8
     container_name: lg-meili
     ports:
-      - "7703:7700"
+      - "127.0.0.1:7703:7700"
     networks:
       - lamgame-network
     restart: unless-stopped
@@ -88,8 +89,8 @@ services:
     image: axllent/mailpit:v1.18
     container_name: lg-mailpit
     ports:
-      - "49170:1025"
-      - "8028:8025"
+      - "127.0.0.1:49170:1025"
+      - "127.0.0.1:8028:8025"
     networks:
       - lamgame-network
     restart: unless-stopped
@@ -98,7 +99,7 @@ services:
     image: quay.io/soketi/soketi:1.6-16-debian
     container_name: lg-soketi
     ports:
-      - "6001:6001"
+      - "127.0.0.1:6001:6001"
     environment:
       SOKETI_DEBUG: "0"
       SOKETI_DEFAULT_APP_ID: "lamgame-sport"

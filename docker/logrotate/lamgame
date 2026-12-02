@@ -10,7 +10,7 @@
     maxsize 50M
 }
 
-/data/www/lamgame.vn/storage/logs/*.log {
+/data/www/lamgame.vn/storage/logs/[!l]*.log /data/www/lamgame.vn/storage/logs/lottery-*.log {
     daily
     missingok
     rotate 7
