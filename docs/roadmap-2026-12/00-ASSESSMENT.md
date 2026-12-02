@@ -112,6 +112,8 @@ Cơ chế `ApiKeyAuth` (`app/Http/Middleware/ApiKeyAuth.php`): tra `admins.api_t
 
 `composer audit`: 91 advisory trên 22 package (critical 3, high 24, medium 41, low 10, chưa phân loại 13). Nhiều nhất: `league/commonmark` 14, `phpoffice/phpspreadsheet` 12, `guzzlehttp/guzzle` 9, `symfony/http-foundation` 7, `phpseclib/phpseclib` 6, `laravel/framework` 6, `dompdf/dompdf` 6. Chưa đánh giá khả năng khai thác thực tế. Xem T-002.
 
+**Cập nhật 02/12/2026 (T-002):** sau cập nhật còn 16 advisory trên 4 gói ở production (0 critical, 1 high: CRLF trong luật email của Laravel, chỉ vá ở Laravel 12).
+
 ### 5.3 Khác
 
 - File credentials trong `storage/app` (không nằm trong git): `firebase-credentials.json`, `lamgame-474413-*.json` (service account), `paypal_config_backup_*.json`. Xem T-008.

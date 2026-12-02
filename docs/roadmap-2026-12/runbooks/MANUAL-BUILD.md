@@ -141,9 +141,18 @@ Mục tiêu: các lần push trong thời gian pipeline đang lỗi không chạ
 - Hoặc tắt workflow trên GitHub: Actions, chọn `CI - Test & Build` và `CD - Deploy to Production`, bấm "Disable workflow". Bật lại khi pipeline đã sửa (T-206).
 - Khi tắt pipeline, **mọi thay đổi lên production phải đi qua quy trình này**, và nhớ ghi vào nhật ký (mục 12).
 
+## 13. Cập nhật gói Composer (`composer update`)
+
+Không chạy `composer update` trực tiếp trên `vendor/` của production. Làm theo cách của T-002 (chi tiết trong file task):
+
+1. Sandbox: sao chép `composer.json`, `composer.lock`, `packages/` sang thư mục tạm, chạy `composer update <gói> --with-all-dependencies` trong container tạm `lamgamevn_php`. Composer 2.11 mặc định chặn phiên bản còn advisory; nếu phải chấp nhận (ví dụ Laravel 11), đặt `policy.advisories.block false` **chỉ trong sandbox**, rồi chạy `composer update --lock` với `composer.json` gốc để hash khớp.
+2. Dựng bản app đầy đủ, `composer install --no-dev`, chạy các lệnh cache, so sánh phản hồi HTTP với origin production, thử các chức năng dùng gói vừa nâng.
+3. Production: dựng `vendor.new`, `mv vendor vendor.old && mv vendor.new vendor`, restart `lg-php`, chạy `package:discover` và các lệnh cache ở mục 6, restart `lg-php lg-queue lg-scheduler`, chạy mục 8.
+
 ## 12. Nhật ký các lần build thủ công
 
 | Ngày | Người làm | Commit | Việc đã làm | Kết quả |
 |---|---|---|---|---|
 | 02/12/2026 | Kiro (cùng chủ dự án) | `e791acf` | `composer install --no-dev -o` (không đổi gói); `npm run build` (Vite 5.4.20, 816 module, 2,9 giây) tạo lại `public/build`; `config:cache`, `event:cache`, `view:cache`; `queue:restart`; `docker restart lg-php`. Không có migration chờ. Không build bundle theme (mục 9). Sao lưu asset cũ. | `scripts/smoke-check.sh` ĐẠT (17 trang và API, 1 URL 404 đúng, 7 asset). Không có lỗi 5xx và không có lỗi mới trong log. |
 | 02/12/2026 | Kiro (cùng chủ dự án) | image `lamgamevn_php` | Dựng lại image Docker (PHP 8.3.37, WebP, Node 20.20, Composer 2.11, extension `calendar`); recreate `lg-php`, `lg-queue`, `lg-scheduler`. | Extension giống hệt image cũ, `composer check-platform-reqs` đạt. Image cũ giữ tag `lamgamevn_php:backup-20261202`. |
+| 02/12/2026 | Kiro (cùng chủ dự án) | `25b05c4` | Cập nhật bảo mật Composer (T-002): Laravel 11.46.0 lên 11.57.2 và 80 gói khác; hoán đổi `vendor`; `package:discover`, cache, restart `lg-php`, `lg-queue`, `lg-scheduler`. | Smoke check đạt, 27 URL giống trước nâng cấp, không có 5xx sau đổi. `vendor` cũ giữ ở `/root/lamgame-cleanup-2026-12-02/T-002/vendor.old`. |
