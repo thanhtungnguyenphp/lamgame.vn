@@ -102,6 +102,15 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request): JsonResponse
     {
+        // SECURITY (02/12/2026, T-003): this public endpoint created an *Admin* with role_id 1
+        // ("Administrator", permission_type = all) and returned a Sanctum token, so anyone could give
+        // themselves full admin access. Disabled until there is a safe design (admins must be created by
+        // an existing admin). The original code below is kept so the change is easy to review.
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Đăng ký tài khoản qua API đã bị tắt. Vui lòng liên hệ quản trị viên.',
+        ], 403);
+
         try {
             $validated = $request->validated();
 
