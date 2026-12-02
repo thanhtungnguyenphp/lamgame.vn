@@ -43,6 +43,19 @@ Route::middleware(['api', 'throttle:60,1'])->prefix('api/banners')->group(functi
         ->name('api.banners.device-types');
         
     // Delete banner
+});
+
+/*
+|--------------------------------------------------------------------------
+| Protected write route (X-Api-Key, same as /api/manage/banners)
+|--------------------------------------------------------------------------
+|
+| DELETE used to be public (only throttled), so anyone could delete a banner
+| and its image. It now requires the admin API key. The equivalent management
+| endpoint is DELETE /api/manage/banners/{id} (api-management.php).
+|
+*/
+Route::middleware(['api', 'api.key', 'throttle:60,1'])->prefix('api/banners')->group(function () {
     Route::delete('/{id}', [BannerController::class, 'destroy'])
         ->name('api.banners.destroy')
         ->where('id', '[0-9]+');

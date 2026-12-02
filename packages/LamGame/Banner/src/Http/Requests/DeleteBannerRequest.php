@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
 use LamGame\Banner\Models\Banner;
+use Webkul\User\Models\Admin;
 
 class DeleteBannerRequest extends FormRequest
 {
@@ -14,13 +15,10 @@ class DeleteBannerRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // Basic authorization - can be extended based on your auth system
-        // For now, allow all authenticated users to delete banners
-        // In production, you might want to check specific permissions
-        return true;
-        
-        // Example with permission check:
-        // return $this->user() && $this->user()->can('delete', Banner::class);
+        // The route is behind the `api.key` middleware (ApiKeyAuth), which merges the
+        // matching Admin into the request as `auth_admin`. Deny anything else so this
+        // request can never be used without an authenticated admin.
+        return $this->input('auth_admin') instanceof Admin;
     }
 
     /**

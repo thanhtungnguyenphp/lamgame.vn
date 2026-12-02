@@ -104,6 +104,11 @@ class ApiSmokeTest extends TestCase
             ['get', '/api/manage/blogs/statistics'],
             ['get', '/api/manage/blogs/categories'],
             ['get', '/api/manage/blogs/tags'],
+
+            // Banner (T-001: DELETE /api/banners/{id} used to be public)
+            ['get', '/api/manage/banners'],
+            ['delete', '/api/manage/banners/1'],
+            ['delete', '/api/banners/1'],
         ];
     }
 }
