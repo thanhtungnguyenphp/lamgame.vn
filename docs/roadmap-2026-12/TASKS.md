@@ -9,8 +9,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 | Chỉ số | Giá trị |
 |---|---|
-| Task xong | 5 trên 34 (T-001, T-002, T-006, T-011, T-012), 5 trên 138,5 người-ngày |
-| Task đang làm | 1 (T-003: còn xóa bot và theo dõi) |
+| Task xong | 5 trên 35 (T-001, T-002, T-006, T-011, T-012), 5 trên 139 người-ngày |
+| Task đang làm | 2 (T-013; T-003: còn xóa bot và theo dõi) |
 | Task chưa bắt đầu | 27 |
 | Task tạm hoãn | 1 (T-007) |
 
@@ -33,7 +33,7 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 ## Giai đoạn 0 (tuần 1): Dừng rủi ro và có số đo
 
-Tổng ước lượng: 17,5 người-ngày.
+Tổng ước lượng: 18 người-ngày.
 
 | ID | Task | Ưu tiên | Team gợi ý | Ước lượng | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|---|
@@ -49,6 +49,7 @@ Tổng ước lượng: 17,5 người-ngày.
 | [T-010](tasks/T-010-gon-scheduler-bo-inspire-giam-tan-suat-the-thao.md) | Gọn scheduler: bỏ `inspire`, giảm tần suất thể thao và xổ số | P2 | Backend | 1 | - | Chưa bắt đầu |
 | [T-011](tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md) | nginx tự phân giải lại IP của container PHP | P2 | DevOps | 0,5 | - | Xong (02/12/2026) |
 | [T-012](tasks/T-012-loi-csrf-het-han-hien-thi-trang-500.md) | Lỗi CSRF hết hạn hiển thị trang 500 | P1 | Backend | 0,5 | - | Xong (02/12/2026) |
+| [T-013](tasks/T-013-xoa-tai-khoan-admin-yopmail.md) | Xóa tài khoản quản trị dùng email yopmail | P0 | Backend | 0,5 | - | Đang làm |
 
 ## Giai đoạn 1 (tuần 2-5): Doanh thu, marketplace, AI subscription, SEO
 
