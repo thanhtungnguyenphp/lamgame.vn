@@ -7,7 +7,7 @@
 | Team gợi ý | Backend + Frontend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Phần mã xong và đang chạy (02/12/2026). Chờ 3 quyết định và 7 ngày theo dõi |
+| Trạng thái | Đang làm phần 2 (02/12/2026): luồng đăng ký Bagisto. Xóa tài khoản bot để sau |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu

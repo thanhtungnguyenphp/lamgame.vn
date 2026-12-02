@@ -1,7 +1,7 @@
 ﻿id,title,phase,priority,team,estimate_days,depends_on,file,status
 T-001,Vá lỗ hổng xóa banner không cần đăng nhập,Giai đoạn 0 (tuần 1),P0,Backend,0.5,,tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md,Xong phần vá (02/12/2026)
 T-002,Cập nhật các gói PHP có lỗ hổng bảo mật,Giai đoạn 0 (tuần 1),P0,Backend,3,,tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md,Chưa bắt đầu
-T-003,Chặn bot đăng ký tài khoản,Giai đoạn 0 (tuần 1),P0,Backend + Frontend,2,,tasks/T-003-chan-bot-dang-ky-tai-khoan.md,"Phần mã xong (02/12/2026), chờ duyệt và theo dõi"
+T-003,Chặn bot đăng ký tài khoản,Giai đoạn 0 (tuần 1),P0,Backend + Frontend,2,,tasks/T-003-chan-bot-dang-ky-tai-khoan.md,Đang làm phần 2
 T-004,Sửa AI Tools chạy được từ đầu đến cuối,Giai đoạn 0 (tuần 1),P0,Backend,3,,tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md,Chưa bắt đầu
 T-005,Đo lường doanh thu và phễu chuyển đổi,Giai đoạn 0 (tuần 1),P0,Backend + Product,3,,tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md,Chưa bắt đầu
 T-006,Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được,Giai đoạn 0 (tuần 1),P1,Backend,0.5,,tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md,Xong (02/12/2026)
@@ -10,6 +10,7 @@ T-008,Bảo mật secrets và các cổng dịch vụ,Giai đoạn 0 (tuần 1),
 T-009,Dọn `failed_jobs` và giám sát hàng đợi,Giai đoạn 0 (tuần 1),P2,Backend,0.5,,tasks/T-009-don-failed-jobs-va-giam-sat-hang-doi.md,Chưa bắt đầu
 T-010,"Gọn scheduler: bỏ `inspire`, giảm tần suất thể thao và xổ số",Giai đoạn 0 (tuần 1),P2,Backend,1,,tasks/T-010-gon-scheduler-bo-inspire-giam-tan-suat-the-thao.md,Chưa bắt đầu
 T-011,nginx tự phân giải lại IP của container PHP,Giai đoạn 0 (tuần 1),P2,DevOps,0.5,,tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md,Xong (02/12/2026)
+T-012,Lỗi CSRF hết hạn hiển thị trang 500,Giai đoạn 0 (tuần 1),P1,Backend,0.5,,tasks/T-012-loi-csrf-het-han-hien-thi-trang-500.md,Đang làm
 T-101,Đóng băng Việc làm và Forum trong 1 tháng,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,1,,tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md,Chưa bắt đầu
 T-102,Thanh toán cho người mua Việt Nam,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,8,T-103,tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md,Chưa bắt đầu
 T-103,Chuẩn hóa tiền tệ về VND,Giai đoạn 1 (tuần 2-5),P0,Backend,3,,tasks/T-103-chuan-hoa-tien-te-ve-vnd.md,Chưa bắt đầu

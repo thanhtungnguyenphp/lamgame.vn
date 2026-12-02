@@ -9,8 +9,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 | Chỉ số | Giá trị |
 |---|---|
-| Task xong | 3 trên 33 (T-001, T-006, T-011), 1,5 trên 138 người-ngày |
-| Task đang làm | 1 (T-003: chờ duyệt và theo dõi) |
+| Task xong | 3 trên 34 (T-001, T-006, T-011), 1,5 trên 138,5 người-ngày |
+| Task đang làm | 2 (T-003 phần 2, T-012) |
 | Task chưa bắt đầu | 29 |
 
 **Đã xong:** [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) (`route:cache` chạy được và đang bật trên production), [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) (vá xóa banner không cần đăng nhập; còn 2 mục theo dõi: xác nhận người gọi và test tự động chạy ở T-201) và [T-011](tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md) (nginx tự phân giải lại IP container). Đo nghiệm thu: recreate `lg-php` trong lúc gọi mỗi 0,5 giây cho 0 lỗi trên 135 request.
@@ -30,13 +30,13 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 ## Giai đoạn 0 (tuần 1): Dừng rủi ro và có số đo
 
-Tổng ước lượng: 17 người-ngày.
+Tổng ước lượng: 17,5 người-ngày.
 
 | ID | Task | Ưu tiên | Team gợi ý | Ước lượng | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|---|
 | [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) | Vá lỗ hổng xóa banner không cần đăng nhập | P0 | Backend | 0,5 | - | Xong phần vá, còn 2 mục theo dõi |
 | [T-002](tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md) | Cập nhật các gói PHP có lỗ hổng bảo mật | P0 | Backend | 3 | - | Chưa bắt đầu |
-| [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Phần mã xong, chờ duyệt và theo dõi 7 ngày |
+| [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Đang làm phần 2 (xóa bot để sau) |
 | [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Chưa bắt đầu |
 | [T-005](tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md) | Đo lường doanh thu và phễu chuyển đổi | P0 | Backend + Product | 3 | - | Chưa bắt đầu |
 | [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) | Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được | P1 | Backend | 0,5 | - | Xong (02/12/2026) |
@@ -45,6 +45,7 @@ Tổng ước lượng: 17 người-ngày.
 | [T-009](tasks/T-009-don-failed-jobs-va-giam-sat-hang-doi.md) | Dọn `failed_jobs` và giám sát hàng đợi | P2 | Backend | 0,5 | - | Chưa bắt đầu |
 | [T-010](tasks/T-010-gon-scheduler-bo-inspire-giam-tan-suat-the-thao.md) | Gọn scheduler: bỏ `inspire`, giảm tần suất thể thao và xổ số | P2 | Backend | 1 | - | Chưa bắt đầu |
 | [T-011](tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md) | nginx tự phân giải lại IP của container PHP | P2 | DevOps | 0,5 | - | Xong (02/12/2026) |
+| [T-012](tasks/T-012-loi-csrf-het-han-hien-thi-trang-500.md) | Lỗi CSRF hết hạn hiển thị trang 500 | P1 | Backend | 0,5 | - | Đang làm |
 
 ## Giai đoạn 1 (tuần 2-5): Doanh thu, marketplace, AI subscription, SEO
 
