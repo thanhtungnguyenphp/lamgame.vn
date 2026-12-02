@@ -54,6 +54,8 @@ Bảng `customers`: 165 tài khoản. Phần lớn đăng ký 30 ngày qua nhi�
 
 Từ 16/11/2026, đều 5-7 đăng ký mỗi ngày với khoảng 85% chưa xác minh, nhiều địa chỉ `yahoo`, `icloud`, `charter.net`. Xem T-003.
 
+**Cập nhật 02/12/2026 (T-003):** đã chặn bot và xóa 77 tài khoản bot; `customers` còn 88 (73 đã xác minh).
+
 ### 4.2 Doanh thu
 
 - Bảng `orders`: 8 đơn. Đơn #1-#3: 3 đơn thử (email yopmail), 20.000.000 gắn nhãn USD (dữ liệu sai tiền tệ). Đơn #4-#7: sản phẩm giá 0, trạng thái `pending`. Đơn #8: 1,50 USD, PayPal, `completed`, 07/10/2026, sản phẩm 'Phòng Thủ'. Xem T-103.

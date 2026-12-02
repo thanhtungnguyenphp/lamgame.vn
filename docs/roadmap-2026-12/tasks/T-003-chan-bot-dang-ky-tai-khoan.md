@@ -7,7 +7,7 @@
 | Team gợi ý | Backend + Frontend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Đang làm phần 3 (02/12/2026): xóa tài khoản bot |
+| Trạng thái | Mã và dọn dữ liệu xong (02/12/2026). Còn: khóa Turnstile (chờ chủ dự án), theo dõi 7 ngày tới 09/12/2026 |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -28,7 +28,7 @@ Số đăng ký chưa xác minh giảm xuống dưới 1 mỗi ngày mà ngườ
 - [x] Thêm Cloudflare Turnstile cho cả 4 form, kiểm tra token ở phía server (request validation), lưu secret trong `.env`, không commit.
 - [ ] (Một phần) Chặn hành động quan trọng khi `is_verified = 0`: mua hàng, chạy AI Tools, đăng bài forum, nộp hồ sơ.
 - [x] Thêm rate limit đăng ký, gợi ý 5 lần mỗi giờ mỗi IP. Mở rộng cho đăng nhập (5 lần mỗi phút), quên mật khẩu (3 lần mỗi giờ), review, comment blog, `course/*` (10 lần mỗi phút) và `licenses/verify` (30 lần mỗi phút).
-- [ ] (Chờ duyệt) Dọn dữ liệu: backup bảng `customers`, chạy câu SELECT thử để liệt kê tài khoản `is_verified = 0`, `created_at` cũ hơn 7 ngày và không có đơn, subscription, bài forum hay hồ sơ. Duyệt danh sách rồi mới xóa.
+- [x] Dọn dữ liệu: backup bảng `customers`, chạy câu SELECT thử để liệt kê tài khoản `is_verified = 0`, `created_at` cũ hơn 7 ngày và không có đơn, subscription, bài forum hay hồ sơ. Duyệt danh sách rồi mới xóa.
 - [ ] (Chủ dự án) Bật Cloudflare Bot Fight Mode và một WAF rule cho các đường dẫn `*register*` nếu cần.
 
 ## Tiêu chí nghiệm thu
@@ -78,8 +78,15 @@ Các file CSV trong `storage/logs/` chứa email, chỉ dùng để duyệt; nê
 
 **Đã xử lý ở T-013 (02/12/2026): 4 tài khoản dưới đây đã bị xóa.** Nội dung ghi nhận ban đầu: có 4 tài khoản **Administrator** đang hoạt động dùng email yopmail (dịch vụ email dùng một lần), tạo tháng 10/2025: #8 "Test User", #12 "Nguyễn Văn Admin", #13 "tungdd", #14 "gia bao". Nhiều khả năng do dev tạo khi thử endpoint này, nhưng ai có hộp thư yopmail tương ứng (công khai) có thể đặt lại mật khẩu và đăng nhập. Đề xuất: khóa (`status = 0`) hoặc xóa, thu hồi token Sanctum của các tài khoản đó, rà lịch sử thao tác admin. Cũng nên rà 117 token Sanctum của admin đang tồn tại. Tôi chưa thay đổi tài khoản hay token nào.
 
+### Phần 3 (02/12/2026): dọn tài khoản bot
+
+- Backup DB trước khi xóa: `storage/app/db-backups/lamgame_20261202_171211.sql.gz`. Danh sách đã xóa (có email) lưu ngoài repo, quyền 600: `/root/lamgame-cleanup-2026-12-02/T-003/deleted-bot-customers.csv`. Các file CSV tạm trong `storage/logs/` đã xóa.
+- Lệnh: `customers:prune-unverified --bots-only --days=1 --force`. Hạ ngưỡng từ 7 xuống 1 ngày vì với tài khoản tên ngẫu nhiên, tuổi tài khoản không quan trọng (thời gian chờ 7 ngày chỉ cần cho người thật chưa kịp xác minh). Danh sách được kiểm tra lại với DB trước khi chạy: 77 tài khoản, cả 77 chưa xác minh, `status = 0`, họ và tên đều là chuỗi chữ thường ngẫu nhiên, không bảng nào tham chiếu.
+- **Đã xóa 77 tài khoản bot** (2 tạo tháng 05/2026, 71 tháng 11, 4 tháng 12). `customers`: 165 còn **88** (73 đã xác minh, 15 chưa xác minh: 13 trông như người thật được giữ lại, 2 bot tạo trong ngày chưa đủ 1 ngày).
+- **Lưu ý khi chạy lại:** bước kiểm tra backup của lệnh không thấy file vì thư mục `storage/app/db-backups` thuộc root với quyền 700, còn container chạy bằng user `laravel`. Cách chạy: tạo backup trên host bằng `./scripts/backup-db.sh`, rồi chạy `docker exec -u root lg-php php artisan customers:prune-unverified --bots-only --days=1 --force`, sau đó xóa file CSV thuộc root trong `storage/logs/`.
+
 ### Còn lại
-1. **Xóa 45 tài khoản bot:** chủ dự án quyết định để sau (lệnh ở trên).
+1. ~~Xóa tài khoản bot~~ **Xong ở phần 3** (77 tài khoản).
 2. **Bật Turnstile**: tạo widget trong Cloudflare (Turnstile, thêm `lamgame.vn`), điền hai khóa vào `.env`, chạy `docker exec lg-php php artisan config:cache`. Các lớp hiện tại đủ chặn mẫu bot đang thấy; Turnstile dành cho khi bot thay đổi cách làm.
 3. ~~**Đường Bagisto bỏ qua xác minh email.**~~ **Đã xử lý ở phần 2** (chuyển hướng về `/auth/register`). Nội dung cũ: Cấu hình `customer.settings.email.verification` đang `NULL`, nên `RegistrationController@store` đặt `is_verified = 1` ngay khi đăng ký qua `/customer/register` (form này được dùng ở menu header, trang giới thiệu và trang đặt hàng thành công). Bot hiện không dùng đường này, và đã có các lớp chặn ở trên, nhưng tài khoản đăng ký qua đây không cần xác minh email. Hai cách: bật cấu hình này trong admin Bagisto (Cấu hình > Khách hàng > Cài đặt > Xác minh email) rồi thử luồng email của Bagisto; hoặc đổi các link sang `auth/register` để chỉ còn một luồng đăng ký. Cần chủ dự án chọn.
 4. **Cloudflare Bot Fight Mode** (dashboard Cloudflare): tùy chọn.
