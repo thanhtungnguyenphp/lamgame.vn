@@ -10,7 +10,7 @@ T-008,Bảo mật secrets và các cổng dịch vụ,Giai đoạn 0 (tuần 1),
 T-009,Dọn `failed_jobs` và giám sát hàng đợi,Giai đoạn 0 (tuần 1),P2,Backend,0.5,,tasks/T-009-don-failed-jobs-va-giam-sat-hang-doi.md,Chưa bắt đầu
 T-010,"Gọn scheduler: bỏ `inspire`, giảm tần suất thể thao và xổ số",Giai đoạn 0 (tuần 1),P2,Backend,1,,tasks/T-010-gon-scheduler-bo-inspire-giam-tan-suat-the-thao.md,Chưa bắt đầu
 T-011,nginx tự phân giải lại IP của container PHP,Giai đoạn 0 (tuần 1),P2,DevOps,0.5,,tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md,Xong (02/12/2026)
-T-012,Lỗi CSRF hết hạn hiển thị trang 500,Giai đoạn 0 (tuần 1),P1,Backend,0.5,,tasks/T-012-loi-csrf-het-han-hien-thi-trang-500.md,Đang làm
+T-012,Lỗi CSRF hết hạn hiển thị trang 500,Giai đoạn 0 (tuần 1),P1,Backend,0.5,,tasks/T-012-loi-csrf-het-han-hien-thi-trang-500.md,Xong (02/12/2026)
 T-101,Đóng băng Việc làm và Forum trong 1 tháng,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,1,,tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md,Chưa bắt đầu
 T-102,Thanh toán cho người mua Việt Nam,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,8,T-103,tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md,Chưa bắt đầu
 T-103,Chuẩn hóa tiền tệ về VND,Giai đoạn 1 (tuần 2-5),P0,Backend,3,,tasks/T-103-chuan-hoa-tien-te-ve-vnd.md,Chưa bắt đầu

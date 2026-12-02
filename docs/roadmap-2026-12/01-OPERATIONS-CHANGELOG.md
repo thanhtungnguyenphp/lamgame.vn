@@ -89,7 +89,6 @@ Luôn chạy trong container: `docker exec lg-php php artisan ...`. PHP trên ho
 
 | Vấn đề | Task |
 |---|---|
-| CSRF token hết hạn (419) hiển thị thành trang lỗi 500 | T-006 (phát hiện), chưa giao |
 | Bảng `failed_jobs` còn 6.516 dòng `ProcessSharingOutbox` từ 30/10-07/11 | T-009 |
 | Backup chưa có bản ngoài máy | T-007 |
 | `DELETE /api/banners/{id}` không cần đăng nhập | T-001 |
