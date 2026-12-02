@@ -34,7 +34,10 @@ class RegistrationController extends Controller
      */
     public function index()
     {
-        return view('shop::customers.sign-up');
+        // T-003: lamgame has a single sign-up flow, /auth/register (CustomerAuthController), which
+        // requires e-mail verification and has the anti-bot checks. This Bagisto form created accounts
+        // that were verified immediately (customer.settings.email.verification is not set).
+        return redirect()->route('auth.register');
     }
 
     /**
@@ -44,6 +47,11 @@ class RegistrationController extends Controller
      */
     public function store(RegistrationRequest $registrationRequest)
     {
+        // T-003: never create an account here; see index(). The original implementation is kept below
+        // (unreachable) so it can be restored by deleting this return.
+        return redirect()->route('auth.register')
+            ->withInput($registrationRequest->only(['first_name', 'last_name', 'email']));
+
         $customerGroup = core()->getConfigData('customer.settings.create_new_account_options.default_group');
 
         $data = array_merge($registrationRequest->only([

@@ -21,11 +21,14 @@ check() { # expected_code path [label]
 
 echo "== Trang và API công khai ($BASE)"
 for p in / /blog /forum /source-game /viec-lam-game /ai-tools /choi-game \
-         /customer/login /customer/register "/search?query=unity" /admin/login \
+         /customer/login /auth/register "/search?query=unity" /admin/login \
          /api/banners /api/v1/lottery/latest /api-sport/matches/live \
          /ohha-ai/health /sitemap.xml /robots.txt; do
   check 200 "$p"
 done
+
+echo "== Chuyển hướng: /customer/register về /auth/register (một luồng đăng ký, T-003)"
+check 302 "/customer/register"
 
 echo "== URL không tồn tại phải là 404 (không phải 200 hay 5xx)"
 check 404 "/khong-ton-tai-$(date +%s)"
