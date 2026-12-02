@@ -7,7 +7,7 @@
 | Team gợi ý | Backend + Frontend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Phần mã xong (02/12/2026). Còn lại: xóa tài khoản bot (để sau), khóa Turnstile, 7 ngày theo dõi |
+| Trạng thái | Đang làm phần 3 (02/12/2026): xóa tài khoản bot |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
