@@ -21,6 +21,7 @@ Ngày thực hiện: 02/12/2026, trừ khi ghi khác. Các thay đổi đã nằ
 | 11 | Image Docker `lamgamevn_php` | Image dựng từ lâu, không có Dockerfile đầy đủ trong repo | Dựng lại `docker/php/Dockerfile` theo lịch sử build của image production; php, queue, scheduler dùng chung image. Chi tiết mục 4. |
 | 12 | Dọn file rác | File `.backup` trong `app/`, `resources/`, `packages/`, thư mục `database/migrations.backup.*`, `scheduler.log` 15 MB, file `.sql` 95 MB trùng bản `.gz` | Chuyển file `.backup` sang `/root/lamgame-cleanup-2026-12-02/` (ngoài repo), `git rm` thư mục migrations backup, cắt `scheduler.log`, xóa `.sql` (giữ `.gz`). |
 | 13 | nginx tự phân giải lại IP container (T-011) | `fastcgi_pass php:9000` và `proxy_pass http://lg-ohha-ai:8000/` phân giải một lần lúc khởi động | `resolver 127.0.0.11 valid=5s`, upstream dạng biến (`lg-php:9000`, `lg-ohha-ai:8000`). Recreate `php` không còn gây 502 (đo: 0 lỗi trên 135 request). |
+| 14 | Build thủ công thay CI/CD (02/12/2026) | CI/CD của lamgame chưa build thành công | Quy trình ghi ở [runbooks/MANUAL-BUILD.md](runbooks/MANUAL-BUILD.md) và script `scripts/smoke-check.sh`. Lần build đầu: Vite `public/build`, cache Laravel, restart PHP; không build bundle theme (xem runbook mục 9). |
 
 Trạng thái commit: các thay đổi 1-10 và 12 nằm trong `b7585e9` (đã push lên `main`). Mục 11 gồm hai phần: file `docker/php/Dockerfile` trong `b7585e9` là bản **chưa đầy đủ** (thiếu WebP, Node, `calendar`), và bản đầy đủ cùng dòng `image: lamgamevn_php` trong `docker-compose.yml` nằm ở commit sửa lỗi đi kèm tài liệu này.
 
@@ -50,6 +51,8 @@ Sau khi recreate, nginx giữ IP cũ của upstream `php:9000` nên các trang �
 ## 4. Runbook
 
 ### 4.1 Sau mỗi lần deploy code
+Quy trình đầy đủ khi không dùng CI/CD: [runbooks/MANUAL-BUILD.md](runbooks/MANUAL-BUILD.md).
+
 `validate_timestamps=0` nghĩa là PHP **không tự nhận file đã đổi**. Workflow `deploy.yml` đã có bước `docker restart lg-php`. Nếu deploy tay: `docker restart lg-php`. Nếu sửa `.env`: `docker exec lg-php php artisan config:cache` rồi restart.
 
 ### 4.2 Dựng lại image PHP
