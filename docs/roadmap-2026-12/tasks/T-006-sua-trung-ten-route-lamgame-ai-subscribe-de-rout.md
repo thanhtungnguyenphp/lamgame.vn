@@ -18,10 +18,12 @@
 
 - Hai route cùng URL `ai-tools/subscribe` và cùng tên `lamgame.ai-subscribe`: `routes/web.php:66` (POST, middleware `customer`) và `packages/Webkul/Shop/src/Routes/store-front-routes.php:65` (`match(['get','post'])`).
 - `php artisan route:cache` báo 'Another route has already been assigned name [lamgame.ai-subscribe]'. Workflow `deploy.yml` chạy bước này nên deploy luôn lỗi ở đó (các bước sau vẫn chạy).
+- **Phát hiện ở T-001 (02/12/2026):** ngoài trùng tên route còn có hai route công khai dạng closure `GET /test-banner-admin` và `GET /debug-banner-list` trong `packages/LamGame/Banner/src/Routes/admin.php`. `route:cache` không serialize được closure, nên sau khi sửa trùng tên vẫn sẽ lỗi ở đây. Cần xóa hoặc chuyển sang controller (đây là route debug, nên xóa).
 - `app/Http/Middleware/InjectSiteMetrics.php:37` redirect theo tên route này nên không được đổi tên mà quên cập nhật.
 
 ## Việc cần làm
 
+- [ ] Tìm toàn bộ route dạng closure: `php artisan route:list --json` lọc `action == "Closure"`; xóa các route debug (`/test-banner-admin`, `/debug-banner-list`), chuyển các route còn lại sang controller.
 - [ ] Quyết định route nào là chính. Gợi ý: giữ route trong `packages/Webkul/Shop/src/Routes/store-front-routes.php` (xử lý cả GET lẫn POST) và xóa dòng trong `routes/web.php`, hoặc ngược lại, nhưng phải giữ middleware `customer` cho POST.
 - [ ] Chạy `php artisan route:cache` và `php artisan route:list --path=ai-tools` để xác nhận chỉ còn một route.
 - [ ] Thử luồng đăng ký gói trên trình duyệt: người chưa đăng nhập bị chuyển hướng đăng nhập, sau đó quay lại đúng trang subscribe.
