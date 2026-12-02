@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AiToolHistory;
+use App\Services\AI\AiErrorReporter;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -91,9 +92,12 @@ class AiToolsProxyService
             ];
         } catch (\Exception $e) {
             $durationMs = (int) ((microtime(true) - $startTime) * 1000);
-            Log::error('AI Tools error', ['tool' => $toolType, 'customer' => $customerId, 'error' => $e->getMessage()]);
-            $history->update(['status' => 'failed', 'error_message' => $e->getMessage(), 'duration_ms' => $durationMs]);
-            return ['error' => 'ai_service_unavailable', 'message' => 'Dịch vụ AI đang bận. Vui lòng thử lại'];
+            $error = AiErrorReporter::sanitize($e->getMessage());
+            AiErrorReporter::report('ai_tools', $error, ['tool' => $toolType, 'customer' => $customerId, 'model' => $model]);
+            $history->update(['status' => 'failed', 'error_message' => $error, 'duration_ms' => $durationMs]);
+
+            // Quota is only consumed on success (above), so the user does not lose a credit.
+            return ['error' => 'ai_service_unavailable', 'message' => 'Dịch vụ AI đang tạm gián đoạn. Lượt dùng của bạn không bị trừ, vui lòng thử lại sau.'];
         }
     }
 
@@ -169,14 +173,22 @@ class AiToolsProxyService
         $attempts = max(1, (int) config('ai-tools.ii_agent.attempts', 2));
         $delayMs = max(0, (int) config('ai-tools.ii_agent.retry_delay_ms', 300));
         $lastException = null;
+        $errors = [];
 
         foreach ($models as $model) {
+            // Do not spend retries (and response time) on a provider that has no API key.
+            if (! $this->providerConfigured($model)) {
+                $errors[] = "{$model}: bỏ qua, chưa cấu hình API key";
+                continue;
+            }
+
             for ($attempt = 1; $attempt <= $attempts; $attempt++) {
                 try {
                     $result = $this->callLLM($model, $systemPrompt, $prompt, $maxTokens, $startTime);
                     return [...$result, $model];
                 } catch (\Throwable $exception) {
                     $lastException = $exception;
+                    $errors[$model] = $model.': '.AiErrorReporter::sanitize($exception->getMessage(), 300);
                     Log::warning('AI provider attempt failed', [
                         'model' => $model,
                         'attempt' => $attempt,
@@ -189,7 +201,46 @@ class AiToolsProxyService
             }
         }
 
-        throw new \RuntimeException('All configured AI providers failed', 0, $lastException);
+        // Keep the real provider errors (e.g. "HTTP 402 prepayment credits are depleted") instead of a generic message.
+        throw new \RuntimeException('All configured AI providers failed. '.implode(' | ', $errors), 0, $lastException);
+    }
+
+    /**
+     * Whether the API key for the provider of $model is configured.
+     */
+    public function providerConfigured(string $model): bool
+    {
+        $key = match (true) {
+            str_starts_with($model, 'deepseek') => 'deepseek_key',
+            str_starts_with($model, 'gemini') => 'gemini_key',
+            str_starts_with($model, 'claude') => 'anthropic_key',
+            default => 'openai_key',
+        };
+
+        return filled(config('ai-tools.'.$key));
+    }
+
+    /**
+     * Minimal call to the primary model, used by `php artisan ai:health-check`.
+     *
+     * @return array{ok: bool, model: string, ms: int, error: ?string}
+     */
+    public function probe(?string $model = null): array
+    {
+        $model ??= (string) (config('ai-tools.models.free') ?: 'gemini-2.5-flash');
+        $start = microtime(true);
+
+        if (! $this->providerConfigured($model)) {
+            return ['ok' => false, 'model' => $model, 'ms' => 0, 'error' => 'chưa cấu hình API key'];
+        }
+
+        try {
+            $this->callLLM($model, 'Reply with one word.', 'ping', 16, $start);
+
+            return ['ok' => true, 'model' => $model, 'ms' => (int) ((microtime(true) - $start) * 1000), 'error' => null];
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'model' => $model, 'ms' => (int) ((microtime(true) - $start) * 1000), 'error' => AiErrorReporter::sanitize($e->getMessage(), 300)];
+        }
     }
 
     /**
@@ -285,7 +336,7 @@ class AiToolsProxyService
     private function throwIfFailed($response): void
     {
         if (!$response->successful()) {
-            throw new \RuntimeException('LLM API error: ' . $response->status() . ' ' . $response->body());
+            throw new \RuntimeException('LLM API error: '.AiErrorReporter::describeResponse($response), $response->status());
         }
     }
 

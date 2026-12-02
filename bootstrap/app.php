@@ -170,6 +170,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('sport:sync-articles')->cron('0 1,7,13,19 * * *')->withoutOverlapping();
         $schedule->command('sport:cleanup')->weekly()->withoutOverlapping();
 
+        // T-004: AI providers synthetic check (alerts only on state change) and expired Sanctum tokens
+        $schedule->command('ai:health-check')->everyFifteenMinutes()->withoutOverlapping()
+            ->appendOutputTo(storage_path('logs/ai-health.log'));
+        $schedule->command('sanctum:prune-expired --hours=24')->dailyAt('03:45');
+
         // === SPORT NOTIFICATIONS ===
         $schedule->job(new \App\Jobs\Sport\DailyDigestNotificationJob)->dailyAt('08:00');
         $schedule->call(function () {

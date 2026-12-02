@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AiToolHistory;
+use App\Services\AI\AiErrorReporter;
 use App\Services\AiToolsProxyService;
 use App\Services\SubscriptionService;
 use Illuminate\Http\JsonResponse;
@@ -58,10 +59,7 @@ class AiChatController extends Controller
                 ]);
 
             if (!$response->successful()) {
-                return response()->json([
-                    'error'   => 'ai_service_unavailable',
-                    'message' => 'Dịch vụ AI đang bận. Vui lòng thử lại.',
-                ], 502);
+                return $this->chatFailed($customer->id, $request->input('message'), 'ohha-core: '.AiErrorReporter::describeResponse($response));
             }
 
             $data = $response->json();
@@ -85,12 +83,31 @@ class AiChatController extends Controller
                 'events'     => $data['events'] ?? [],
             ]);
         } catch (\Exception $e) {
-            \Log::error('AI Chat error', ['error' => $e->getMessage()]);
-            return response()->json([
-                'error'   => 'ai_service_unavailable',
-                'message' => 'Dịch vụ AI đang bận. Vui lòng thử lại.',
-            ], 502);
+            return $this->chatFailed($customer->id, $request->input('message'), 'ohha-core: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Record and report a failed chat call (T-004). Quota is not consumed.
+     */
+    private function chatFailed(int $customerId, string $message, string $error): JsonResponse
+    {
+        $error = AiErrorReporter::sanitize($error);
+        AiErrorReporter::report('ai_chat', $error, ['customer' => $customerId]);
+
+        AiToolHistory::create([
+            'customer_id'   => $customerId,
+            'tool_type'     => 'chat',
+            'model_used'    => 'ohha-core',
+            'prompt'        => $message,
+            'status'        => 'failed',
+            'error_message' => $error,
+        ]);
+
+        return response()->json([
+            'error'   => 'ai_service_unavailable',
+            'message' => 'Dịch vụ AI đang tạm gián đoạn. Lượt dùng của bạn không bị trừ, vui lòng thử lại sau.',
+        ], 502);
     }
 
     /**

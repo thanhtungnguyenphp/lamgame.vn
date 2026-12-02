@@ -49,7 +49,9 @@ class LamGamePageController extends Controller
     public function aiToolsDashboard()
     {
         $customer = auth()->guard('customer')->user();
-        $token = $customer->createToken('ai-tools')->plainTextToken ?? '';
+        // T-004: a token is created on every page load; give it a lifetime (pruned daily by sanctum:prune-expired)
+        // instead of creating tokens that never expire.
+        $token = $customer->createToken('ai-tools', ['*'], now()->addHours(12))->plainTextToken ?? '';
 
         return view('lamgame.pages.ai-tools-dashboard', [
             'customer' => $customer,
@@ -62,7 +64,9 @@ class LamGamePageController extends Controller
      */
     public function aiChat()
     {
-        return view('lamgame.pages.ai-chat');
+        // T-004: this page talked to a /ws/ai WebSocket of the old II-Agent that no longer exists (404),
+        // so it could never work. AI chat lives in the AI Tools dashboard. The view is kept for reference.
+        return redirect()->route('lamgame.ai-tools');
     }
 
     /**
