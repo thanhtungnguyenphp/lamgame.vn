@@ -7,7 +7,7 @@
 | Team gợi ý | DevOps |
 | Ước lượng | 1,5 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Chưa bắt đầu |
+| Trạng thái | Tạm hoãn (02/12/2026, theo quyết định chủ dự án). Chưa có backup ngoài máy |
 | Người nhận | (điền khi giao việc) |
 
 ## Mục tiêu

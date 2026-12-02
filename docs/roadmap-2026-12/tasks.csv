@@ -1,11 +1,11 @@
 ﻿id,title,phase,priority,team,estimate_days,depends_on,file,status
 T-001,Vá lỗ hổng xóa banner không cần đăng nhập,Giai đoạn 0 (tuần 1),P0,Backend,0.5,,tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md,Xong phần vá (02/12/2026)
-T-002,Cập nhật các gói PHP có lỗ hổng bảo mật,Giai đoạn 0 (tuần 1),P0,Backend,3,,tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md,Chưa bắt đầu
+T-002,Cập nhật các gói PHP có lỗ hổng bảo mật,Giai đoạn 0 (tuần 1),P0,Backend,3,,tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md,Đang làm
 T-003,Chặn bot đăng ký tài khoản,Giai đoạn 0 (tuần 1),P0,Backend + Frontend,2,,tasks/T-003-chan-bot-dang-ky-tai-khoan.md,"Phần mã xong (02/12/2026), còn xóa bot và theo dõi"
 T-004,Sửa AI Tools chạy được từ đầu đến cuối,Giai đoạn 0 (tuần 1),P0,Backend,3,,tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md,Chưa bắt đầu
 T-005,Đo lường doanh thu và phễu chuyển đổi,Giai đoạn 0 (tuần 1),P0,Backend + Product,3,,tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md,Chưa bắt đầu
 T-006,Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được,Giai đoạn 0 (tuần 1),P1,Backend,0.5,,tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md,Xong (02/12/2026)
-T-007,Backup ra ngoài máy và quy trình khôi phục,Giai đoạn 0 (tuần 1),P0,DevOps,1.5,,tasks/T-007-backup-ra-ngoai-may-va-quy-trinh-khoi-phuc.md,Chưa bắt đầu
+T-007,Backup ra ngoài máy và quy trình khôi phục,Giai đoạn 0 (tuần 1),P0,DevOps,1.5,,tasks/T-007-backup-ra-ngoai-may-va-quy-trinh-khoi-phuc.md,Tạm hoãn
 T-008,Bảo mật secrets và các cổng dịch vụ,Giai đoạn 0 (tuần 1),P1,DevOps,1.5,,tasks/T-008-bao-mat-secrets-va-cac-cong-dich-vu.md,Chưa bắt đầu
 T-009,Dọn `failed_jobs` và giám sát hàng đợi,Giai đoạn 0 (tuần 1),P2,Backend,0.5,,tasks/T-009-don-failed-jobs-va-giam-sat-hang-doi.md,Chưa bắt đầu
 T-010,"Gọn scheduler: bỏ `inspire`, giảm tần suất thể thao và xổ số",Giai đoạn 0 (tuần 1),P2,Backend,1,,tasks/T-010-gon-scheduler-bo-inspire-giam-tan-suat-the-thao.md,Chưa bắt đầu
