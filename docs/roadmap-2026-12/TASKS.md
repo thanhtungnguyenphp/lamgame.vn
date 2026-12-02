@@ -10,8 +10,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 | Chỉ số | Giá trị |
 |---|---|
 | Task xong | 2 trên 33 (T-001, T-011), 1 trên 138 người-ngày |
-| Task đang làm | 1 (T-003: chờ duyệt và theo dõi) |
-| Task chưa bắt đầu | 30 |
+| Task đang làm | 2 (T-003: chờ duyệt và theo dõi; T-006) |
+| Task chưa bắt đầu | 29 |
 
 **Đã xong:** [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) (vá xóa banner không cần đăng nhập; còn 2 mục theo dõi: xác nhận người gọi và test tự động chạy ở T-201) và [T-011](tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md) (nginx tự phân giải lại IP container). Đo nghiệm thu: recreate `lg-php` trong lúc gọi mỗi 0,5 giây cho 0 lỗi trên 135 request.
 
@@ -39,7 +39,7 @@ Tổng ước lượng: 17 người-ngày.
 | [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Phần mã xong, chờ duyệt và theo dõi 7 ngày |
 | [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Chưa bắt đầu |
 | [T-005](tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md) | Đo lường doanh thu và phễu chuyển đổi | P0 | Backend + Product | 3 | - | Chưa bắt đầu |
-| [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) | Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được | P1 | Backend | 0,5 | - | Chưa bắt đầu |
+| [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) | Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được | P1 | Backend | 0,5 | - | Đang làm |
 | [T-007](tasks/T-007-backup-ra-ngoai-may-va-quy-trinh-khoi-phuc.md) | Backup ra ngoài máy và quy trình khôi phục | P0 | DevOps | 1,5 | - | Chưa bắt đầu |
 | [T-008](tasks/T-008-bao-mat-secrets-va-cac-cong-dich-vu.md) | Bảo mật secrets và các cổng dịch vụ | P1 | DevOps | 1,5 | - | Chưa bắt đầu |
 | [T-009](tasks/T-009-don-failed-jobs-va-giam-sat-hang-doi.md) | Dọn `failed_jobs` và giám sát hàng đợi | P2 | Backend | 0,5 | - | Chưa bắt đầu |

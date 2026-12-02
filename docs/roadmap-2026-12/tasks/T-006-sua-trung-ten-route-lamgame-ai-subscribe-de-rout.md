@@ -7,8 +7,8 @@
 | Team gợi ý | Backend |
 | Ước lượng | 0,5 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Chưa bắt đầu |
-| Người nhận | (điền khi giao việc) |
+| Trạng thái | Đang làm (bắt đầu 02/12/2026) |
+| Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
 
