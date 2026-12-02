@@ -5,6 +5,7 @@ services:
     build:
       context: ./docker/php
       dockerfile: Dockerfile
+    image: lamgamevn_php   # same tag used by queue and scheduler
     container_name: lg-php
     working_dir: /var/www/html
     volumes:
