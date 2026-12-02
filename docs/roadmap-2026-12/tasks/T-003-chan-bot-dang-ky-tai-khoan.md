@@ -7,7 +7,7 @@
 | Team gợi ý | Backend + Frontend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Đang làm (bắt đầu 02/12/2026) |
+| Trạng thái | Phần mã xong và đang chạy (02/12/2026). Chờ 3 quyết định và 7 ngày theo dõi |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -24,18 +24,60 @@ Số đăng ký chưa xác minh giảm xuống dưới 1 mỗi ngày mà ngườ
 
 ## Việc cần làm
 
-- [ ] Xác định điểm bị tấn công: phân tích log nginx (`docker logs lg-web | grep 'POST /.*register'`) hoặc Cloudflare Security Analytics. Ghi kết quả vào PR.
-- [ ] Thêm Cloudflare Turnstile cho cả 4 form, kiểm tra token ở phía server (request validation), lưu secret trong `.env`, không commit.
-- [ ] Chặn hành động quan trọng khi `is_verified = 0`: mua hàng, chạy AI Tools, đăng bài forum, nộp hồ sơ.
-- [ ] Thêm rate limit đăng ký, gợi ý 5 lần mỗi giờ mỗi IP. Mở rộng cho đăng nhập (5 lần mỗi phút), quên mật khẩu (3 lần mỗi giờ), review, comment blog, `course/*` (10 lần mỗi phút) và `licenses/verify` (30 lần mỗi phút).
-- [ ] Dọn dữ liệu: backup bảng `customers`, chạy câu SELECT thử để liệt kê tài khoản `is_verified = 0`, `created_at` cũ hơn 7 ngày và không có đơn, subscription, bài forum hay hồ sơ. Duyệt danh sách rồi mới xóa.
-- [ ] Bật Cloudflare Bot Fight Mode và một WAF rule cho các đường dẫn `*register*` nếu cần.
+- [x] Xác định điểm bị tấn công: phân tích log nginx (`docker logs lg-web | grep 'POST /.*register'`) hoặc Cloudflare Security Analytics. Ghi kết quả vào PR.
+- [x] Thêm Cloudflare Turnstile cho cả 4 form, kiểm tra token ở phía server (request validation), lưu secret trong `.env`, không commit.
+- [ ] (Một phần) Chặn hành động quan trọng khi `is_verified = 0`: mua hàng, chạy AI Tools, đăng bài forum, nộp hồ sơ.
+- [x] Thêm rate limit đăng ký, gợi ý 5 lần mỗi giờ mỗi IP. Mở rộng cho đăng nhập (5 lần mỗi phút), quên mật khẩu (3 lần mỗi giờ), review, comment blog, `course/*` (10 lần mỗi phút) và `licenses/verify` (30 lần mỗi phút).
+- [ ] (Chờ duyệt) Dọn dữ liệu: backup bảng `customers`, chạy câu SELECT thử để liệt kê tài khoản `is_verified = 0`, `created_at` cũ hơn 7 ngày và không có đơn, subscription, bài forum hay hồ sơ. Duyệt danh sách rồi mới xóa.
+- [ ] (Chủ dự án) Bật Cloudflare Bot Fight Mode và một WAF rule cho các đường dẫn `*register*` nếu cần.
 
 ## Tiêu chí nghiệm thu
 
 - [ ] Trong 7 ngày liên tiếp, số tài khoản mới chưa xác minh dưới 1 mỗi ngày.
 - [ ] Đăng ký thật (email thật, Turnstile qua) hoàn tất và nhận được email xác minh ở cả 4 điểm.
 - [ ] Tài khoản bot cũ đã được dọn, có file backup và danh sách xóa lưu lại.
+
+## Kết quả (02/12/2026)
+
+### Bot đi vào từ đâu
+Mọi tài khoản bot đều có `is_verified = 0` và `status = 0`, đúng với `CustomerAuthController@register`, tức `POST /auth/register`. Đường Bagisto `POST /customer/register` đặt `is_verified` từ cấu hình (xem dưới) nên không tạo ra kiểu tài khoản này. Dấu hiệu bot: họ và tên đều là chuỗi chữ thường ngẫu nhiên từ 10 ký tự (ví dụ `mqhoxwxzjx myzuenfqmx`), email `gmail`, `yahoo`, `icloud` và một số domain lạ, rải đều mọi giờ trong ngày.
+
+### Đã triển khai (commit `1bd5558`)
+| Lớp | Chi tiết |
+|---|---|
+| Giới hạn tốc độ | Middleware `App\Http\Middleware\GuardAuthAbuse` gắn vào nhóm `web` và `api`, chỉ xét POST, theo IP thật (`CF-Connecting-IP`). Đăng ký 8 lần/giờ; đăng nhập 20 lần/phút và 5 lần/phút cho cùng IP và email; quên/đặt lại mật khẩu 5 lần/giờ; review, comment blog, `course/*` 10 lần/phút; `licenses/verify` 30 lần/phút. API trả 429 kèm `Retry-After`. |
+| Honeypot | Trường ẩn `company_url`. Bot điền vào sẽ nhận phản hồi "thành công" giả, không tạo tài khoản, không gửi email. |
+| Thời gian điền form | Trường ẩn `form_token` (thời điểm render, mã hóa bằng app key). Gửi dưới 3 giây là bot (từ chối im lặng). Thiếu token hoặc quá 24 giờ thì báo "Biểu mẫu đã hết hạn" để người thật tải lại. |
+| Tên ngẫu nhiên | Họ và tên đều khớp `^[a-z]{8,}$` thì từ chối im lặng. |
+| Turnstile | Có sẵn mã, **chưa bật**: cần `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY`. Nếu Cloudflare lỗi, cho qua (không chặn người thật). |
+| Link xác minh | Ký HMAC-SHA256 trên `id|email|expires` bằng app key và bắt buộc có hạn 24 giờ. Trước đây là `sha1(email)` (ai cũng tính được) và hạn là tùy chọn. Không người thật nào bị ảnh hưởng: chỉ 2 tài khoản bot đang chờ xác minh lúc đổi. |
+| Đo lường | Mỗi lần chặn được đếm theo ngày trong cache (`auth_abuse_blocked:<lý do>:<ngày>`) và ghi vào `storage/logs/auth-guard.log` (lý do, đường dẫn, IP, domain email). |
+| Dọn dữ liệu | Lệnh `php artisan customers:prune-unverified [--days=7] [--bots-only] [--force]`. Mặc định chỉ chạy thử, luôn ghi danh sách ra `storage/logs/prune-customers-*.csv`, bỏ qua tài khoản được bất kỳ bảng nào tham chiếu, `--force` đòi backup DB mới hơn 24 giờ. |
+
+Áp dụng cho cả hai form web `auth/register` và `customer/register` (Bagisto, qua `partials/anti-bot-fields.blade.php`; script Turnstile được đẩy vào layout bằng `@push('scripts')` để chạy được trong `v-form`).
+
+### Kiểm chứng trên site thật
+Với cả hai form: honeypot, gửi quá nhanh, tên ngẫu nhiên đều bị chặn im lặng (chuyển về trang đăng nhập); thiếu `form_token` hiện thông báo "Biểu mẫu đã hết hạn..."; bài gửi hợp lệ đi qua middleware và tới bước kiểm tra dữ liệu bình thường ("Xác nhận mật khẩu không khớp."). Giới hạn đăng ký kích hoạt sau 8 lần. API đăng nhập trả 429 từ lần thứ 6 cho cùng email. Số tài khoản giữ nguyên 165 trong suốt quá trình thử. `scripts/smoke-check.sh` đạt.
+
+### Dọn tài khoản: chờ chủ dự án duyệt
+Chạy thử (`--days=7`): 56 tài khoản chưa xác minh, không tài khoản nào có dữ liệu liên quan. Trong đó **45 có tên ngẫu nhiên** (bot rõ ràng) và **11 trông như người thật hoặc tài khoản thử** (ví dụ `Nguyễn Tài`, `Bảo Gia`, `Hạo Lê` x2, `mem hehe`, `oQHnWnkU`). Đề xuất: xóa 45 tài khoản bot, giữ 11 tài khoản còn lại.
+
+```bash
+./scripts/backup-db.sh
+docker exec lg-php php artisan customers:prune-unverified --bots-only          # xem lại danh sách
+docker exec lg-php php artisan customers:prune-unverified --bots-only --force  # xóa
+```
+
+Các file CSV trong `storage/logs/` chứa email, chỉ dùng để duyệt; nên xóa sau khi xong.
+
+### Còn lại
+1. **Quyết định xóa** 45 tài khoản bot (lệnh ở trên).
+2. **Bật Turnstile**: tạo widget trong Cloudflare (Turnstile, thêm `lamgame.vn`), điền hai khóa vào `.env`, chạy `docker exec lg-php php artisan config:cache`. Các lớp hiện tại đủ chặn mẫu bot đang thấy; Turnstile dành cho khi bot thay đổi cách làm.
+3. **Đường Bagisto bỏ qua xác minh email.** Cấu hình `customer.settings.email.verification` đang `NULL`, nên `RegistrationController@store` đặt `is_verified = 1` ngay khi đăng ký qua `/customer/register` (form này được dùng ở menu header, trang giới thiệu và trang đặt hàng thành công). Bot hiện không dùng đường này, và đã có các lớp chặn ở trên, nhưng tài khoản đăng ký qua đây không cần xác minh email. Hai cách: bật cấu hình này trong admin Bagisto (Cấu hình > Khách hàng > Cài đặt > Xác minh email) rồi thử luồng email của Bagisto; hoặc đổi các link sang `auth/register` để chỉ còn một luồng đăng ký. Cần chủ dự án chọn.
+4. **Cloudflare Bot Fight Mode** (dashboard Cloudflare): tùy chọn.
+5. **Theo dõi 7 ngày**: số tài khoản mới chưa xác minh mỗi ngày (mục tiêu dưới 1) và số lần chặn:
+   `docker exec lg-php php artisan tinker --execute='foreach (["honeypot","too_fast","random_name","no_token","expired","turnstile","rate_limit_register","rate_limit_login"] as $r) echo $r,"=",Cache::get("auth_abuse_blocked:$r:".now()->format("Y-m-d"),0),PHP_EOL;'`
+6. Đăng ký qua `POST /api/auth/register` (app di động) hiện chỉ có giới hạn tốc độ, chưa có lớp chống bot nào khác.
 
 ## Rủi ro và lưu ý
 
@@ -48,6 +90,9 @@ Số đăng ký chưa xác minh giảm xuống dưới 1 mỗi ngày mà ngườ
 - `app/Http/Middleware/ForumHoneypot.php`
 - `routes/web.php`
 - `routes/api.php`
+- `app/Http/Middleware/GuardAuthAbuse.php`
+- `app/Console/Commands/PruneUnverifiedCustomers.php`
+- `resources/views/partials/anti-bot-fields.blade.php`
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)

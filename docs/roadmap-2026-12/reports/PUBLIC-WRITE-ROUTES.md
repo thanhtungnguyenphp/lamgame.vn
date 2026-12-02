@@ -8,6 +8,8 @@ Phương pháp: `php artisan route:list --json`, lọc các route bắt đầu b
 
 **Không có giới hạn tốc độ mặc định cho nhóm `api`.** `app/Http/Kernel.php` khai báo `throttle:api` trong nhóm `api`, nhưng dự án dùng cấu hình Laravel 11 ở `bootstrap/app.php` nên file này không có hiệu lực. Kiểm tra thực tế: 70 request liên tiếp tới `GET /api/v1/forum/categories` đều trả 200, và 25 lần `POST /api/auth/login` sai mật khẩu liên tiếp đều trả 401, không có 429. Mọi route có cột Throttle là `-` **không bị giới hạn tốc độ**. Hệ quả: đăng nhập, đăng ký, quên mật khẩu có thể bị dò mật khẩu hoặc spam. Xử lý ở T-003.
 
+**Cập nhật 02/12/2026 (T-003, commit `1bd5558`):** đã thêm giới hạn tốc độ theo IP cho nhóm Tài khoản, Nội dung do người dùng gửi và `api/licenses/verify` bằng middleware `GuardAuthAbuse`. Giỏ hàng, thanh toán và webhook vẫn chưa có giới hạn riêng.
+
 ## Kết luận từng nhóm
 
 | Nhóm | Route | Throttle | Kết luận | Việc cần làm |
