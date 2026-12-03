@@ -284,7 +284,8 @@ class AiToolsProxyService
         }
 
         try {
-            $this->callLLM($model, 'Reply with one word.', 'ping', 16, $start);
+            // 256 tokens: reasoning models spend part of the budget on thinking; 16 tokens gave empty answers.
+            $this->callLLM($model, 'Reply with one word.', 'ping', 256, $start);
 
             return ['ok' => true, 'model' => $model, 'ms' => (int) ((microtime(true) - $start) * 1000), 'error' => null];
         } catch (\Throwable $e) {
