@@ -15,6 +15,9 @@ class AiToolsProxyService
     /** Cost reported by the provider for the last successful call (OpenRouter `usage.cost`), or null. */
     private ?float $lastCostUsd = null;
 
+    /** Errors of the models that failed before the one that answered (stored in history metadata, T-015). */
+    private array $lastAttemptErrors = [];
+
     private const CODE_TASKS = ['codegen', 'debug', 'review', 'test'];
 
     public function __construct(SubscriptionService $subscriptionService)
@@ -80,6 +83,7 @@ class AiToolsProxyService
                 'tokens_output' => $tokensOut,
                 'cost_usd'      => $this->estimateCost($usedModel, $tokensIn, $tokensOut),
                 'duration_ms'   => $durationMs,
+                'metadata'      => $this->withAttemptErrors($options ?: []),
             ]);
 
             // Use quota after success
@@ -213,6 +217,7 @@ class AiToolsProxyService
         $delayMs = max(0, (int) config('ai-tools.ii_agent.retry_delay_ms', 300));
         $lastException = null;
         $errors = [];
+        $this->lastAttemptErrors = [];
 
         foreach ($models as $model) {
             // Do not spend retries (and response time) on a provider that has no API key.
@@ -228,6 +233,8 @@ class AiToolsProxyService
             for ($attempt = 1; $attempt <= $tries; $attempt++) {
                 try {
                     $result = $this->callLLM($model, $systemPrompt, $prompt, $maxTokens, $startTime);
+                    $this->lastAttemptErrors = array_values($errors);
+
                     return [...$result, $model];
                 } catch (\Throwable $exception) {
                     $lastException = $exception;
@@ -448,11 +455,18 @@ class AiToolsProxyService
             'usage'      => ['include' => true],
         ];
 
-        if ($effort = config('ai-tools.openrouter.reasoning_effort')) {
+        $effort = (string) config('ai-tools.openrouter.reasoning_effort', 'off');
+        if ($effort === 'off') {
+            $body['reasoning'] = ['enabled' => false];
+        } elseif ($effort !== '') {
             $body['reasoning'] = ['effort' => $effort, 'exclude' => true];
         }
 
-        $response = Http::timeout((int) config('ai-tools.openrouter.timeout', 90))
+        $timeout = str_ends_with($model, ':free')
+            ? (int) config('ai-tools.openrouter.free_timeout', 20)
+            : (int) config('ai-tools.openrouter.timeout', 90);
+
+        $response = Http::timeout($timeout)
             ->withToken((string) config('ai-tools.openrouter.key'))
             ->withHeaders([
                 'HTTP-Referer' => (string) config('ai-tools.openrouter.referer'),
@@ -520,7 +534,20 @@ class AiToolsProxyService
             'tokens_output' => $tokensOut,
             'cost_usd'      => $this->estimateCost($usedModel, $tokensIn, $tokensOut),
             'duration_ms'   => $durationMs,
+            'attempt_errors' => $this->lastAttemptErrors,
         ];
+    }
+
+    /**
+     * Add the failed attempts of the last call to a history metadata array.
+     */
+    public function withAttemptErrors(array $metadata): ?array
+    {
+        if ($this->lastAttemptErrors !== []) {
+            $metadata['attempt_errors'] = $this->lastAttemptErrors;
+        }
+
+        return $metadata ?: null;
     }
 
     private function chatSystemPrompt(string $persona): string

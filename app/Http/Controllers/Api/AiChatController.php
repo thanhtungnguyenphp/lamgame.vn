@@ -120,6 +120,7 @@ class AiChatController extends Controller
             'tokens_output' => $result['tokens_output'],
             'cost_usd'      => $result['cost_usd'],
             'duration_ms'   => $result['duration_ms'],
+            'metadata'      => $result['attempt_errors'] ? ['attempt_errors' => $result['attempt_errors']] : null,
             'status'        => 'completed',
         ]);
 

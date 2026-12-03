@@ -23,6 +23,7 @@
 .ai-typing span{display:inline-block;width:8px;height:8px;background:#94a3b8;border-radius:50%;margin:0 2px;animation:bounce .6s infinite alternate}
 .ai-typing span:nth-child(2){animation-delay:.2s}
 .ai-typing span:nth-child(3){animation-delay:.4s}
+.ai-typing-note{margin-left:8px;color:#64748b;font-size:12px}
 @keyframes bounce{to{transform:translateY(-6px)}}
 .ai-input-area{padding:16px 0;border-top:1px solid #e2e8f0}
 .ai-input-wrap{display:flex;gap:8px;align-items:flex-end}
@@ -65,7 +66,7 @@
         </div>
     </div>
 
-    <div class="ai-typing" id="ai-typing"><span></span><span></span><span></span></div>
+    <div class="ai-typing" id="ai-typing"><span></span><span></span><span></span> <small class="ai-typing-note" id="ai-typing-note">AI đang trả lời, có thể mất tới 30 giây. Vui lòng không tải lại trang.</small></div>
 
     <div class="ai-input-area">
         <div class="ai-input-wrap">
@@ -129,8 +130,13 @@ async function sendMessage() {
     const startedAt = performance.now();
     window.trackRevenueEvent?.('ai_tool_run', {tool_type: 'chat'});
 
+    // T-015: show progress and give up after 100 s (Cloudflare closes requests at 100 s) with a clear message.
+    const controller = new AbortController();
+    const abortTimer = setTimeout(() => controller.abort(), 100000);
+
     try {
         const r = await fetch(CHAT_API, {
+            signal: controller.signal,
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -166,10 +172,12 @@ async function sendMessage() {
             addMessage('⚠️ ' + (d.detail || d.message || LG_I18N.errRetry), 'bot');
         }
     } catch(e) {
-        window.trackRevenueEvent?.('ai_tool_error', {tool_type: 'chat', error_code: 'network'});
-        addMessage(LG_I18N.errConn, 'bot');
+        const timedOut = e && e.name === 'AbortError';
+        window.trackRevenueEvent?.('ai_tool_error', {tool_type: 'chat', error_code: timedOut ? 'timeout' : 'network'});
+        addMessage(timedOut ? '⚠ AI trả lời quá lâu. Lượt dùng của bạn không bị trừ, vui lòng thử lại.' : LG_I18N.errConn, 'bot');
     }
 
+    clearTimeout(abortTimer);
     typingEl.style.display = 'none';
     isLoading = false;
     sendBtn.disabled = false;

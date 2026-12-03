@@ -42,19 +42,23 @@ return [
         'referer'   => env('OPENROUTER_REFERER', env('APP_URL', 'https://lamgame.vn')),
         'title'     => env('OPENROUTER_TITLE', 'LamGame AI'),
         'timeout'   => (int) env('OPENROUTER_TIMEOUT', 90),
-        // Reasoning models spend output tokens on thinking; keep it short for interactive use.
-        'reasoning_effort' => env('OPENROUTER_REASONING_EFFORT', 'low'),
+        // Free models are slower and less reliable; give up on them early and move to the next model (T-015).
+        'free_timeout' => (int) env('OPENROUTER_FREE_TIMEOUT', 20),
+        // Reasoning models spend output tokens on thinking. "off" (default) sends reasoning.enabled=false:
+        // measured 03/12/2026, "low" used all 1024 tokens on thinking and returned empty answers (T-015).
+        // Other values: minimal, low, medium, high.
+        'reasoning_effort' => env('OPENROUTER_REASONING_EFFORT', 'off'),
         'chains' => [
             'free' => [
-                'default' => $chain('AI_CHAIN_FREE_DEFAULT', ['google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free', 'qwen/qwen3.7-flash']),
-                'code'    => $chain('AI_CHAIN_FREE_CODE', ['nvidia/nemotron-3.5-lightning:free', 'google/gemma-4-31b-it:free', 'qwen/qwen3.7-flash']),
+                'default' => $chain('AI_CHAIN_FREE_DEFAULT', ['nvidia/nemotron-3.5-lightning:free', 'deepseek/deepseek-v4.1-flash', 'openai/gpt-4.1-nano']),
+                'code'    => $chain('AI_CHAIN_FREE_CODE', ['nvidia/nemotron-3.5-lightning:free', 'qwen/qwen3-coder-next', 'deepseek/deepseek-v4.1-flash']),
             ],
             'basic' => [
-                'default' => $chain('AI_CHAIN_BASIC_DEFAULT', ['qwen/qwen3.7-flash', 'deepseek/deepseek-v4.1-flash', 'google/gemma-4-31b-it:free']),
-                'code'    => $chain('AI_CHAIN_BASIC_CODE', ['qwen/qwen3-coder-30b-a3b-instruct', 'qwen/qwen3.7-flash']),
+                'default' => $chain('AI_CHAIN_BASIC_DEFAULT', ['deepseek/deepseek-v4.1-flash', 'openai/gpt-4.1-nano', 'nvidia/nemotron-3.5-lightning:free']),
+                'code'    => $chain('AI_CHAIN_BASIC_CODE', ['qwen/qwen3-coder-next', 'deepseek/deepseek-v4.1-flash']),
             ],
             'pro' => [
-                'default' => $chain('AI_CHAIN_PRO_DEFAULT', ['deepseek/deepseek-v3.2', 'qwen/qwen3.7-flash']),
+                'default' => $chain('AI_CHAIN_PRO_DEFAULT', ['deepseek/deepseek-v3.2', 'deepseek/deepseek-v4.1-flash']),
                 'code'    => $chain('AI_CHAIN_PRO_CODE', ['qwen/qwen3-coder-next', 'deepseek/deepseek-v3.2']),
             ],
             'studio' => [
@@ -76,7 +80,7 @@ return [
         'driver'              => env('AI_CHAT_DRIVER', 'ohha'),
         'history_messages'    => (int) env('AI_CHAT_HISTORY_MESSAGES', 10),
         'history_ttl_minutes' => (int) env('AI_CHAT_HISTORY_TTL', 120),
-        'max_tokens'          => (int) env('AI_CHAT_MAX_TOKENS', 2048),
+        'max_tokens'          => (int) env('AI_CHAT_MAX_TOKENS', 1536),
     ],
 
     // Keep legacy "business" as an alias while production uses "studio".
