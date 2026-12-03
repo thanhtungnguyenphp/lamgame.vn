@@ -93,6 +93,11 @@ class AppServiceProvider extends ServiceProvider
         // Send email notification to seller when new order is placed
         \Event::listen('checkout.order.save.after', \App\Listeners\SendSellerOrderNotification::class);
 
+        // T-005: funnel tracking (add to cart) and server-side GA4 purchase for paid orders.
+        \Event::listen('checkout.cart.add.after', \App\Listeners\Analytics\TrackAddToCart::class);
+        \Event::listen('checkout.order.save.after', \App\Listeners\Analytics\TrackPaidOrder::class);
+        \Event::listen('sales.order.update-status.after', \App\Listeners\Analytics\TrackPaidOrder::class);
+
         // Create seller earnings when order is completed
         \Event::listen('sales.order.update-status.after', \App\Listeners\CreateSellerEarningOnOrderComplete::class);
 

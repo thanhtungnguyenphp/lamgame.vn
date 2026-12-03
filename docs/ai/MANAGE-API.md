@@ -119,6 +119,18 @@ curl -s "${H[@]}" -X DELETE "$API/sessions/<session_id>"
 curl -s "${H[@]}" "$API/stats?from=2026-12-01&to=2026-12-31"
 ```
 
+## 4b. Số liệu kinh doanh hằng tuần (T-005)
+
+`GET https://lamgame.vn/api/manage/metrics/weekly?week=YYYY-MM-DD&weeks=1..12` (cùng `X-Api-Key`, 30 yêu cầu/phút).
+
+- `week`: một ngày bất kỳ trong tuần cần xem (tuần ISO, thứ Hai đến Chủ nhật, giờ Việt Nam). Mặc định là tuần trước.
+- `weeks` > 1: thêm `trend` gồm các tuần trước đó (đăng ký, xem sản phẩm, đơn trả tiền, doanh thu, lượt AI, gói trả phí mới, MRR).
+- `data.current` và `data.previous` có cùng cấu trúc: `signups`, `marketplace` (phễu xem, giỏ, thanh toán, đơn, doanh thu theo tiền tệ, top source game), `ai` (lượt, lỗi, user, chi phí, chạm hạn mức), `subscription` (xem bảng giá, bấm đăng ký, gói mới, gói hủy, gói đang chạy, MRR, tỉ lệ chuyển đổi).
+
+```bash
+curl -s "${H[@]}" "https://lamgame.vn/api/manage/metrics/weekly?weeks=8"
+```
+
 ## 5. Nhật ký thay đổi
 
 Mỗi lệnh ghi được ghi vào `storage/logs/ai-manage-YYYY-MM-DD.log` và giữ 90 ngày. Mỗi dòng có `admin_id`, hành động, đối tượng, thay đổi và IP; không ghi API key. Kênh log `ai_manage` (trong `config/logging.php`) ghi mức `info`, nên không bị ảnh hưởng bởi `LOG_LEVEL=error` của production.

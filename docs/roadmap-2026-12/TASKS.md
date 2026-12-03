@@ -43,7 +43,7 @@ Tổng ước lượng: 18 người-ngày.
 | [T-002](tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md) | Cập nhật các gói PHP có lỗ hổng bảo mật | P0 | Backend | 3 | - | Xong đợt 1 (còn 4 gói cần đổi constraint) |
 | [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Mã và dọn dữ liệu xong, còn Turnstile và theo dõi tới 09/12 |
 | [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Xong (02/12/2026), qua OpenRouter |
-| [T-005](tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md) | Đo lường doanh thu và phễu chuyển đổi | P0 | Backend + Product | 3 | - | Đang làm |
+| [T-005](tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md) | Đo lường doanh thu và phễu chuyển đổi | P0 | Backend + Product | 3 | - | Code xong, chờ email nhận báo cáo và 2 tuần chạy |
 | [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) | Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được | P1 | Backend | 0,5 | - | Xong (02/12/2026) |
 | [T-007](tasks/T-007-backup-ra-ngoai-may-va-quy-trinh-khoi-phuc.md) | Backup ra ngoài máy và quy trình khôi phục | P0 | DevOps | 1,5 | - | Tạm hoãn |
 | [T-008](tasks/T-008-bao-mat-secrets-va-cac-cong-dich-vu.md) | Bảo mật secrets và các cổng dịch vụ | P1 | DevOps | 1,5 | - | Chưa bắt đầu |

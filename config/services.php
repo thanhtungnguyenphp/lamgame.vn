@@ -99,4 +99,8 @@ return [
         'secret' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    // T-005: recipients of the weekly business report (comma separated).
+    'weekly_report' => [
+        'to' => env('WEEKLY_REPORT_TO'),
+    ],
 ];

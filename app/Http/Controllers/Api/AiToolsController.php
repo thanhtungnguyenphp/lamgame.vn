@@ -170,6 +170,9 @@ class AiToolsController extends Controller
         );
 
         if (isset($result['error'])) {
+            if ($result['error'] === 'quota_exceeded') {
+                app(\App\Services\Analytics\FunnelTracker::class)->record('ai_quota_reached', $request, ['item_type' => 'tool', 'item_id' => $toolType]); // T-005
+            }
             $statusCode = match ($result['error']) {
                 'quota_exceeded', 'feature_not_available' => 403,
                 'ai_service_unavailable' => 502,

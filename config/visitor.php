@@ -13,7 +13,9 @@ return [
     'default' => 'jenssegers',
 
     // except save request or route names
-    'except' => ['login', 'register'],
+    // T-005: disabled on lamgame. It only logged native Bagisto pages (1-5 rows/day, mostly /root), stored IP,
+    // headers and cookies, and is replaced by funnel_events + the weekly report. Restore ['login', 'register'] to re-enable.
+    'except' => ['*'],
 
     // name of the table which visit records should save in
     'table_name' => 'visits',

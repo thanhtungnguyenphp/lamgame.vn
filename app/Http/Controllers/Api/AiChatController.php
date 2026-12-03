@@ -49,6 +49,8 @@ class AiChatController extends Controller
         $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_chat');
 
         if (!$quota['allowed']) {
+            app(\App\Services\Analytics\FunnelTracker::class)->record('ai_quota_reached', $request, ['item_type' => 'tool', 'item_id' => 'chat']); // T-005
+
             return response()->json([
                 'error'   => 'quota_exceeded',
                 'message' => 'Bạn đã hết lượt chat AI tháng này. Vui lòng nâng cấp gói.',

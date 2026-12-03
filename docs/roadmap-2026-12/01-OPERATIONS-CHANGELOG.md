@@ -98,3 +98,5 @@ Luôn chạy trong container: `docker exec lg-php php artisan ...`. PHP trên ho
 ## 6. Theo dõi lượt truy cập (`visits`)
 
 lamgame dùng gói `shetabit/visitor` ghi mỗi lượt truy cập vào bảng `visits` (kèm headers, cookie, IP). Trên lamgame bảng này hiện rất ít dòng (72.518 dòng, ít hoạt động) và **chưa bị tắt**. Cách tắt không cần sửa code: đặt `'except' => ['*']` trong `config/visitor.php` (`Visitor::visit()` bỏ qua mọi request khớp mẫu). Lý do nên cân nhắc: bảng lưu cả cookie và IP trong cột `headers`, và có thể phình lớn khi lưu lượng tăng. Quyết định bật hay tắt gắn với T-005.
+
+**Cập nhật 03/12/2026 (T-005): đã tắt** (`'except' => ['*']`). Thực tế gói chỉ ghi các trang gốc của Bagisto (1-5 dòng/ngày, phần lớn `/root`). Thay bằng `funnel_events` (không lưu IP, cookie) và báo cáo tuần. Bảng `visits` cũ vẫn giữ.

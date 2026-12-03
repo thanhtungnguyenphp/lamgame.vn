@@ -1,5 +1,64 @@
 # Analytics & Tracking Setup Guide
 
+## Đo lường doanh thu và phễu (T-005, 03/12/2026)
+
+Có 2 lớp số liệu. Khi hai bên lệch nhau, **database là nguồn đúng**.
+
+| Lớp | Nguồn | Đếm ai | Dùng để |
+|---|---|---|---|
+| Database (server) | `customers`, `orders`, `ai_tool_histories`, `user_subscriptions` và bảng mới `funnel_events` | mọi khách (đã loại bot và tài khoản thử) | báo cáo tuần, quyết định kinh doanh |
+| GA4 (trình duyệt) | `G-2RC7JK6Y8M` | chỉ khách đã bấm đồng ý cookie analytics | xem nguồn truy cập, hành vi trên trang |
+
+GA4 chỉ tải sau khi khách đồng ý cookie (`partials/analytics.blade.php`, `LamGameConsent`). Vì vậy số trong GA4 luôn thấp hơn số trong database, và không thể khớp sai lệch dưới 5% như mục tiêu ban đầu của T-005.
+
+### Sự kiện phía server (`funnel_events`)
+
+Ghi bởi `App\Services\Analytics\FunnelTracker`:
+
+- Bỏ qua bot và công cụ test (kiểm tra user agent).
+- Một khách, một bước, một sản phẩm chỉ đếm 1 lần trong 30 phút.
+- Không lưu IP, user agent hay cookie. Khách được nhận diện bằng hash có salt của session id.
+- Dữ liệu giữ 400 ngày (`model:prune` mỗi Chủ nhật).
+
+| Sự kiện | Ghi khi | Ở đâu |
+|---|---|---|
+| `view_item` | xem `/source-game/{slug}` (200) | `RecordFunnelEvents` |
+| `add_to_cart` | thêm vào giỏ | listener `checkout.cart.add.after` |
+| `begin_checkout` | mở `/checkout/onepage` | `RecordFunnelEvents` |
+| `ai_workspace_view` | mở `/ai` | `RecordFunnelEvents` |
+| `ai_quota_reached` | chat hoặc công cụ AI trả 403 vì hết lượt | `AiChatController`, `AiToolsController` |
+| `paywall_view` | xem bảng giá `/ai-tools` | `RecordFunnelEvents` |
+| `subscribe_click` | `/ai-tools/subscribe`, `POST /api/v1/subscription/subscribe` | `RecordFunnelEvents` |
+| `subscribe_success` | gói PayPal kích hoạt lần đầu (return URL và webhook chỉ đếm 1 lần) | `SubscriptionService::activateSubscription()` |
+
+Đăng ký, đơn đã trả tiền và lượt AI không ghi thêm sự kiện; báo cáo đọc thẳng từ bảng gốc.
+
+### GA4 phía server (Measurement Protocol)
+
+`purchase` (khi đơn sang `processing`/`completed`) và `subscribe_success` được gửi thẳng từ server tới GA4, để trình chặn quảng cáo không làm mất số. Điều kiện gửi:
+
+- `.env` có `GA4_API_SECRET`. Tạo ở GA4 > Admin > Data streams > (stream web) > Measurement Protocol API secrets.
+- Khách có cookie `_ga`, tức đã đồng ý analytics.
+
+Mỗi đơn hoặc gói chỉ gửi 1 lần. GA4 tự loại trùng `purchase` theo `transaction_id` với sự kiện phía trình duyệt ở trang cảm ơn. Chưa có secret thì không gửi gì.
+
+### Báo cáo tuần
+
+- `php artisan report:weekly` (`--show`, `--week=YYYY-MM-DD`, `--send`, `--to=`). Tự chạy thứ Hai 08:00 cho tuần trước.
+- Báo cáo lưu ở `storage/app/reports/weekly/YYYY-Www.json`. Gửi email tới `WEEKLY_REPORT_TO` trong `.env` (nhiều địa chỉ cách nhau bằng dấu phẩy).
+- API cho app quản lý: `GET /api/manage/metrics/weekly` (xem `docs/ai/MANAGE-API.md`).
+- Câu SQL tương ứng: `docs/roadmap-2026-12/reports/weekly.sql`.
+
+### shetabit/visitor (bảng `visits`)
+
+**Đã tắt** từ 03/12/2026 bằng `config/visitor.php` (`'except' => ['*']`). Lý do:
+
+- Gói này chỉ ghi các trang gốc của Bagisto (1-5 dòng/ngày, phần lớn là `/root`).
+- Nó lưu IP, header và cookie.
+- `funnel_events` và báo cáo tuần đã thay thế nó.
+
+Bảng `visits` cũ vẫn giữ nguyên. Bật lại bằng cách đặt `'except' => ['login', 'register']`.
+
 ## Current Status
 
 | Tool | Status | Config |

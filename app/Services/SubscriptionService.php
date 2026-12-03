@@ -183,6 +183,9 @@ class SubscriptionService
         $sub = UserSubscription::where('paypal_subscription_id', $paypalSubscriptionId)->first();
         if (!$sub) return null;
 
+        // T-005: PayPal calls both the return URL and the webhook; count the sale only on the first activation.
+        $wasActive = $sub->status === 'active';
+
         // Cancel subscription cũ của user
         UserSubscription::forUser($sub->user_id)
             ->active()
@@ -194,6 +197,22 @@ class SubscriptionService
             'starts_at' => now(),
             'ends_at'   => now()->addMonth(),
         ]);
+
+        if (! $wasActive) {
+            $plan = $sub->plan;
+            app(\App\Services\Analytics\FunnelTracker::class)->record('subscribe_success', null, [
+                'customer_id' => $sub->user_id,
+                'item_type'   => 'plan',
+                'item_id'     => $plan?->slug,
+                'props'       => ['price' => (float) ($plan?->price ?? 0), 'currency' => 'USD'],
+            ]);
+            app(\App\Services\Analytics\Ga4MeasurementProtocol::class)->send('sub:'.$sub->id, 'subscribe_success', [
+                'transaction_id' => 'sub-'.$sub->id,
+                'value'          => (float) ($plan?->price ?? 0),
+                'currency'       => 'USD',
+                'plan'           => $plan?->slug,
+            ]);
+        }
 
         return $sub;
     }

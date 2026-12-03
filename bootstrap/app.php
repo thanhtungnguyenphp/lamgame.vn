@@ -30,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('api')->prefix('api')->group(base_path('routes/api-blog-manage.php'));
             Route::middleware('api')->prefix('api')->group(base_path('routes/api-manage-extended.php'));
             Route::middleware('api')->prefix('api')->group(base_path('routes/api-ai-manage.php')); // T-019
+            Route::middleware('api')->prefix('api')->group(base_path('routes/api-metrics-manage.php')); // T-005
 
             // Alias: /api-sport/* → same controllers as /api/v1/sport/*
             Route::middleware('api')->prefix('api-sport')->group(base_path('routes/api-sport-alias.php'));
@@ -93,6 +94,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Áp dụng Locale middleware của Bagisto cho toàn bộ route web (gồm các trang
         // custom lamgame) để đổi ngôn ngữ ?locale= + session hoạt động trên mọi trang.
         $middleware->appendToGroup('web', \Webkul\Shop\Http\Middleware\Locale::class);
+
+        // T-005: server-side funnel steps by route name (product view, checkout, pricing, subscribe click).
+        $middleware->appendToGroup('web', \App\Http\Middleware\RecordFunnelEvents::class);
+        $middleware->appendToGroup('api', \App\Http\Middleware\RecordFunnelEvents::class);
     })
     ->withSchedule(function (Schedule $schedule) {
         $schedule->command('blog:publish-scheduled')->everyFiveMinutes();
@@ -175,6 +180,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('ai:health-check')->everyFifteenMinutes()->withoutOverlapping()
             ->appendOutputTo(storage_path('logs/ai-health.log'));
         $schedule->command('sanctum:prune-expired --hours=24')->dailyAt('03:45');
+
+        // T-005: weekly business report for last week (Monday 08:00) and pruning of old funnel events.
+        $schedule->command('report:weekly --send')->weeklyOn(1, '08:00')->timezone('Asia/Ho_Chi_Minh')->withoutOverlapping();
+        $schedule->command('model:prune', ['--model' => [\App\Models\FunnelEvent::class]])->weeklyOn(0, '04:10');
 
         // === SPORT NOTIFICATIONS ===
         $schedule->job(new \App\Jobs\Sport\DailyDigestNotificationJob)->dailyAt('08:00');

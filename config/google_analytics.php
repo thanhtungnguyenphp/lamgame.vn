@@ -13,6 +13,9 @@ return [
     'tracking_id' => env('GOOGLE_ANALYTICS_ID', 'G-WPXBBHC7XJ'),
     
     'enabled' => env('GOOGLE_ANALYTICS_ENABLED', true),
+
+    // T-005: Measurement Protocol API secret for server-side purchase/subscribe_success events (optional).
+    'api_secret' => env('GA4_API_SECRET'),
     
     /*
     |--------------------------------------------------------------------------
