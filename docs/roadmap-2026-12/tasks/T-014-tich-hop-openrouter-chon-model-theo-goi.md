@@ -7,7 +7,7 @@
 | Team gợi ý | Backend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | T-004 |
-| Trạng thái | Xong (02/12/2026), AI đang chạy trên production qua OpenRouter |
+| Trạng thái | Mở lại (03/12/2026): thử qua HTTP thật, API AI trả 500 (rate limiter `ai` chưa định nghĩa), đang sửa |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu

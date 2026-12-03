@@ -71,7 +71,7 @@ Tổng ước lượng: 57 người-ngày.
 | [T-110](tasks/T-110-seo-landing-page-thuong-mai-schema-va-lien-ket-n.md) | SEO: landing page thương mại, schema và liên kết nội bộ | P0 | SEO + Frontend | 6 | T-106 | Chưa bắt đầu |
 | [T-111](tasks/T-111-seo-ky-thuat-cac-loi-nho-va-toc-do.md) | SEO kỹ thuật: các lỗi nhỏ và tốc độ | P1 | Frontend + SEO | 2 | - | Chưa bắt đầu |
 | [T-112](tasks/T-112-email-vong-doi-nguoi-dung.md) | Email vòng đời người dùng | P1 | Backend | 5 | T-003 | Chưa bắt đầu |
-| [T-014](tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md) | Tích hợp OpenRouter, chọn model theo gói | P0 | Backend | 2 | T-004 | Xong (02/12/2026) |
+| [T-014](tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md) | Tích hợp OpenRouter, chọn model theo gói | P0 | Backend | 2 | T-004 | Mở lại 03/12: API AI trả 500, đang sửa |
 
 ## Giai đoạn 2 (tuần 6-14): Nâng nền tảng và giảm nợ kỹ thuật
 
