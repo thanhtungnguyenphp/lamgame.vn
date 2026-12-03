@@ -144,6 +144,8 @@
                             <li>Tính quota và billing</li>
                             <li>Cải thiện chất lượng dịch vụ</li>
                             <li>Phát hiện lạm dụng</li>
+                            <li>Hỗ trợ và xử lý khiếu nại: quản trị viên LamGame có thể xem lịch sử chat AI của bạn khi cần hỗ trợ, xử lý khiếu nại hoặc vi phạm</li>
+                            <li>Lịch sử chat được lưu để bạn mở lại. Bạn tự xóa từng cuộc trò chuyện trong AI For Game, hoặc yêu cầu chúng tôi xóa qua trang Liên hệ</li>
                         </ul>
 
                         <h3>4.3. Chia sẻ với AI providers</h3>

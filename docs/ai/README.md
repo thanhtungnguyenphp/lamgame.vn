@@ -189,6 +189,10 @@ Mỗi tài sản cắt còn `context.max_asset_chars` (2.000) ký tự và đư�
 | `GET /api/v1/ai-chat/prompts?engine=&category=&q=` | nhóm và prompt theo locale hiện tại |
 | `GET /api/v1/ai-chat/engines` | engine đang bật |
 
+#### API quản lý cho app riêng (T-019)
+
+`/api/manage/ai/*` với header `X-Api-Key`: CRUD prompt, nhóm, engine; nhập/xuất JSON; xem tài sản và lịch sử chat của khách; ẩn kết quả AI; thống kê. Xem [MANAGE-API.md](MANAGE-API.md). Kết quả AI bị ẩn (`ai_tool_histories.is_hidden`) không hiện trong hộp chọn tài sản và bị từ chối khi gắn làm ngữ cảnh.
+
 Màn hình giữ cuộc trò chuyện đang mở trên URL `/ai?c={session_id}`, nên tải lại trang không mất. Các dòng chat cũ trước 03/12/2026 không có `session_id` nên không hiện trong lịch sử.
 
 ### 3.3 Các endpoint khác
@@ -213,6 +217,7 @@ Màn hình giữ cuộc trò chuyện đang mở trên URL `/ai?c={session_id}`,
 | `app/Models/SubscriptionUsage.php` | đếm lượt dùng theo `user_id`, `feature`, `period` (tháng `Y-m`) |
 | `app/Http/Controllers/Api/AiToolsController.php` | các endpoint AI Tools, validate dữ liệu vào |
 | `app/Http/Controllers/Api/AiChatController.php` | AI Chat: `message()` (2 driver), `stream()`, `config()`, `sessions()`, `sessionShow()`, `sessionDestroy()`, `assets()` |
+| `app/Http/Controllers/Api/AiManage/` (`AiManagePromptController`, `AiManageDataController`, `RespondsForManage`), `routes/api-ai-manage.php` | API quản lý (T-019); nhật ký `storage/logs/ai-manage-*.log` |
 | `app/Services/AI/AiPromptLibrary.php` | engine và thư viện prompt có cache: `engines()`, `library()`, `featured()`, `flush()` (T-018) |
 | `app/Models/AiEngine.php`, `AiPromptCategory.php`, `AiPromptTemplate.php`, `Concerns/HasLocalizedJson.php` | model thư viện prompt |
 | `database/seeders/AiPromptLibrarySeeder.php`, `database/seeders/data/ai_prompt_library.php` | dữ liệu ban đầu: 8 engine, 8 nhóm, 24 prompt |
@@ -228,7 +233,7 @@ Màn hình giữ cuộc trò chuyện đang mở trên URL `/ai?c={session_id}`,
 
 | Bảng | Nội dung |
 |---|---|
-| `ai_tool_histories` | mỗi yêu cầu một dòng: `tool_type`, `session_id` (chat, từ T-017), `model_used` (tối đa 120 ký tự), `prompt`, `response`, `tokens_input`, `tokens_output`, `cost_usd` (từ OpenRouter `usage.cost`; model `:free` là 0), `duration_ms`, `status` (`pending`, `completed`, `failed`), `error_message` |
+| `ai_tool_histories` | mỗi yêu cầu một dòng: `tool_type`, `session_id` (chat, từ T-017), `is_hidden` (T-019), `model_used` (tối đa 120 ký tự), `prompt`, `response`, `tokens_input`, `tokens_output`, `cost_usd` (từ OpenRouter `usage.cost`; model `:free` là 0), `duration_ms`, `status` (`pending`, `completed`, `failed`), `error_message` |
 | `ai_engines`, `ai_prompt_categories`, `ai_prompt_templates` | thư viện prompt (T-018); `ai_prompt_templates` có `usage_count` và xóa mềm |
 | `subscription_plans` | gói và `features` (hạn mức; `-1` = không giới hạn, `0` = không có) |
 | `user_subscriptions` | gói của khách (`status = active`) |

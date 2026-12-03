@@ -114,6 +114,8 @@
                             <li>Kontingent und Abrechnung berechnen</li>
                             <li>Servicequalität verbessern</li>
                             <li>Missbrauch erkennen</li>
+                            <li>Support und Beschwerden: LamGame-Administratoren können Ihren KI-Chatverlauf einsehen, wenn dies für Support, Beschwerden oder Missbrauchsfälle nötig ist</li>
+                            <li>Der Chatverlauf wird gespeichert, damit Sie ihn wieder öffnen können. Sie können jede Unterhaltung in AI For Game löschen oder die Löschung über die Kontaktseite anfordern</li>
                         </ul>
 
                         <h3>4.3. Weitergabe an KI-Anbieter</h3>

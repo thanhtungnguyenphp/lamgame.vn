@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // T-019: audit trail of the AI manage API, independent of LOG_LEVEL (which is "error" in production).
+        'ai_manage' => [
+            'driver'               => 'daily',
+            'path'                 => storage_path('logs/ai-manage.log'),
+            'level'                => 'info',
+            'days'                 => 90,
+            'replace_placeholders' => true,
+        ],
+
         'slack' => [
             'driver'               => 'slack',
             'url'                  => env('LOG_SLACK_WEBHOOK_URL'),

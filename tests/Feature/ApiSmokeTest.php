@@ -116,6 +116,14 @@ class ApiSmokeTest extends TestCase
             ['get', '/api/manage/banners'],
             ['delete', '/api/manage/banners/1'],
             ['delete', '/api/banners/1'],
+
+            // AI For Game manage API (T-019)
+            ['get', '/api/manage/ai/prompts'],
+            ['post', '/api/manage/ai/prompts'],
+            ['get', '/api/manage/ai/prompts/export'],
+            ['get', '/api/manage/ai/sessions'],
+            ['delete', '/api/manage/ai/sessions/00000000-0000-0000-0000-000000000000'],
+            ['get', '/api/manage/ai/stats'],
         ];
     }
 }

@@ -55,6 +55,7 @@ class AiChatContextService
         $results = AiToolHistory::forCustomer($customerId)
             ->where('tool_type', '!=', 'chat')
             ->where('status', 'completed')
+            ->where('is_hidden', false)
             ->whereNotNull('response')
             ->latest('id')
             ->take(30)
@@ -144,6 +145,7 @@ class AiChatContextService
                 ->whereIn('id', $resultIds)
                 ->where('tool_type', '!=', 'chat')
                 ->where('status', 'completed')
+                ->where('is_hidden', false) // T-019: hidden by the manage API
                 ->get(['id', 'tool_type', 'prompt', 'response']);
             if ($rows->count() !== count($resultIds)) {
                 throw ValidationException::withMessages(['context.assets' => 'Tài sản không thuộc tài khoản của bạn.']);

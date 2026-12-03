@@ -114,6 +114,8 @@
                             <li>Calculate quota and billing</li>
                             <li>Improve service quality</li>
                             <li>Detect abuse</li>
+                            <li>Support and complaints: LamGame administrators may view your AI chat history when needed for support, complaints or abuse</li>
+                            <li>Chat history is stored so you can reopen it. You can delete any conversation in AI For Game, or ask us to delete it via the Contact page</li>
                         </ul>
 
                         <h3>4.3. Sharing with AI providers</h3>
