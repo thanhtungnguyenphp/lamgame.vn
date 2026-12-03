@@ -9,8 +9,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 | Chỉ số | Giá trị |
 |---|---|
-| Task xong | 9 trên 37 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015), 11,5 trên 142 người-ngày |
-| Task đang làm | 1 (T-003: còn Turnstile và theo dõi tới 09/12/2026) |
+| Task xong | 9 trên 38 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015), 11,5 trên 142,5 người-ngày |
+| Task đang làm | 2 (T-016; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
 | Task chưa bắt đầu | 26 |
 | Task tạm hoãn | 1 (T-007) |
 
@@ -55,7 +55,7 @@ Tổng ước lượng: 18 người-ngày.
 
 ## Giai đoạn 1 (tuần 2-5): Doanh thu, marketplace, AI subscription, SEO
 
-Tổng ước lượng: 58 người-ngày.
+Tổng ước lượng: 58,5 người-ngày.
 
 | ID | Task | Ưu tiên | Team gợi ý | Ước lượng | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|---|
@@ -73,6 +73,7 @@ Tổng ước lượng: 58 người-ngày.
 | [T-112](tasks/T-112-email-vong-doi-nguoi-dung.md) | Email vòng đời người dùng | P1 | Backend | 5 | T-003 | Chưa bắt đầu |
 | [T-014](tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md) | Tích hợp OpenRouter, chọn model theo gói | P0 | Backend | 2 | T-004 | Xong (03/12/2026), đã thử qua HTTP thật |
 | [T-015](tasks/T-015-tang-toc-ai-chat-va-trai-nghiem-cho.md) | Tăng tốc AI Chat và trải nghiệm chờ | P0 | Backend + Frontend | 1 | T-014 | Xong (03/12/2026) |
+| [T-016](tasks/T-016-hien-thi-trang-thai-ai-dang-suy-nghi.md) | Hiển thị trạng thái "AI đang suy nghĩ" trong chat | P0 | Frontend | 0,5 | T-015 | Đang làm |
 
 ## Giai đoạn 2 (tuần 6-14): Nâng nền tảng và giảm nợ kỹ thuật
 
