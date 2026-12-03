@@ -81,7 +81,7 @@ Hạn mức lấy từ cột `features` của bảng `subscription_plans`.
 Đặt biến môi trường (danh sách cách nhau bằng dấu phẩy, thử theo thứ tự), rồi `config:cache` và restart `lg-php lg-queue`:
 
 ```env
-AI_CHAIN_FREE_DEFAULT=google/gemma-4-31b-it:free,qwen/qwen3.7-flash
+AI_CHAIN_FREE_DEFAULT=nvidia/nemotron-3.5-lightning:free,deepseek/deepseek-v4.1-flash
 AI_CHAIN_FREE_CODE=...
 AI_CHAIN_BASIC_DEFAULT=...   AI_CHAIN_BASIC_CODE=...
 AI_CHAIN_PRO_DEFAULT=...     AI_CHAIN_PRO_CODE=...
@@ -90,7 +90,7 @@ AI_CHAIN_STUDIO_DEFAULT=...  AI_CHAIN_STUDIO_CODE=...
 
 Id model lấy ở https://openrouter.ai/models (dạng `hãng/model`, model miễn phí có hậu tố `:free`). Kiểm tra id có tồn tại:
 ```bash
-curl -s https://openrouter.ai/api/v1/models | python3 -c "import sys,json; ids={m['id'] for m in json.load(sys.stdin)['data']}; print('google/gemma-4-31b-it:free' in ids)"
+curl -s https://openrouter.ai/api/v1/models | python3 -c "import sys,json; ids={m['id'] for m in json.load(sys.stdin)['data']}; print('nvidia/nemotron-3.5-lightning:free' in ids)"
 ```
 Mỗi khi danh sách model free của OpenRouter thay đổi (model free có thể bị gỡ), cập nhật chuỗi free. Nếu tất cả model free bị gỡ, model trả phí rẻ ở cuối chuỗi free vẫn trả lời.
 
