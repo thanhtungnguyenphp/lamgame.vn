@@ -3,7 +3,7 @@ T-001,Vá lỗ hổng xóa banner không cần đăng nhập,Giai đoạn 0 (tu�
 T-002,Cập nhật các gói PHP có lỗ hổng bảo mật,Giai đoạn 0 (tuần 1),P0,Backend,3,,tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md,Xong đợt 1 (02/12/2026)
 T-003,Chặn bot đăng ký tài khoản,Giai đoạn 0 (tuần 1),P0,Backend + Frontend,2,,tasks/T-003-chan-bot-dang-ky-tai-khoan.md,"Mã và dọn dữ liệu xong (02/12/2026), còn Turnstile và theo dõi 7 ngày"
 T-004,Sửa AI Tools chạy được từ đầu đến cuối,Giai đoạn 0 (tuần 1),P0,Backend,3,,tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md,"Xong (02/12/2026), qua OpenRouter (T-014)"
-T-005,Đo lường doanh thu và phễu chuyển đổi,Giai đoạn 0 (tuần 1),P0,Backend + Product,3,,tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md,Chưa bắt đầu
+T-005,Đo lường doanh thu và phễu chuyển đổi,Giai đoạn 0 (tuần 1),P0,Backend + Product,3,,tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md,Đang làm
 T-006,Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được,Giai đoạn 0 (tuần 1),P1,Backend,0.5,,tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md,Xong (02/12/2026)
 T-007,Backup ra ngoài máy và quy trình khôi phục,Giai đoạn 0 (tuần 1),P0,DevOps,1.5,,tasks/T-007-backup-ra-ngoai-may-va-quy-trinh-khoi-phuc.md,Tạm hoãn
 T-008,Bảo mật secrets và các cổng dịch vụ,Giai đoạn 0 (tuần 1),P1,DevOps,1.5,,tasks/T-008-bao-mat-secrets-va-cac-cong-dich-vu.md,Chưa bắt đầu
