@@ -7,7 +7,7 @@
 | Team gợi ý | Backend |
 | Ước lượng | 3 người-ngày (ước lượng thô) |
 | Phụ thuộc | T-017, T-018 |
-| Trạng thái | Chưa bắt đầu |
+| Trạng thái | Đang làm (bắt đầu 03/12/2026) |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
