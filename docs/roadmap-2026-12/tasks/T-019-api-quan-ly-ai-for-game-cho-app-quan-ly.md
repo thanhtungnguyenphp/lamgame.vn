@@ -7,7 +7,7 @@
 | Team gợi ý | Backend |
 | Ước lượng | 3 người-ngày (ước lượng thô) |
 | Phụ thuộc | T-017, T-018 |
-| Trạng thái | Xong (03/12/2026), chờ chủ dự án đồng ý tạo admin `app-manager` |
+| Trạng thái | Xong (03/12/2026) |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -102,7 +102,7 @@ Tài sản ở đây là đúng phạm vi của T-017: source game user đã mua
 - [x] Cột `is_hidden` (hoặc ghi vào `metadata`) cho kết quả AI bị ẩn; hộp chọn tài sản của T-017 bỏ qua các kết quả này.
 - [x] Log `ai.manage` và xóa cache khi ghi.
 - [x] OpenAPI và `docs/ai/MANAGE-API.md`.
-- [ ] Tạo admin `app-manager` và key cho app quản lý (cần chủ dự án đồng ý; key gửi riêng, không qua chat). Lệnh tạo đã có trong `docs/ai/MANAGE-API.md` mục 1.
+- [x] Tạo admin và key cho app quản lý: chủ dự án tự làm (03/12/2026) và tích hợp API vào app của team.
 - [x] Feature test:
   - Không có key hoặc key sai trả 401.
   - CRUD prompt; import `dry_run` không ghi DB.
@@ -166,8 +166,8 @@ Kiểm tra:
 
 Còn chờ chủ dự án:
 
-1. Đồng ý tạo admin `app-manager` (lệnh ở `docs/ai/MANAGE-API.md` mục 1). Sau đó thử `curl` với key thật.
-2. Đọc lại 2 dòng mới trong điều khoản AI. Mục 4.3 của điều khoản vẫn ghi nhà cung cấp là OpenAI, Google, Anthropic, trong khi hiện tại AI chạy qua OpenRouter (nhiều nhà cung cấp, kể cả NVIDIA, DeepSeek); nên cập nhật mục này trong một task pháp lý riêng.
+1. ~~Tạo admin cho app quản lý~~: chủ dự án đã tự làm.
+2. ~~Đọc lại 2 dòng mới trong điều khoản AI~~: chủ dự án đồng ý. Mục 4.3 của điều khoản vẫn ghi nhà cung cấp là OpenAI, Google, Anthropic, trong khi hiện tại AI chạy qua OpenRouter (nhiều nhà cung cấp, kể cả NVIDIA, DeepSeek); nên cập nhật mục này trong một task pháp lý riêng. Việc này chuyển sang T-020.
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)

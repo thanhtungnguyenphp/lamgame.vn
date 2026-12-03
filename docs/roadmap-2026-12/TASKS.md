@@ -9,8 +9,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 | Chỉ số | Giá trị |
 |---|---|
-| Task xong | 13 trên 41 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-019), 22 trên 152,5 người-ngày |
-| Task đang làm | 1 (T-003: còn Turnstile và theo dõi tới 09/12/2026) |
+| Task xong | 13 trên 42 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-019), 22 trên 153,5 người-ngày |
+| Task đang làm | 2 (T-020; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
 | Task chưa bắt đầu | 26 |
 | Task tạm hoãn | 1 (T-007) |
 
@@ -55,7 +55,7 @@ Tổng ước lượng: 18 người-ngày.
 
 ## Giai đoạn 1 (tuần 2-5): Doanh thu, marketplace, AI subscription, SEO
 
-Tổng ước lượng: 68,5 người-ngày.
+Tổng ước lượng: 69,5 người-ngày.
 
 | ID | Task | Ưu tiên | Team gợi ý | Ước lượng | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|---|
@@ -76,7 +76,8 @@ Tổng ước lượng: 68,5 người-ngày.
 | [T-016](tasks/T-016-hien-thi-trang-thai-ai-dang-suy-nghi.md) | Hiển thị trạng thái "AI đang suy nghĩ" trong chat | P0 | Frontend | 0,5 | T-015 | Xong |
 | [T-017](tasks/T-017-menu-ai-mot-muc-va-toi-gian-man-hinh-ai.md) | Menu "AI For Game" một mục và tối giản màn hình AI (lịch sử chat, chọn engine và tài sản) | P0 | Frontend + Backend | 4 | T-016 | Xong |
 | [T-018](tasks/T-018-thu-vien-prompt-goi-y-va-huong-dan-ai-for-game.md) | Thư viện prompt gợi ý và hướng dẫn dùng AI For Game | P1 | Backend + Product + Frontend | 3 | T-017 | Xong (chờ duyệt nội dung prompt) |
-| [T-019](tasks/T-019-api-quan-ly-ai-for-game-cho-app-quan-ly.md) | API quản lý AI For Game (prompt, engine, tài sản, thống kê) cho app quản lý riêng | P1 | Backend | 3 | T-017, T-018 | Xong (chờ tạo admin app-manager) |
+| [T-019](tasks/T-019-api-quan-ly-ai-for-game-cho-app-quan-ly.md) | API quản lý AI For Game (prompt, engine, tài sản, thống kê) cho app quản lý riêng | P1 | Backend | 3 | T-017, T-018 | Xong |
+| [T-020](tasks/T-020-tach-han-muc-chat-ai-va-cap-nhat-dieu-khoan-ai.md) | Tách hạn mức chat AI và cập nhật điều khoản nhà cung cấp AI | P0 | Backend + Product | 1 | T-017, T-019 | Đang làm |
 
 ## Giai đoạn 2 (tuần 6-14): Nâng nền tảng và giảm nợ kỹ thuật
 
