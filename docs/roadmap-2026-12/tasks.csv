@@ -27,6 +27,7 @@ T-112,Email vòng đời người dùng,Giai đoạn 1 (tuần 2-5),P1,Backend,5
 T-014,"Tích hợp OpenRouter, chọn model theo gói",Giai đoạn 1 (tuần 2-5),P0,Backend,2,T-004,tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md,"Xong (03/12/2026), đã thử qua HTTP thật"
 T-015,Tăng tốc AI Chat và trải nghiệm chờ,Giai đoạn 1 (tuần 2-5),P0,Backend + Frontend,1,T-014,tasks/T-015-tang-toc-ai-chat-va-trai-nghiem-cho.md,Xong (03/12/2026)
 T-016,"Hiển thị trạng thái ""AI đang suy nghĩ"" trong chat",Giai đoạn 1 (tuần 2-5),P0,Frontend,0.5,T-015,tasks/T-016-hien-thi-trang-thai-ai-dang-suy-nghi.md,Xong
+T-017,"Menu AI một mục và tối giản màn hình AI (lịch sử chat, chọn engine và tài sản)",Giai đoạn 1 (tuần 2-5),P0,Frontend + Backend,4,T-016,tasks/T-017-menu-ai-mot-muc-va-toi-gian-man-hinh-ai.md,Chưa bắt đầu
 T-201,Nền tảng test cho các đường tiền,Giai đoạn 2 (tuần 6-14),P0,Backend + QA,8,T-006,tasks/T-201-nen-tang-test-cho-cac-duong-tien.md,Chưa bắt đầu
 T-202,Kiểm kê và gỡ các module Bagisto không dùng,Giai đoạn 2 (tuần 6-14),P1,Backend,5,T-201,tasks/T-202-kiem-ke-va-go-cac-module-bagisto-khong-dung.md,Chưa bắt đầu
 T-203,Spike nâng Laravel 11 lên bản mới,Giai đoạn 2 (tuần 6-14),P1,Backend,3,T-201,tasks/T-203-spike-nang-laravel-11-len-ban-moi.md,Chưa bắt đầu
