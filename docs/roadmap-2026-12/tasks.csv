@@ -24,7 +24,7 @@ T-109,Tập trung công cụ AI chủ lực và kiểm soát chi phí,Giai đo�
 T-110,"SEO: landing page thương mại, schema và liên kết nội bộ",Giai đoạn 1 (tuần 2-5),P0,SEO + Frontend,6,T-106,tasks/T-110-seo-landing-page-thuong-mai-schema-va-lien-ket-n.md,Chưa bắt đầu
 T-111,SEO kỹ thuật: các lỗi nhỏ và tốc độ,Giai đoạn 1 (tuần 2-5),P1,Frontend + SEO,2,,tasks/T-111-seo-ky-thuat-cac-loi-nho-va-toc-do.md,Chưa bắt đầu
 T-112,Email vòng đời người dùng,Giai đoạn 1 (tuần 2-5),P1,Backend,5,T-003,tasks/T-112-email-vong-doi-nguoi-dung.md,Chưa bắt đầu
-T-014,"Tích hợp OpenRouter, chọn model theo gói",Giai đoạn 1 (tuần 2-5),P0,Backend,2,T-004,tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md,"Mở lại (03/12/2026): API AI trả 500, đang sửa"
+T-014,"Tích hợp OpenRouter, chọn model theo gói",Giai đoạn 1 (tuần 2-5),P0,Backend,2,T-004,tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md,"Xong (03/12/2026), đã thử qua HTTP thật"
 T-201,Nền tảng test cho các đường tiền,Giai đoạn 2 (tuần 6-14),P0,Backend + QA,8,T-006,tasks/T-201-nen-tang-test-cho-cac-duong-tien.md,Chưa bắt đầu
 T-202,Kiểm kê và gỡ các module Bagisto không dùng,Giai đoạn 2 (tuần 6-14),P1,Backend,5,T-201,tasks/T-202-kiem-ke-va-go-cac-module-bagisto-khong-dung.md,Chưa bắt đầu
 T-203,Spike nâng Laravel 11 lên bản mới,Giai đoạn 2 (tuần 6-14),P1,Backend,3,T-201,tasks/T-203-spike-nang-laravel-11-len-ban-moi.md,Chưa bắt đầu

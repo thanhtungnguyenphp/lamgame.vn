@@ -7,7 +7,7 @@
 | Team gợi ý | Backend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | T-004 |
-| Trạng thái | Mở lại (03/12/2026): thử qua HTTP thật, API AI trả 500 (rate limiter `ai` chưa định nghĩa), đang sửa |
+| Trạng thái | Xong (03/12/2026), đã thử qua HTTP thật trên https://lamgame.vn |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -63,6 +63,29 @@ Chạy thật (trong transaction có rollback, không trừ lượt):
 - Sửa thêm (commit sau `5e80e69`): `probe()` dùng 256 token thay vì 16, vì model có suy luận dùng hết 16 token cho phần suy nghĩ và trả câu rỗng.
 
 **Lưu ý chi phí:** gói studio không giới hạn lượt và chuỗi code bắt đầu bằng `claude-sonnet-4.6` (khoảng 0,033 USD/yêu cầu). Khoảng 880 yêu cầu code mỗi tháng đã bằng giá gói. Xem T-109.
+
+## Thử qua HTTP thật và lỗi 500 (03/12/2026)
+
+Các bài thử ngày 02/12 gọi thẳng service và controller trong tinker, nên bỏ qua middleware. Khi thử lại qua `https://lamgame.vn` (Cloudflare, nginx, route, xác thực Bearer) với token tạm của khách #21, **cả `/api/v1/ai-tools/dashboard`, `/concept` và `/api/v1/ai-chat/message` đều trả 500**.
+
+**Nguyên nhân (có từ trước, không do T-014):** `routes/api/ai-tools.php` và `routes/api/ai-chat.php` dùng middleware `throttle:ai`. Laravel đọc chuỗi này thành middleware `throttle` với rate limiter tên `ai`; alias `'throttle:ai' => AiRateLimit` trong `bootstrap/app.php` không bao giờ được dùng. Không có limiter nào tên `ai`, nên mọi request AI đã đăng nhập ném `MissingRateLimiterException`. Request không đăng nhập bị chặn ở bước xác thực (401) trước, nên lỗi bị che. Có thể đây là lý do chính khiến AI gần như không có lượt dùng.
+
+**Sửa (commit sau `eb20a59`):** `AppServiceProvider::boot()` định nghĩa `RateLimiter::for('ai')`: 30 request mỗi phút mỗi khách (`ai-tools.rate_limit.per_minute`), trả JSON 429, đúng quy tắc của `AiRateLimit`. Không đổi file route.
+
+**Kết quả qua HTTP thật:**
+| Request | Kết quả |
+|---|---|
+| `GET /api/v1/ai-tools/dashboard` | 200: gói free, concept 3 lượt |
+| `POST /api/v1/ai-tools/concept` | 200 trong 12 giây, `nvidia/nemotron-3.5-lightning:free`, 133/1.380 token, câu trả lời tiếng Việt, còn 2 lượt |
+| `POST /api/v1/ai-chat/message` | 200 trong 16 giây, cùng model; lượt 2 cùng `session_id` trả lời đúng ngữ cảnh |
+| `POST /api/v1/ai-tools/codegen` (gói free) | 403 `feature_not_available` (đúng thiết kế) |
+| Request thứ 4 trong tháng | 403 `quota_exceeded` |
+| Không token / token sai | 401 |
+| Trang `/ai-tools/dashboard` (render với khách đăng nhập) | có token, endpoint chat, ô nhập |
+
+Sau khi thử đã xóa token tạm, 3 dòng lịch sử thử và lượt đã dùng của khách #21 (về 0/3). Chi phí: 0 USD.
+
+**Chưa thử:** bấm trên trình duyệt thật (JavaScript của dashboard hiển thị câu trả lời). Nên có người đăng nhập một tài khoản thử và dùng thử trên giao diện.
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)

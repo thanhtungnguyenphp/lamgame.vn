@@ -26,7 +26,7 @@ Lamgame có hai tính năng AI dùng chung hạn mức và lịch sử:
    docker exec lg-php php artisan ai:health-check          # kiểm tra key và credit, không tốn token
    docker exec lg-php php artisan ai:health-check --deep   # thêm 1 câu hỏi thật tới model đầu chuỗi free
    ```
-   Kết quả đúng: `tools OK openrouter ... (còn $<số tiền>)`, và với `--deep` thêm dòng `model OK <model đầu chuỗi free>`.
+   Kết quả đúng: `tools OK openrouter ... (còn $<số tiền>)`, và với `--deep` thêm dòng `model OK <model đầu chuỗi free>`. `ai:health-check` gọi thẳng nhà cung cấp, **không** đi qua API web; để kiểm tra cả đường web, xem mục 5 "Thử đầu cuối qua HTTP".
    **Bắt buộc restart** sau `config:cache`: `bootstrap/cache/config.php` là file PHP và production đặt `opcache.validate_timestamps=0`, nên php-fpm dùng bản cũ cho tới khi restart. Thứ tự đầy đủ sau mỗi lần sửa `.env`:
    ```bash
    docker exec lg-php php artisan config:cache && docker restart lg-php lg-queue
@@ -102,7 +102,7 @@ Các biến khác: `OPENROUTER_TIMEOUT` (90 giây), `OPENROUTER_REASONING_EFFORT
 ```
 Trình duyệt / app ── Bearer token (guard sanctum-customer)
   │
-  ├─ middleware: auth:sanctum-customer → throttle:ai (AiRateLimit: 30 yêu cầu/phút/khách)
+  ├─ middleware: auth:sanctum-customer → throttle:ai (limiter "ai" trong AppServiceProvider: 30 yêu cầu/phút/khách)
   ▼
 AiToolsController::concept()      kiểm tra dữ liệu vào (prompt 10-2000 ký tự, ...)
   ▼
@@ -162,7 +162,7 @@ AiChatController::message()  ── auth:sanctum-customer, throttle:ai
 | `app/Models/SubscriptionUsage.php` | đếm lượt dùng theo `user_id`, `feature`, `period` (tháng `Y-m`) |
 | `app/Http/Controllers/Api/AiToolsController.php` | các endpoint AI Tools, validate dữ liệu vào |
 | `app/Http/Controllers/Api/AiChatController.php` | AI Chat: `message()` (2 driver), `stream()`, `config()`, `sessions()` |
-| `app/Http/Middleware/AiRateLimit.php` | `throttle:ai`, 30 yêu cầu/phút/khách |
+| `app/Providers/AppServiceProvider.php` (`RateLimiter::for('ai')`) | giới hạn `throttle:ai`: 30 yêu cầu/phút/khách, JSON 429. Laravel đọc `throttle:ai` là limiter tên `ai`; `app/Http/Middleware/AiRateLimit.php` và alias `throttle:ai` trong `bootstrap/app.php` không được dùng. Thiếu limiter này thì mọi request AI trả 500 (lỗi gặp ngày 03/12/2026). |
 | `app/Console/Commands/AiHealthCheck.php` | `ai:health-check`, chạy mỗi 15 phút (`bootstrap/app.php`), cảnh báo khi đổi trạng thái |
 | `app/Http/Controllers/LamGamePageController.php` | trang `/ai-tools`, `/ai-tools/dashboard` (tạo token 12 giờ), `/ai-tools/subscribe`, `/ai` |
 | `resources/views/lamgame/pages/ai-tools-dashboard.blade.php` | giao diện chat, gọi `/api/v1/ai-chat/message` và `/api/v1/ai-tools/dashboard` |
@@ -192,6 +192,9 @@ FROM ai_tool_histories WHERE created_at > NOW() - INTERVAL 7 DAY
 GROUP BY d, status, model_used ORDER BY d DESC, n DESC;
 ```
 
+### Thử đầu cuối qua HTTP
+`ai:health-check` không kiểm tra route, xác thực và middleware. Sau khi sửa mã AI, thử qua `https://lamgame.vn` với token tạm của một khách thử (tạo bằng `$customer->createToken('e2e-test', ['*'], now()->addMinutes(30))` trong `php artisan tinker`), gọi `GET /api/v1/ai-tools/dashboard`, `POST /api/v1/ai-tools/concept`, `POST /api/v1/ai-chat/message` với header `Authorization: Bearer <token>` và `Accept: application/json`, rồi xóa token, các dòng `ai_tool_histories` và `subscription_usages` vừa tạo.
+
 ### Bảng xử lý lỗi
 
 | Dấu hiệu trong `error_message` hoặc health check | Nguyên nhân | Xử lý |
@@ -205,6 +208,7 @@ GROUP BY d, status, model_used ORDER BY d DESC, n DESC;
 | `bỏ qua, chưa cấu hình API key` | model của nhà cung cấp không có key | thêm key hoặc bỏ model khỏi chuỗi |
 | `gemini-2.5-flash: HTTP 402 ... prepayment credits are depleted` | đang dùng cấu hình cũ (không có `OPENROUTER_API_KEY`), Gemini hết tiền | bật OpenRouter (mục 1) hoặc nạp tiền Gemini |
 | `ohha-core: HTTP 500` | `lg-ohha-ai` lỗi (đang dùng Gemini hết tiền) | đặt `AI_CHAT_DRIVER=direct` |
+| mọi request AI trả 500, log có `Rate limiter [...::ai] is not defined` | limiter `ai` không được nạp (ví dụ `AppServiceProvider` bị sửa) | kiểm tra `RateLimiter::for('ai')` trong `AppServiceProvider::boot()` |
 | khách báo "Tính năng này không có trong gói của bạn" | gói không có tính năng đó (ví dụ Free không có codegen) | đúng thiết kế; nâng gói |
 
 ### Thêm một nhà cung cấp hoặc model trực tiếp
