@@ -181,6 +181,9 @@ return Application::configure(basePath: dirname(__DIR__))
             ->appendOutputTo(storage_path('logs/ai-health.log'));
         $schedule->command('sanctum:prune-expired --hours=24')->dailyAt('03:45');
 
+        // T-108: reconcile PayPal subscriptions (lost webhooks, stale pending, renewals, expiry).
+        $schedule->command('subscription:sync')->hourlyAt(7)->withoutOverlapping();
+
         // T-005: weekly business report for last week (Monday 08:00) and pruning of old funnel events.
         $schedule->command('report:weekly --send')->weeklyOn(1, '08:00')->timezone('Asia/Ho_Chi_Minh')->withoutOverlapping();
         $schedule->command('model:prune', ['--model' => [\App\Models\FunnelEvent::class]])->weeklyOn(0, '04:10');

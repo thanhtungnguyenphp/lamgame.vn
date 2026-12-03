@@ -96,6 +96,18 @@
 .afg-list .afg-empty{cursor:default;border-style:dashed;color:var(--afg-muted)}
 .afg-modal__note{padding:0 16px 14px;color:var(--afg-muted);font-size:.78rem}
 .afg-backdrop{display:none}
+.afg-paywall strong{display:block;font-size:1rem;margin-bottom:4px}
+.afg-paywall p{color:var(--afg-muted);margin:4px 0 12px}
+.afg-paywall__plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.afg-paywall__plan{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--afg-border);border-radius:12px;background:var(--afg-panel);color:var(--afg-text);text-decoration:none}
+.afg-paywall__plan:hover{border-color:var(--afg-accent)}
+.afg-msg.bot a.afg-paywall__plan{color:var(--afg-text)}
+.afg-msg.bot a.afg-paywall__plan .afg-paywall__cta{color:#fff}
+.afg-paywall__price{font-size:1.15rem;font-weight:700}
+.afg-paywall__plan small{color:var(--afg-muted);font-size:.75rem;min-height:1em}
+.afg-paywall__cta{margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--afg-accent);color:#fff;text-align:center;font-weight:600;font-size:.88rem}
+.afg-paywall__foot{font-size:.8rem;margin:12px 0 0 !important}
+.afg-paywall__foot a{color:#a78bfa}
 .afg-guide-link{margin-top:16px;background:none;border:0;color:#a78bfa;cursor:pointer;font-size:.85rem}
 .afg-guide-link:hover{text-decoration:underline}
 .afg-guide{margin:0;padding:12px 16px 16px 36px;line-height:1.6;font-size:.9rem}
@@ -242,6 +254,8 @@ const MAX_ASSETS = @json((int) config('ai-tools.context.max_assets', 3));
 const ENGINES = @json(array_keys($engines));
 const ENGINE_NAMES = @json(array_map(fn ($e) => $e['name'], $engines));
 const PROMPTS = @json($prompts['prompts']);
+const UPGRADE_PLANS = @json($upgradePlans);
+const PRICING_URL = @json(route('lamgame.ai-tools') . '#pricing');
 
 const $ = (id) => document.getElementById(id);
 const root = $('afg'), msgsEl = $('afg-msgs'), inputEl = $('afg-input'), sendBtn = $('afg-send');
@@ -397,7 +411,11 @@ async function sendMessage() {
         } else {
             window.trackRevenueEvent?.(r.status === 403 ? 'ai_quota_blocked' : 'ai_tool_error', {tool_type: 'chat', error_code: d.error || ('http_' + r.status)});
             const firstError = d.errors ? Object.values(d.errors)[0]?.[0] : null;
-            addMessage('⚠️ ' + (firstError || d.detail || d.message || T.err_retry), 'bot', true);
+            if (r.status === 403 && d.error === 'quota_exceeded') {
+                showPaywall(d.quota || {});
+            } else {
+                addMessage('⚠️ ' + (firstError || d.detail || d.message || T.err_retry), 'bot', true);
+            }
         }
         if (isNew && d.session_id) loadSessions();
     } catch (e) {
@@ -611,6 +629,45 @@ sendBtn.onclick = sendMessage;
 $('afg-new').onclick = newChat;
 $('afg-menu').onclick = () => root.classList.add('side-open');
 $('afg-backdrop').onclick = () => root.classList.remove('side-open');
+// ---------- Paywall (T-108) ----------
+function showPaywall(quota) {
+    welcomeEl.style.display = 'none';
+    msgsEl.querySelectorAll('.afg-paywall').forEach(el => el.remove());
+    const current = UPGRADE_PLANS.find(p => p.slug === quota.plan);
+    const plans = UPGRADE_PLANS.filter(p => !current || p.price > current.price);
+    const box = document.createElement('div');
+    box.className = 'afg-msg bot afg-paywall';
+    const h = document.createElement('strong');
+    h.textContent = tr('pw_title', {used: quota.limit ?? quota.used ?? ''});
+    const sub = document.createElement('p');
+    sub.textContent = T.pw_sub;
+    box.append(h, sub);
+    const grid = document.createElement('div');
+    grid.className = 'afg-paywall__plans';
+    plans.forEach(p => {
+        const card = document.createElement('a');
+        card.className = 'afg-paywall__plan';
+        card.href = p.url;
+        card.addEventListener('click', () => window.trackRevenueEvent?.('subscribe_click', {plan: p.slug, source: 'ai_quota_paywall'}));
+        const name = document.createElement('b'); name.textContent = p.name;
+        const price = document.createElement('span'); price.className = 'afg-paywall__price'; price.textContent = p.price_label;
+        const usd = document.createElement('small'); usd.textContent = p.charged_label || '';
+        const chat = document.createElement('span'); chat.textContent = p.chat === -1 ? T.pw_unlimited : tr('pw_chat', {n: p.chat});
+        const cta = document.createElement('span'); cta.className = 'afg-paywall__cta'; cta.textContent = tr('pw_cta', {name: p.name});
+        card.append(name, price, usd, chat, cta);
+        grid.appendChild(card);
+    });
+    box.appendChild(grid);
+    const foot = document.createElement('p');
+    foot.className = 'afg-paywall__foot';
+    const cmp = document.createElement('a'); cmp.href = PRICING_URL; cmp.textContent = T.pw_compare;
+    foot.append(T.pw_paypal + ' ', cmp);
+    box.appendChild(foot);
+    msgsEl.insertBefore(box, typingEl);
+    scrollBottom();
+    window.trackRevenueEvent?.('paywall_view', {source: 'ai_quota', plan: quota.plan || ''});
+}
+
 // ---------- Prompt library (T-018) ----------
 function applyPrompt(p) {
     const engineName = ENGINE_NAMES[engineEl.value] || T.engine_placeholder;

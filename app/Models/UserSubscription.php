@@ -29,12 +29,28 @@ class UserSubscription extends Model
 
     public function isActive(): bool
     {
-        return $this->status === 'active' && (!$this->ends_at || $this->ends_at->isFuture());
+        return $this->status === 'active' && (!$this->ends_at || $this->ends_at->copy()->addDays(self::GRACE_DAYS)->isFuture());
     }
 
+    /**
+     * T-108: a paid plan stays usable for this many days after ends_at, while PayPal retries a failed renewal.
+     * subscription:sync moves ends_at to PayPal's next billing time after each payment.
+     */
+    public const GRACE_DAYS = 3;
+
+    /**
+     * Active = status active and not past ends_at + grace (Free has no ends_at). Cancelled plans stay active
+     * until the paid period ends (cancelled_at set, status still active).
+     */
     public function scopeActive($query)
     {
-        return $query->where('status', 'active');
+        return $query->where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()->subDays(self::GRACE_DAYS)));
+    }
+
+    public function isPaid(): bool
+    {
+        return (float) ($this->plan?->price ?? 0) > 0;
     }
 
     public function scopeForUser($query, int $userId)

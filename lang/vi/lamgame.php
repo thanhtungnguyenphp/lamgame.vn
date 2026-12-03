@@ -971,6 +971,13 @@ return [
     ],
     // T-017: AI For Game workspace
     'aichat' => [
+        'pw_title'           => 'Bạn đã dùng hết :used lượt chat tháng này',
+        'pw_sub'             => 'Nâng cấp để hỏi tiếp ngay. Lượt Free mới vào ngày 1 tháng sau.',
+        'pw_chat'            => ':n lượt chat/tháng',
+        'pw_unlimited'       => 'Chat không giới hạn',
+        'pw_cta'             => 'Nâng cấp :name',
+        'pw_compare'         => 'So sánh các gói',
+        'pw_paypal'          => 'Thanh toán bằng PayPal (USD), hủy bất cứ lúc nào.',
         'page_title'       => 'AI For Game - Trợ lý AI cho developer game | LamGame',
         'welcome'          => 'AI For Game',
         'welcome_sub'      => 'Hỏi về code, lỗi, ý tưởng hay cân bằng game. Chọn engine và gắn tài sản của bạn để câu trả lời sát hơn.',

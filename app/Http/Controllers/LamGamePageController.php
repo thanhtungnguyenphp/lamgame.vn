@@ -75,6 +75,17 @@ class LamGamePageController extends Controller
             'engines'  => $library->engines(),
             'prompts'  => $library->library(),
             'featured' => $library->featured(),
+            // T-108: paid plans for the paywall shown when the monthly chat quota runs out.
+            'upgradePlans' => \App\Models\SubscriptionPlan::active()->where('price', '>', 0)->orderBy('price')->get()
+                ->map(fn ($p) => [
+                    'slug'     => $p->slug,
+                    'name'     => $p->name,
+                    'price'    => (float) $p->price,
+                    'price_label'   => format_price($p->price).__('lamgame.ai.per_month'),
+                    'charged_label' => format_price_charged($p->price) ? format_usd($p->price).' (USD)' : null,
+                    'chat'     => (int) ($p->features['ai_chat'] ?? 0),
+                    'url'      => route('lamgame.ai-subscribe', ['plan' => $p->slug]),
+                ])->values(),
         ]);
     }
 
@@ -998,7 +1009,12 @@ HTML;
 
         // Gói miễn phí: kích hoạt ngay, vào thẳng dashboard
         if ((float) $plan->price <= 0.0) {
-            $service->subscribeFree($customer->id);
+            try {
+                $service->subscribeFree($customer->id);
+            } catch (\DomainException) {
+                // T-108: do not silently drop a paid plan (PayPal would keep billing it).
+                return redirect()->route('lamgame.ai-chat')->with('info', 'Bạn đang dùng gói ' . ($current?->plan?->name ?? 'trả phí') . '. Hủy gói đó trước khi chuyển về Free.');
+            }
             return redirect()->route('lamgame.ai-chat')->with('success', 'Đã kích hoạt gói Free. Bắt đầu trải nghiệm ngay!');
         }
 

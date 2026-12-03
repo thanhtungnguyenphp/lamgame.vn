@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // T-108: PayPal subscription lifecycle (webhooks, activation, sync). LOG_LEVEL is "error" in production.
+        'subscription' => [
+            'driver'               => 'daily',
+            'path'                 => storage_path('logs/subscription.log'),
+            'level'                => 'info',
+            'days'                 => 90,
+            'replace_placeholders' => true,
+        ],
+
         // T-019: audit trail of the AI manage API, independent of LOG_LEVEL (which is "error" in production).
         'ai_manage' => [
             'driver'               => 'daily',

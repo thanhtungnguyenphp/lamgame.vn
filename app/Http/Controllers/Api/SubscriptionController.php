@@ -62,7 +62,14 @@ class SubscriptionController extends Controller
         }
 
         if ($planSlug === 'free') {
-            $sub = $this->service->subscribeFree($userId);
+            try {
+                $sub = $this->service->subscribeFree($userId);
+            } catch (\DomainException) {
+                return response()->json([
+                    'status' => 'error',
+                    'error'  => ['code' => 'PAID_PLAN_ACTIVE', 'message' => 'Bạn đang dùng gói trả phí. Hủy gói đó trước khi chuyển về Free; gói vẫn dùng được tới hết kỳ đã trả.'],
+                ], 422);
+            }
             return response()->json([
                 'status' => 'ok',
                 'data'   => [
@@ -276,32 +283,36 @@ class SubscriptionController extends Controller
             return $redirect('/ai-tools', 'Thiếu thông tin thanh toán. Đang quay lại trang gói dịch vụ...');
         }
 
-        // Verify trạng thái trực tiếp với PayPal trước khi activate
-        $baseUrl = config('subscription.paypal.base_url');
-        $clientId = config('subscription.paypal.client_id');
-        $secret = config('subscription.paypal.client_secret');
-
-        $tokenResponse = Http::asForm()
-            ->withBasicAuth($clientId, $secret)
-            ->post("{$baseUrl}/v1/oauth2/token", ['grant_type' => 'client_credentials']);
-
-        if (!$tokenResponse->successful()) {
-            Log::error('PayPal return: failed to get access token');
-            return $redirect('/ai-tools', 'Không xác minh được thanh toán. Vui lòng liên hệ hỗ trợ nếu đã bị trừ tiền.');
+        // Verify trạng thái trực tiếp với PayPal trước khi activate.
+        // T-108: PayPal can report APPROVED for a few seconds before ACTIVE; wait briefly instead of telling a
+        // paying customer it failed. If still not active, the ACTIVATED webhook or subscription:sync finishes it.
+        $local = \App\Models\UserSubscription::where('paypal_subscription_id', $subscriptionId)->first();
+        if (! $local) {
+            Log::warning('PayPal return: unknown subscription', ['subscription_id' => $subscriptionId]);
+            return $redirect('/ai-tools', 'Không tìm thấy gói đăng ký. Vui lòng liên hệ hỗ trợ nếu đã bị trừ tiền.');
         }
 
-        $token = $tokenResponse->json('access_token');
-        $verifyResponse = Http::withToken($token)->get("{$baseUrl}/v1/billing/subscriptions/{$subscriptionId}");
+        $paypal = null;
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $paypal = $this->service->fetchPaypalSubscription($subscriptionId);
+            if (($paypal['status'] ?? null) !== 'APPROVED') {
+                break;
+            }
+            sleep(2);
+        }
+        $paypalStatus = $paypal['status'] ?? null;
 
-        if (!$verifyResponse->successful() || $verifyResponse->json('status') !== 'ACTIVE') {
-            Log::warning('PayPal return: subscription not active', [
-                'subscription_id' => $subscriptionId,
-                'paypal_status' => $verifyResponse->json('status'),
-            ]);
+        if ($paypalStatus === 'APPROVED') {
+            Log::channel('subscription')->info('return: approved, waiting for activation', ['subscription_id' => $subscriptionId]);
+            return $redirect('/ai', 'PayPal đã nhận thanh toán và đang kích hoạt gói. Gói sẽ tự bật trong vài phút; bạn có thể dùng AI ngay sau đó.');
+        }
+
+        if ($paypalStatus !== 'ACTIVE') {
+            Log::channel('subscription')->warning('return: subscription not active', ['subscription_id' => $subscriptionId, 'paypal_status' => $paypalStatus]);
             return $redirect('/ai-tools', 'Thanh toán chưa được PayPal xác nhận. Vui lòng thử lại.');
         }
 
-        $this->service->activateSubscription($subscriptionId);
+        $this->service->activateSubscription($subscriptionId, $paypal);
 
         return $redirect('/ai', '✅ Thanh toán thành công! Đang mở AI For Game...');
     }
@@ -312,7 +323,7 @@ class SubscriptionController extends Controller
     public function webhook(Request $request): JsonResponse
     {
         if (!$this->service->verifyWebhookSignature($request)) {
-            Log::warning('PayPal webhook signature verification failed');
+            Log::channel('subscription')->warning('webhook signature verification failed', ['transmission_id' => $request->header('PAYPAL-TRANSMISSION-ID'), 'event_type' => $request->input('event_type')]);
             return response()->json(['status' => 'error'], 400);
         }
 

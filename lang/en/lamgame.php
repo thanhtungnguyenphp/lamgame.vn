@@ -971,6 +971,13 @@ return [
     ],
     // T-017: AI For Game workspace
     'aichat' => [
+        'pw_title'           => 'You have used all :used chats this month',
+        'pw_sub'             => 'Upgrade to keep asking now. Free chats reset on the 1st of next month.',
+        'pw_chat'            => ':n chats/month',
+        'pw_unlimited'       => 'Unlimited chat',
+        'pw_cta'             => 'Upgrade to :name',
+        'pw_compare'         => 'Compare plans',
+        'pw_paypal'          => 'Pay with PayPal (USD), cancel anytime.',
         'page_title'       => 'AI For Game - AI assistant for game developers | LamGame',
         'welcome'          => 'AI For Game',
         'welcome_sub'      => 'Ask about code, bugs, ideas or game balance. Pick your engine and attach your assets for more precise answers.',
