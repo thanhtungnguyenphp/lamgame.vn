@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Pagination\Paginator;
 
@@ -48,6 +50,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // T-014: routes/api/ai-tools.php and ai-chat.php use 'throttle:ai'. Laravel parses that as the
+        // `throttle` middleware with the named limiter "ai" (the 'throttle:ai' alias in bootstrap/app.php is
+        // never used), and without this definition every authenticated AI request failed with HTTP 500
+        // (MissingRateLimiterException). Same rule as App\Http\Middleware\AiRateLimit.
+        RateLimiter::for('ai', function ($request) {
+            $user = $request->user();
+
+            return Limit::perMinute((int) config('ai-tools.rate_limit.per_minute', 30))
+                ->by('ai-tools:'.($user?->getAuthIdentifier() ?? $request->ip()))
+                ->response(fn ($request, array $headers) => response()->json([
+                    'error'       => 'rate_limited',
+                    'message'     => 'Quá nhiều yêu cầu. Vui lòng đợi '.($headers['Retry-After'] ?? 60).' giây.',
+                    'retry_after' => (int) ($headers['Retry-After'] ?? 60),
+                ], 429, $headers));
+        });
+
         // Auto-hash API token when creating admin
         \Webkul\User\Models\Admin::observe(\App\Observers\AdminObserver::class);
 
