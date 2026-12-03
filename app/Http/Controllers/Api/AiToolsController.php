@@ -22,6 +22,7 @@ class AiToolsController extends Controller
     public function dashboard(Request $request): JsonResponse
     {
         $customer = $request->user();
+        $this->subscriptionService->ensurePlan($customer->id);
         $sub = $this->subscriptionService->getActiveSubscription($customer->id);
         $plan = $sub?->plan;
 

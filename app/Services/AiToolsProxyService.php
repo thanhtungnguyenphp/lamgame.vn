@@ -32,7 +32,8 @@ class AiToolsProxyService
             return ['error' => 'invalid_tool', 'message' => 'Tool type không hợp lệ'];
         }
 
-        // Check quota
+        // Check quota (activates the Free plan for customers that have none yet, T-014)
+        $this->subscriptionService->ensurePlan($customerId);
         $quota = $this->subscriptionService->checkQuota($customerId, $quotaFeature);
         if (!$quota['allowed']) {
             return [

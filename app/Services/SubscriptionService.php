@@ -82,6 +82,25 @@ class SubscriptionService
     /**
      * Subscribe user vào gói Free (không cần PayPal).
      */
+    /**
+     * T-014: customers without any active plan get the Free plan the first time they use AI, so the
+     * trial works without first visiting /ai-tools/subscribe. Customers with a plan are not touched.
+     */
+    public function ensurePlan(int $userId): ?SubscriptionPlan
+    {
+        if ($plan = $this->getUserPlan($userId)) {
+            return $plan;
+        }
+
+        try {
+            return $this->subscribeFree($userId)->plan;
+        } catch (\Throwable $e) {
+            Log::warning('Could not activate the Free plan', ['user' => $userId, 'error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
     public function subscribeFree(int $userId): UserSubscription
     {
         // Cancel subscription cũ nếu có

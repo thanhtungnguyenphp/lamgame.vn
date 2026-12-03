@@ -32,6 +32,7 @@ class AiChatController extends Controller
         ]);
 
         $customer = $request->user();
+        $this->subscriptionService->ensurePlan($customer->id);
         $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_concept');
 
         if (!$quota['allowed']) {
@@ -168,6 +169,7 @@ class AiChatController extends Controller
         ]);
 
         $customer = $request->user();
+        $this->subscriptionService->ensurePlan($customer->id);
         $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_concept');
 
         if (!$quota['allowed']) {
@@ -241,6 +243,7 @@ class AiChatController extends Controller
     public function config(Request $request): JsonResponse
     {
         $customer = $request->user();
+        $this->subscriptionService->ensurePlan($customer->id);
         $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_concept');
 
         return response()->json([
