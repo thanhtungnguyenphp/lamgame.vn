@@ -7,7 +7,7 @@
 | Team gợi ý | Backend |
 | Ước lượng | 3 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Phần mã xong (02/12/2026). Hướng giải quyết: OpenRouter ([T-014](T-014-tich-hop-openrouter-chon-model-theo-goi.md)), chờ `OPENROUTER_API_KEY` |
+| Trạng thái | Xong (02/12/2026). AI chạy qua OpenRouter ([T-014](T-014-tich-hop-openrouter-chon-model-theo-goi.md)) |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -32,7 +32,7 @@ Người dùng có thể chạy ít nhất công cụ Concept và Chat và nhậ
 
 ## Tiêu chí nghiệm thu
 
-- [ ] (Bị chặn: Gemini hết tiền) Một người dùng mới chạy được Concept và Chat, thấy kết quả, có dòng `status = success` và `cost_usd > 0` trong `ai_tool_histories`.
+- [x] (Qua OpenRouter, T-014) Một người dùng mới chạy được Concept và Chat, thấy kết quả, có dòng `status = success` và `cost_usd > 0` trong `ai_tool_histories`.
 - [x] Cố ý gây lỗi (sai key) thì có dòng lỗi có `error_message` và có sự kiện trên Sentry.
 - [x] Synthetic check chạy và đã thử báo động ít nhất một lần.
 

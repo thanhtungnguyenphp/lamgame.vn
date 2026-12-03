@@ -7,7 +7,7 @@
 | Team gợi ý | Backend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | T-004 |
-| Trạng thái | Phần mã và tài liệu xong (02/12/2026). Chờ `OPENROUTER_API_KEY` để chạy thật |
+| Trạng thái | Xong (02/12/2026), AI đang chạy trên production qua OpenRouter |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -33,7 +33,7 @@ AI Tools và AI Chat chạy qua OpenRouter (chủ dự án đang dùng). Model �
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Có `OPENROUTER_API_KEY`: khách gói free chạy được Concept và Chat bằng model free, `ai_tool_histories` có `model_used` là model OpenRouter.
+- [x] Có `OPENROUTER_API_KEY`: khách gói free chạy được Concept và Chat bằng model free, `ai_tool_histories` có `model_used` là model OpenRouter.
 - [x] Model đầu chuỗi lỗi thì chuyển sang model kế tiếp và vẫn trả kết quả.
 - [x] Khi không có key OpenRouter, hệ thống dùng cấu hình cũ như trước (không hỏng thêm).
 - [x] Có tài liệu luồng và mã, đủ để người mới đổi model hay thêm nhà cung cấp.
@@ -53,7 +53,14 @@ Commit `395d5df` (OpenRouter, chuỗi model), `780f992` (tự kích hoạt gói 
 
 **Kiểm chứng** (Http::fake, trong transaction có rollback, không gọi ra ngoài): thứ tự chuỗi theo gói; 429 ở model 1 chuyển sang model 2; câu trả lời rỗng, lỗi trong phản hồi 200, 402 đều chuyển tiếp và được ghi vào `error_message`; chi phí thật được ghi; hạn mức chỉ trừ khi thành công; chat direct gửi kèm lịch sử ở lượt sau; `deepseek/...` đi tới openrouter.ai; `GET /key` OK và báo lỗi 401 đúng. Endpoint thật của OpenRouter trả 401 khi không có key, khớp với cách xử lý. Không có key thì hệ thống dùng cấu hình cũ như trước; `scripts/smoke-check.sh` đạt.
 
-**Chủ dự án cần làm:** thêm `OPENROUTER_API_KEY` (và `AI_CHAT_DRIVER=direct`) vào `.env`, chạy `config:cache`, restart `lg-php lg-queue`, rồi `ai:health-check --deep`. Chi tiết ở mục 1 của `docs/ai/README.md`.
+**Bật trên production (02/12/2026):** đã thêm `OPENROUTER_API_KEY` và `AI_CHAT_DRIVER=direct` vào `.env` (file không nằm trong git), `config:cache`, restart `lg-php lg-queue`. `ai:health-check`: key hợp lệ, credit 50 USD.
+
+Chạy thật (trong transaction có rollback, không trừ lượt):
+- AI Tools concept, gói free: `gemma-4-31b-it:free` bị chặn (404, 40 ms), tự chuyển sang `nvidia/nemotron-3.5-lightning:free`, trả lời tiếng Việt trong 13,3 giây, 136/1.411 token, chi phí 0 USD.
+- AI Chat (direct): trả lời trong 8,2 giây; lượt 2 trong cùng phiên giữ được ngữ cảnh lượt 1.
+- Thử từng model của các chuỗi (256 token): 8/9 OK (`nemotron-3.5-lightning:free`, `qwen3.7-flash`, `deepseek-v4.1-flash`, `qwen3-coder-30b-a3b-instruct`, `deepseek-v3.2`, `qwen3-coder-next`, `gpt-5-mini`, `claude-sonnet-4.6`); tổng chi phí khoảng 0,0002 USD.
+- `google/gemma-4-31b-it:free` lỗi `404 0 endpoints ... matching your guardrail restrictions and data policy`: cài đặt quyền riêng tư của tài khoản OpenRouter đang chặn các endpoint free có thể lưu hoặc dùng dữ liệu đầu vào. Muốn dùng: OpenRouter > Settings > Privacy, cho phép endpoint free (cân nhắc chính sách dữ liệu với khách hàng). Nếu không đổi, có thể bỏ model này khỏi chuỗi bằng `AI_CHAIN_FREE_DEFAULT` và `AI_CHAIN_FREE_CODE`.
+- Sửa thêm (commit sau `5e80e69`): `probe()` dùng 256 token thay vì 16, vì model có suy luận dùng hết 16 token cho phần suy nghĩ và trả câu rỗng.
 
 **Lưu ý chi phí:** gói studio không giới hạn lượt và chuỗi code bắt đầu bằng `claude-sonnet-4.6` (khoảng 0,033 USD/yêu cầu). Khoảng 880 yêu cầu code mỗi tháng đã bằng giá gói. Xem T-109.
 

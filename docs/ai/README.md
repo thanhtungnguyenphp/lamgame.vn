@@ -2,6 +2,8 @@
 
 Tài liệu cho người vận hành và lập trình viên. Cập nhật: 02/12/2026 (T-004, T-014).
 
+**Trạng thái production (02/12/2026):** OpenRouter đã bật (`OPENROUTER_API_KEY`, `AI_CHAT_DRIVER=direct`), credit 50 USD. AI Tools và AI Chat chạy được; 8 trên 9 model trong các chuỗi trả lời được. `google/gemma-4-31b-it:free` bị chặn bởi cài đặt quyền riêng tư của tài khoản (xem bảng xử lý lỗi), hệ thống tự bỏ qua sang model kế tiếp.
+
 Lamgame có hai tính năng AI dùng chung hạn mức và lịch sử:
 
 | Tính năng | Người dùng thấy ở | API | Chạy qua |
@@ -24,7 +26,7 @@ Lamgame có hai tính năng AI dùng chung hạn mức và lịch sử:
    docker exec lg-php php artisan ai:health-check          # kiểm tra key và credit, không tốn token
    docker exec lg-php php artisan ai:health-check --deep   # thêm 1 câu hỏi thật tới model đầu chuỗi free
    ```
-   Kết quả đúng: `tools OK openrouter ... (còn $<số tiền>)`, và với `--deep` thêm dòng `model OK google/gemma-4-31b-it:free`.
+   Kết quả đúng: `tools OK openrouter ... (còn $<số tiền>)`, và với `--deep` thêm dòng `model OK <model đầu chuỗi free>`.
    **Bắt buộc restart** sau `config:cache`: `bootstrap/cache/config.php` là file PHP và production đặt `opcache.validate_timestamps=0`, nên php-fpm dùng bản cũ cho tới khi restart. Thứ tự đầy đủ sau mỗi lần sửa `.env`:
    ```bash
    docker exec lg-php php artisan config:cache && docker restart lg-php lg-queue
@@ -198,6 +200,7 @@ GROUP BY d, status, model_used ORDER BY d DESC, n DESC;
 | `HTTP 402` hoặc health check báo `hết hạn mức` | hết credit OpenRouter | nạp credit tại openrouter.ai |
 | `HTTP 429 ... free-models-per-day` ở model `:free` | hết lượt free trong ngày | tự chuyển sang model trả phí kế tiếp; nạp credit để tăng hạn mức free |
 | `HTTP 404 No endpoints found` | model bị gỡ hoặc đổi id | sửa chuỗi (mục 2.3) |
+| `HTTP 404 0 endpoints ... matching your guardrail restrictions and data policy` (thường ở model `:free`) | cài đặt Privacy của tài khoản OpenRouter chặn endpoint có thể lưu hoặc dùng dữ liệu | OpenRouter > Settings > Privacy, cho phép endpoint free (cân nhắc chính sách dữ liệu), hoặc bỏ model khỏi chuỗi |
 | `empty answer (finish_reason=length)` | model dùng hết token cho phần suy nghĩ | giữ `OPENROUTER_REASONING_EFFORT=low`, hoặc tăng `max_tokens` của tool, hoặc đổi model |
 | `bỏ qua, chưa cấu hình API key` | model của nhà cung cấp không có key | thêm key hoặc bỏ model khỏi chuỗi |
 | `gemini-2.5-flash: HTTP 402 ... prepayment credits are depleted` | đang dùng cấu hình cũ (không có `OPENROUTER_API_KEY`), Gemini hết tiền | bật OpenRouter (mục 1) hoặc nạp tiền Gemini |
