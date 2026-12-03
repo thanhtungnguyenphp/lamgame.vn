@@ -593,7 +593,7 @@ async function loadQuota() {
     try {
         const r = await api(API.dashboard);
         if (!r.ok) return;
-        const q = (await r.json()).quota?.ai_concept;
+        const q = (await r.json()).quota?.ai_chat; // T-020
         if (q) $('afg-quota').textContent = tr('quota', {used: q.used, limit: q.limit === -1 ? '∞' : q.limit});
     } catch (e) {}
 }

@@ -46,7 +46,7 @@ class AiChatController extends Controller
 
         $customer = $request->user();
         $this->subscriptionService->ensurePlan($customer->id);
-        $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_concept');
+        $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_chat');
 
         if (!$quota['allowed']) {
             return response()->json([
@@ -96,7 +96,7 @@ class AiChatController extends Controller
             ]);
 
             // Consume quota
-            $this->subscriptionService->useQuota($customer->id, 'ai_concept');
+            $this->subscriptionService->useQuota($customer->id, 'ai_chat');
 
             return response()->json([
                 'session_id' => $data['session_id'] ?? null,
@@ -150,7 +150,7 @@ class AiChatController extends Controller
             'status'        => 'completed',
         ]);
 
-        $this->subscriptionService->useQuota($customerId, 'ai_concept');
+        $this->subscriptionService->useQuota($customerId, 'ai_chat');
 
         if ($templateId) {
             AiPromptTemplate::whereKey($templateId)->increment('usage_count');
@@ -204,7 +204,7 @@ class AiChatController extends Controller
 
         $customer = $request->user();
         $this->subscriptionService->ensurePlan($customer->id);
-        $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_concept');
+        $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_chat');
 
         if (!$quota['allowed']) {
             return new StreamedResponse(function () {
@@ -245,7 +245,7 @@ class AiChatController extends Controller
             curl_close($ch);
 
             // Consume quota after successful stream
-            $this->subscriptionService->useQuota($customer->id, 'ai_concept');
+            $this->subscriptionService->useQuota($customer->id, 'ai_chat');
         }, 200, [
             'Content-Type' => 'text/event-stream',
             'Cache-Control' => 'no-cache',
@@ -395,7 +395,7 @@ class AiChatController extends Controller
     {
         $customer = $request->user();
         $this->subscriptionService->ensurePlan($customer->id);
-        $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_concept');
+        $quota = $this->subscriptionService->checkQuota($customer->id, 'ai_chat');
 
         return response()->json([
             'message_url' => route('api.ai-chat.message'),

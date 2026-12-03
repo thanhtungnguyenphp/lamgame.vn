@@ -7,7 +7,7 @@
 | Team gợi ý | Backend + Product + Frontend |
 | Ước lượng | 3 người-ngày (ước lượng thô) |
 | Phụ thuộc | T-017 |
-| Trạng thái | Xong (03/12/2026), chờ chủ dự án duyệt nội dung prompt |
+| Trạng thái | Xong (03/12/2026) |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -97,7 +97,7 @@ Nội dung tiếng Việt viết trước; tiếng Anh dịch theo. Tiếng Đ�
 
 ## Tiêu chí nghiệm thu
 
-- [x] Có 24 prompt trong 8 nhóm. **Chờ chủ dự án duyệt nội dung tiếng Việt** ([PROMPT-LIBRARY.md](../../ai/PROMPT-LIBRARY.md)).
+- [x] Có 24 prompt trong 8 nhóm. Chủ dự án đồng ý giữ bộ prompt hiện tại (03/12/2026); sửa tiếp qua API quản lý (T-019).
 - [x] Chọn mẫu thì ô nhập được điền đúng engine đang chọn; user sửa xong mới gửi.
 - [ ] Tắt một prompt qua API quản lý (T-019) thì sau tối đa 10 phút (hoặc ngay nếu xóa cache) nó biến mất khỏi màn hình. Phần cache đã xong (`AiPromptLibrary::flush()`); kiểm tra khi làm T-019.
 - [x] `usage_count` tăng đúng khi gửi câu hỏi từ mẫu.
@@ -144,7 +144,7 @@ Kiểm tra trên production (khách tạm, đã xóa sau khi thử; `usage_count
   - Ở 375 px: hộp thoại hiển thị đúng, không cuộn ngang, không lỗi JS.
 - `smoke-check.sh` đạt.
 
-Còn chờ: chủ dự án duyệt nội dung trong [PROMPT-LIBRARY.md](../../ai/PROMPT-LIBRARY.md). Sau khi có T-019 thì sửa qua API, không cần deploy.
+Chủ dự án đồng ý giữ bộ prompt hiện tại (03/12/2026). Các thay đổi sau này làm qua API quản lý (T-019), không cần deploy.
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)

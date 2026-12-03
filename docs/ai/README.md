@@ -134,7 +134,8 @@ AiToolsProxyService::execute($customerId, 'concept', $prompt, $options)
 AiChatController::message()  ── auth:sanctum-customer, throttle:ai
   body: message, session_id?, context.engine?, context.assets[]? (tối đa 3, "product:{id}" | "result:{id}")
   1. validate: engine phải có trong config ai-tools.context.engines → 422
-  2. ensurePlan() + checkQuota('ai_concept')     hết lượt → 403
+  2. ensurePlan() + checkQuota('ai_chat')        hết lượt → 403 quota_exceeded
+     (T-020: hạn mức riêng của chat; Free 30, Pro 500, Studio/Enterprise không giới hạn mỗi tháng)
   3. AiChatContextService::buildContext(): kiểm tra tài sản thuộc khách (→ 422), dựng thêm system prompt
   4. AI_CHAT_DRIVER
      ├─ direct → AiToolsProxyService::chat()

@@ -135,6 +135,7 @@
             + '<h3 style="font-size:1.3rem;font-weight:700;margin-bottom:8px">' + p.name + '</h3>'
             + '<div style="margin-bottom:20px">' + price + '</div>'
             + '<ul style="list-style:none;padding:0;text-align:left;margin-bottom:24px;font-size:0.9rem;color:#475569">'
+            + '<li style="padding:6px 0">✦ Chat AI For Game: ' + formatLimit(p.features.ai_chat) + '</li>'
             + '<li style="padding:6px 0">✦ AI Concept: ' + formatLimit(p.features.ai_concept) + '</li>'
             + '<li style="padding:6px 0">✦ Code Generate: ' + formatLimit(p.features.ai_generate) + '</li>'
             + '<li style="padding:6px 0">✦ Debug: ' + formatLimit(p.features.ai_debug) + '</li>'

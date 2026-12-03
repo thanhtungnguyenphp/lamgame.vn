@@ -122,6 +122,7 @@
                 </div>
                 <div class="ai-plan__period">{{ $plan->billing_interval === 'monthly' ? __('lamgame.ai.billed_monthly') : $plan->billing_interval }}</div>
                 <ul>
+                    <li>✅ Chat AI For Game: {{ $quotaLabel($features['ai_chat'] ?? 0) }}</li>
                     <li>✅ Concept: {{ $quotaLabel($features['ai_concept'] ?? 0) }}</li>
                     <li>{{ ($features['ai_generate'] ?? 0) !== 0 ? '✅' : '—' }} Sinh code: {{ $quotaLabel($features['ai_generate'] ?? 0) }}</li>
                     <li>{{ ($features['ai_debug'] ?? 0) !== 0 ? '✅' : '—' }} Debug: {{ $quotaLabel($features['ai_debug'] ?? 0) }}</li>

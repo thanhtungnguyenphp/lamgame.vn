@@ -120,12 +120,17 @@
 
                         <h3>4.3. Weitergabe an KI-Anbieter</h3>
                         <div class="lg-legal__warning">
-                            <p>⚠️ Ihre Prompts werden zur Verarbeitung an KI-Anbieter (OpenAI, Google, Anthropic) gesendet. Wir kontrollieren nicht, wie diese die Daten verwenden.</p>
+                            <p>⚠ Ihre Prompts, angehängte Assets und der Gesprächsverlauf werden über <strong>OpenRouter</strong> (einen Vermittlungsdienst) zur Verarbeitung an die Modellanbieter gesendet. Das Modell wird automatisch nach Ihrem Tarif gewählt und kann bei einem Fehler auf ein Ersatzmodell wechseln. Wir kontrollieren nicht, wie diese Anbieter die Daten verwenden.</p>
+                            <p>Kostenlose Modelle (für den Free-Tarif) können dem Anbieter erlauben, Prompts zur Verbesserung seiner Modelle zu speichern. Senden Sie nichts, was vertraulich bleiben soll.</p>
                         </div>
+                        <p>Derzeit genutzte Anbieter und ihre Datenschutzrichtlinien:</p>
                         <ul>
-                            <li>OpenAI: <a href="https://openai.com/policies/privacy-policy" target="_blank">Privacy Policy</a></li>
-                            <li>Google: <a href="https://policies.google.com/privacy" target="_blank">Privacy Policy</a></li>
-                            <li>Anthropic: <a href="https://www.anthropic.com/privacy" target="_blank">Privacy Policy</a></li>
+                            <li>OpenRouter: <a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">Datenschutzrichtlinie</a></li>
+                            <li>NVIDIA: <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutzrichtlinie</a></li>
+                            <li>DeepSeek: <a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">Datenschutzrichtlinie</a></li>
+                            <li>OpenAI: <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer">Datenschutzrichtlinie</a></li>
+                            <li>Alibaba Cloud (Qwen): <a href="https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-privacy-policy" target="_blank" rel="noopener noreferrer">Datenschutzrichtlinie</a></li>
+                            <li>Anthropic: <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Datenschutzrichtlinie</a></li>
                         </ul>
 
                         <h3>4.4. Empfehlungen</h3>

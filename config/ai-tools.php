@@ -148,7 +148,7 @@ return [
         'asset'   => 'ai_asset',
         'generate_image' => 'ai_asset',
         'gdd_generator'  => 'ai_generate',
-        'chat'    => 'ai_concept',
+        'chat'    => 'ai_chat', // T-020: own quota, was ai_concept
     ],
 
     'rate_limit' => [

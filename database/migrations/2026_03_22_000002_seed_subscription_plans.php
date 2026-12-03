@@ -17,6 +17,7 @@ return new class extends Migration
                 'paypal_plan_id'   => null,
                 'features'         => json_encode([
                     'ai_concept'      => 3,
+                    'ai_chat'         => 30,     // T-020
                     'ai_generate'     => 0,
                     'ai_debug'        => 0,
                     'ai_test'         => 0,
@@ -41,6 +42,7 @@ return new class extends Migration
                 'paypal_plan_id'   => null, // Set sau khi tạo trên PayPal
                 'features'         => json_encode([
                     'ai_concept'      => 100,
+                    'ai_chat'         => 500,    // T-020
                     'ai_generate'     => 50,
                     'ai_debug'        => 30,
                     'ai_test'         => 20,
@@ -65,6 +67,7 @@ return new class extends Migration
                 'paypal_plan_id'   => null,
                 'features'         => json_encode([
                     'ai_concept'      => -1,     // -1 = unlimited
+                    'ai_chat'         => -1,     // T-020
                     'ai_generate'     => -1,
                     'ai_debug'        => -1,
                     'ai_test'         => -1,

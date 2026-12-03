@@ -148,14 +148,19 @@
                             <li>Lịch sử chat được lưu để bạn mở lại. Bạn tự xóa từng cuộc trò chuyện trong AI For Game, hoặc yêu cầu chúng tôi xóa qua trang Liên hệ</li>
                         </ul>
 
-                        <h3>4.3. Chia sẻ với AI providers</h3>
+                        <h3>4.3. Chia sẻ với nhà cung cấp AI</h3>
                         <div class="lg-legal__warning">
-                            <p>⚠️ Prompts của bạn được gửi đến các AI provider (OpenAI, Google, Anthropic) để xử lý. Chúng tôi không kiểm soát cách họ sử dụng dữ liệu.</p>
+                            <p>⚠ Prompts, tài sản bạn gắn kèm và lịch sử cuộc trò chuyện được gửi qua <strong>OpenRouter</strong> (dịch vụ trung gian) tới nhà cung cấp model để xử lý. Model được chọn tự động theo gói của bạn và có thể chuyển sang model dự phòng khi model chính lỗi. Chúng tôi không kiểm soát cách các nhà cung cấp này sử dụng dữ liệu.</p>
+                            <p>Các model miễn phí (dùng cho gói Free) có thể được nhà cung cấp lưu lại prompt để cải thiện model. Nếu không muốn, đừng gửi nội dung bạn muốn giữ kín.</p>
                         </div>
+                        <p>Nhà cung cấp hiện đang dùng và chính sách quyền riêng tư:</p>
                         <ul>
-                            <li>OpenAI: <a href="https://openai.com/policies/privacy-policy" target="_blank">Privacy Policy</a></li>
-                            <li>Google: <a href="https://policies.google.com/privacy" target="_blank">Privacy Policy</a></li>
-                            <li>Anthropic: <a href="https://www.anthropic.com/privacy" target="_blank">Privacy Policy</a></li>
+                            <li>OpenRouter: <a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">Chính sách quyền riêng tư</a></li>
+                            <li>NVIDIA: <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">Chính sách quyền riêng tư</a></li>
+                            <li>DeepSeek: <a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">Chính sách quyền riêng tư</a></li>
+                            <li>OpenAI: <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer">Chính sách quyền riêng tư</a></li>
+                            <li>Alibaba Cloud (Qwen): <a href="https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-privacy-policy" target="_blank" rel="noopener noreferrer">Chính sách quyền riêng tư</a></li>
+                            <li>Anthropic: <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Chính sách quyền riêng tư</a></li>
                         </ul>
 
                         <h3>4.4. Khuyến nghị</h3>

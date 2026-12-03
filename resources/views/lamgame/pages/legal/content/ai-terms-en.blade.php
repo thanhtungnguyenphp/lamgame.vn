@@ -120,12 +120,17 @@
 
                         <h3>4.3. Sharing with AI providers</h3>
                         <div class="lg-legal__warning">
-                            <p>⚠️ Your prompts are sent to AI providers (OpenAI, Google, Anthropic) for processing. We do not control how they use the data.</p>
+                            <p>⚠ Your prompts, the assets you attach and the conversation history are sent through <strong>OpenRouter</strong> (an intermediary service) to the model providers for processing. The model is picked automatically for your plan and may switch to a fallback model when the main one fails. We do not control how these providers use the data.</p>
+                            <p>Free models (used for the Free plan) may let the provider keep prompts to improve its models. Do not send anything you want to keep private.</p>
                         </div>
+                        <p>Providers currently used and their privacy policies:</p>
                         <ul>
-                            <li>OpenAI: <a href="https://openai.com/policies/privacy-policy" target="_blank">Privacy Policy</a></li>
-                            <li>Google: <a href="https://policies.google.com/privacy" target="_blank">Privacy Policy</a></li>
-                            <li>Anthropic: <a href="https://www.anthropic.com/privacy" target="_blank">Privacy Policy</a></li>
+                            <li>OpenRouter: <a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+                            <li>NVIDIA: <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+                            <li>DeepSeek: <a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+                            <li>OpenAI: <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+                            <li>Alibaba Cloud (Qwen): <a href="https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+                            <li>Anthropic: <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
                         </ul>
 
                         <h3>4.4. Recommendations</h3>
