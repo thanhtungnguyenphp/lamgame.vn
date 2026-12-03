@@ -2,7 +2,7 @@
 
 Tài liệu cho người vận hành và lập trình viên. Cập nhật: 02/12/2026 (T-004, T-014).
 
-**Trạng thái production (02/12/2026):** OpenRouter đã bật (`OPENROUTER_API_KEY`, `AI_CHAT_DRIVER=direct`), credit 50 USD. AI Tools và AI Chat chạy được; 8 trên 9 model trong các chuỗi trả lời được. `google/gemma-4-31b-it:free` bị chặn bởi cài đặt quyền riêng tư của tài khoản (xem bảng xử lý lỗi), hệ thống tự bỏ qua sang model kế tiếp.
+**Trạng thái production (03/12/2026):** OpenRouter đã bật (`OPENROUTER_API_KEY`, `AI_CHAT_DRIVER=direct`), credit khoảng 50 USD. Đã thử qua HTTP thật: chat gói free trả lời trong 8-13 giây bằng model free, concept khoảng 16 giây. Model `google/gemma-4-31b-it:free` đã bỏ khỏi chuỗi vì bị chặn bởi cài đặt Privacy của tài khoản OpenRouter (xem bảng xử lý lỗi).
 
 Lamgame có hai tính năng AI dùng chung hạn mức và lịch sử:
 
@@ -52,6 +52,7 @@ model 3 ... ──hết chuỗi──▶ báo "Dịch vụ AI đang tạm gián 
                            và ghi lỗi của TỪNG model vào ai_tool_histories.error_message
 ```
 
+- Mỗi model OpenRouter chỉ thử **một lần** rồi chuyển tiếp; model `:free` bị cắt sau 20 giây. Lỗi các lần thử thất bại được ghi vào `ai_tool_histories.metadata.attempt_errors` kể cả khi model sau trả lời được.
 - Model OpenRouter chỉ thử **một lần** rồi chuyển tiếp (model free hết hạn mức ngày sẽ trả 429; thử lại chỉ thêm độ trễ). Nhà cung cấp cũ (Gemini, OpenAI trực tiếp) thử `AI_PROVIDER_ATTEMPTS` lần (mặc định 2).
 - Model không có API key được bỏ qua ngay.
 - Gói **dùng thử/Free bắt đầu bằng model free**, hết free mới sang model trả phí rẻ. Gói cao hơn dùng model mạnh hơn, rẻ hơn làm dự phòng.
@@ -63,15 +64,15 @@ Giá USD cho 1 triệu token (vào / ra), lấy từ `https://openrouter.ai/api/
 
 | Gói (giá gói) | Hạn mức chính mỗi tháng | `default` (thứ tự thử) | `code` (thứ tự thử) |
 |---|---|---|---|
-| **free** (0 USD) | 3 lượt concept/chat; code: 0 | `google/gemma-4-31b-it:free` (0) → `nvidia/nemotron-3.5-lightning:free` (0) → `qwen/qwen3.7-flash` (0,03 / 0,13) | `nvidia/nemotron-3.5-lightning:free` → `google/gemma-4-31b-it:free` → `qwen/qwen3.7-flash` |
-| **basic** (5 USD, đang tắt) | 30 concept, 15 codegen | `qwen/qwen3.7-flash` → `deepseek/deepseek-v4.1-flash` (0,051 / 0,48) → `google/gemma-4-31b-it:free` | `qwen/qwen3-coder-30b-a3b-instruct` (0,07 / 0,28) → `qwen/qwen3.7-flash` |
-| **pro** (9 USD) | 100 concept, 50 codegen, 30 debug | `deepseek/deepseek-v3.2` (0,26 / 0,38) → `qwen/qwen3.7-flash` | `qwen/qwen3-coder-next` (0,12 / 0,80) → `deepseek/deepseek-v3.2` |
+| **free** (0 USD) | 3 lượt concept/chat; code: 0 | `nvidia/nemotron-3.5-lightning:free` (0) → `deepseek/deepseek-v4.1-flash` (0,051 / 0,48) → `openai/gpt-4.1-nano` (0,10 / 0,40) | `nvidia/nemotron-3.5-lightning:free` → `qwen/qwen3-coder-next` → `deepseek/deepseek-v4.1-flash` |
+| **basic** (5 USD, đang tắt) | 30 concept, 15 codegen | `deepseek/deepseek-v4.1-flash` → `openai/gpt-4.1-nano` → `nvidia/nemotron-3.5-lightning:free` | `qwen/qwen3-coder-next` (0,12 / 0,80) → `deepseek/deepseek-v4.1-flash` |
+| **pro** (9 USD) | 100 concept, 50 codegen, 30 debug | `deepseek/deepseek-v3.2` (0,26 / 0,38) → `deepseek/deepseek-v4.1-flash` | `qwen/qwen3-coder-next` (0,12 / 0,80) → `deepseek/deepseek-v3.2` |
 | **studio** (29 USD) | không giới hạn (`-1`) | `openai/gpt-5-mini` (0,25 / 2,00) → `deepseek/deepseek-v3.2` | `anthropic/claude-sonnet-4.6` (3,00 / 15,00) → `qwen/qwen3-coder-next` |
 | enterprise, business | như studio (`chain_aliases`) | | |
 
 Hạn mức lấy từ cột `features` của bảng `subscription_plans`.
 
-**Ước tính chi phí một yêu cầu** (khoảng 1.000 token vào, 2.000 token ra): free 0 USD; qwen3.7-flash ~0,0003; deepseek-v3.2 ~0,001; qwen3-coder-next ~0,0017; gpt-5-mini ~0,004; claude-sonnet-4.6 ~**0,033**.
+**Ước tính chi phí một yêu cầu** (khoảng 1.000 token vào, 2.000 token ra): free 0 USD; gpt-4.1-nano ~0,0009; deepseek-v4.1-flash ~0,001; deepseek-v3.2 ~0,001; qwen3-coder-next ~0,0017; gpt-5-mini ~0,004; claude-sonnet-4.6 ~**0,033**.
 
 **Lưu ý chi phí gói studio:** không giới hạn lượt và chuỗi `code` bắt đầu bằng `claude-sonnet-4.6`. Khoảng 880 yêu cầu code/tháng đã bằng giá gói 29 USD. Theo dõi `cost_usd` theo khách (T-109) và cân nhắc đặt giới hạn cho studio hoặc đổi model đầu chuỗi.
 
@@ -93,7 +94,7 @@ curl -s https://openrouter.ai/api/v1/models | python3 -c "import sys,json; ids={
 ```
 Mỗi khi danh sách model free của OpenRouter thay đổi (model free có thể bị gỡ), cập nhật chuỗi free. Nếu tất cả model free bị gỡ, model trả phí rẻ ở cuối chuỗi free vẫn trả lời.
 
-Các biến khác: `OPENROUTER_TIMEOUT` (90 giây), `OPENROUTER_REASONING_EFFORT` (`low`; để trống để model tự quyết), `OPENROUTER_TITLE`, `OPENROUTER_REFERER` (hiện trong thống kê của OpenRouter), `AI_CHAT_HISTORY_MESSAGES` (10), `AI_CHAT_HISTORY_TTL` (120 phút), `AI_CHAT_MAX_TOKENS` (2048).
+Các biến khác: `OPENROUTER_TIMEOUT` (90 giây), `OPENROUTER_FREE_TIMEOUT` (20 giây, cho model `:free`), `OPENROUTER_REASONING_EFFORT` (`off` = tắt suy luận, mặc định; hoặc `minimal`, `low`, `medium`, `high`; để trống để model tự quyết), `OPENROUTER_TITLE`, `OPENROUTER_REFERER` (hiện trong thống kê của OpenRouter), `AI_CHAT_HISTORY_MESSAGES` (10), `AI_CHAT_HISTORY_TTL` (120 phút), `AI_CHAT_MAX_TOKENS` (1536).
 
 ## 3. Luồng một yêu cầu
 
@@ -204,7 +205,7 @@ GROUP BY d, status, model_used ORDER BY d DESC, n DESC;
 | `HTTP 429 ... free-models-per-day` ở model `:free` | hết lượt free trong ngày | tự chuyển sang model trả phí kế tiếp; nạp credit để tăng hạn mức free |
 | `HTTP 404 No endpoints found` | model bị gỡ hoặc đổi id | sửa chuỗi (mục 2.3) |
 | `HTTP 404 0 endpoints ... matching your guardrail restrictions and data policy` (thường ở model `:free`) | cài đặt Privacy của tài khoản OpenRouter chặn endpoint có thể lưu hoặc dùng dữ liệu | OpenRouter > Settings > Privacy, cho phép endpoint free (cân nhắc chính sách dữ liệu), hoặc bỏ model khỏi chuỗi |
-| `empty answer (finish_reason=length)` | model dùng hết token cho phần suy nghĩ | giữ `OPENROUTER_REASONING_EFFORT=low`, hoặc tăng `max_tokens` của tool, hoặc đổi model |
+| `empty answer (finish_reason=length)` | model dùng hết token cho phần suy nghĩ (gặp ngày 03/12/2026 với `effort: low`) | giữ `OPENROUTER_REASONING_EFFORT=off` (mặc định), hoặc tăng `max_tokens`, hoặc đổi model |
 | `bỏ qua, chưa cấu hình API key` | model của nhà cung cấp không có key | thêm key hoặc bỏ model khỏi chuỗi |
 | `gemini-2.5-flash: HTTP 402 ... prepayment credits are depleted` | đang dùng cấu hình cũ (không có `OPENROUTER_API_KEY`), Gemini hết tiền | bật OpenRouter (mục 1) hoặc nạp tiền Gemini |
 | `ohha-core: HTTP 500` | `lg-ohha-ai` lỗi (đang dùng Gemini hết tiền) | đặt `AI_CHAT_DRIVER=direct` |
@@ -223,7 +224,7 @@ GROUP BY d, status, model_used ORDER BY d DESC, n DESC;
 
 ## 6. Việc còn mở
 
-- `stream()` của AI Chat chưa có driver `direct`.
+- `stream()` của AI Chat chưa có driver `direct`: người dùng chờ 8-13 giây mới thấy chữ đầu tiên. Làm streaming (SSE) sẽ cải thiện trải nghiệm rõ nhất.
 - Theo dõi chi phí theo khách và giới hạn cho gói studio: T-109.
 - Thông báo trên giao diện khi AI hỏng (dựa vào kết quả `ai_health:last` trong cache).
 - `lg-ohha-ai` (dự án `ailamgamevn`) vẫn dùng Gemini đã hết tiền; nếu còn dùng driver `ohha` cần sửa ở dự án đó.
