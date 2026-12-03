@@ -19,7 +19,8 @@
 .ai-msg.bot img{max-width:100%;border-radius:8px;margin:8px 0}
 .ai-msg.bot p{margin:6px 0}
 .ai-msg.bot ul,.ai-msg.bot ol{margin:6px 0;padding-left:20px}
-.ai-typing{align-self:flex-start;padding:12px 20px;background:#f1f5f9;border-radius:16px;display:none}
+.ai-typing{align-self:flex-start;align-items:center;gap:2px;margin:0 20px 8px;padding:12px 20px;background:#f1f5f9;border-radius:16px;display:none}
+.ai-typing.show{display:flex}
 .ai-typing span{display:inline-block;width:8px;height:8px;background:#94a3b8;border-radius:50%;margin:0 2px;animation:bounce .6s infinite alternate}
 .ai-typing span:nth-child(2){animation-delay:.2s}
 .ai-typing span:nth-child(3){animation-delay:.4s}
@@ -66,7 +67,7 @@
         </div>
     </div>
 
-    <div class="ai-typing" id="ai-typing"><span></span><span></span><span></span> <small class="ai-typing-note" id="ai-typing-note">AI đang trả lời, có thể mất tới 30 giây. Vui lòng không tải lại trang.</small></div>
+    <div class="ai-typing" id="ai-typing"><span></span><span></span><span></span> <small class="ai-typing-note" id="ai-typing-note" role="status" aria-live="polite">AI đang suy nghĩ...</small></div>
 
     <div class="ai-input-area">
         <div class="ai-input-wrap">
@@ -92,6 +93,32 @@ const messagesEl = document.getElementById('ai-messages');
 const inputEl = document.getElementById('ai-input');
 const sendBtn = document.getElementById('ai-send');
 const typingEl = document.getElementById('ai-typing');
+const typingNoteEl = document.getElementById('ai-typing-note');
+let typingTimer = null;
+
+// T-016: visible "thinking" state with elapsed seconds.
+function startTyping() {
+    const t0 = Date.now();
+    const render = () => {
+        const sec = Math.floor((Date.now() - t0) / 1000);
+        typingNoteEl.textContent = sec < 15
+            ? `AI đang suy nghĩ... ${sec} giây`
+            : `AI vẫn đang xử lý câu hỏi (${sec} giây). Vui lòng không tải lại trang.`;
+    };
+    render();
+    typingEl.classList.add('show');
+    typingTimer = setInterval(render, 1000);
+}
+
+function stopTyping() {
+    clearInterval(typingTimer);
+    typingTimer = null;
+    typingEl.classList.remove('show');
+}
+
+window.addEventListener('beforeunload', (e) => {
+    if (isLoading) { e.preventDefault(); e.returnValue = ''; }
+});
 const welcomeEl = document.getElementById('ai-welcome');
 
 // Auto-resize textarea
@@ -124,7 +151,8 @@ async function sendMessage() {
     // Show typing
     isLoading = true;
     sendBtn.disabled = true;
-    typingEl.style.display = '';
+    inputEl.disabled = true;
+    startTyping();
     scrollBottom();
 
     const startedAt = performance.now();
@@ -178,9 +206,10 @@ async function sendMessage() {
     }
 
     clearTimeout(abortTimer);
-    typingEl.style.display = 'none';
+    stopTyping();
     isLoading = false;
     sendBtn.disabled = false;
+    inputEl.disabled = false;
     inputEl.focus();
 }
 

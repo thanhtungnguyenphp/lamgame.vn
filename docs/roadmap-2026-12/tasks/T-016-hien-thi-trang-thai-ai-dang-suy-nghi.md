@@ -7,7 +7,7 @@
 | Team gợi ý | Frontend |
 | Ước lượng | 0,5 người-ngày (ước lượng thô) |
 | Phụ thuộc | T-015 |
-| Trạng thái | Đang làm (bắt đầu 03/12/2026) |
+| Trạng thái | Xong (03/12/2026) |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -22,16 +22,23 @@ Khi gửi câu hỏi, người dùng thấy ngay AI đang xử lý và đã ch�
 
 ## Việc cần làm
 
-- [ ] Sửa cách bật chỉ báo để nó hiển thị thật.
-- [ ] Chỉ báo dạng tin nhắn của AI: "AI đang suy nghĩ... N giây", đổi lời nhắn sau 15 giây.
-- [ ] Khóa ô nhập và nút gửi khi đang chờ; nút gửi đổi trạng thái.
-- [ ] Cảnh báo khi rời hoặc tải lại trang lúc đang chờ câu trả lời.
-- [ ] Kiểm tra cú pháp JavaScript và render trang.
+- [x] Sửa cách bật chỉ báo để nó hiển thị thật.
+- [x] Chỉ báo dạng tin nhắn của AI: "AI đang suy nghĩ... N giây", đổi lời nhắn sau 15 giây.
+- [x] Khóa ô nhập và nút gửi khi đang chờ; nút gửi đổi trạng thái.
+- [x] Cảnh báo khi rời hoặc tải lại trang lúc đang chờ câu trả lời.
+- [x] Kiểm tra cú pháp JavaScript và render trang.
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Sau khi gửi, chỉ báo xuất hiện ngay và đếm giây; biến mất khi có câu trả lời hoặc lỗi.
-- [ ] Không gửi được câu thứ hai khi câu trước chưa xong.
+- [x] Sau khi gửi, chỉ báo xuất hiện ngay và đếm giây; biến mất khi có câu trả lời hoặc lỗi.
+- [x] Không gửi được câu thứ hai khi câu trước chưa xong.
+
+## Kết quả (03/12/2026)
+
+- CSS thêm lớp `.ai-typing.show{display:flex}`; JavaScript dùng `startTyping()` / `stopTyping()` bật tắt lớp này thay cho `style.display`.
+- Dòng trạng thái (`aria-live="polite"`) đếm giây mỗi 1 giây: "AI đang suy nghĩ... N giây"; từ giây 15: "AI vẫn đang xử lý câu hỏi (N giây). Vui lòng không tải lại trang."
+- Khi chờ: khóa `textarea` và nút gửi (nút chuyển màu xám theo CSS `:disabled` có sẵn); `beforeunload` cảnh báo nếu rời trang.
+- Kiểm tra: `node --check` phần script đạt; render `aiToolsDashboard` cho customer 21 trong transaction rollback đạt; `view:cache`, restart `lg-php`, `smoke-check.sh` đạt.
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)
