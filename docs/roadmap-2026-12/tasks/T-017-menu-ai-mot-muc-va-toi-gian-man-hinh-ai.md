@@ -1,4 +1,4 @@
-# T-017: Menu AI một mục và tối giản màn hình AI cho developer game
+# T-017: Menu "AI For Game" một mục và tối giản màn hình AI cho developer game
 
 | Mục | Giá trị |
 |---|---|
@@ -6,15 +6,20 @@
 | Ưu tiên | P0 |
 | Team gợi ý | Frontend + Backend |
 | Ước lượng | 4 người-ngày (ước lượng thô) |
-| Phụ thuộc | T-016 |
+| Phụ thuộc | T-016 (T-018, T-019 làm tiếp sau) |
 | Trạng thái | Chưa bắt đầu |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
 
-Developer game bấm một mục "AI" trên menu là vào thẳng màn hình hỏi AI. Màn hình chỉ có những thứ cần để làm việc: ô hỏi, lịch sử chat, chọn engine/thư viện và tài sản có sẵn làm ngữ cảnh. Bỏ kiểu menu cổ điển chia nhiều mục.
+Developer game bấm một mục **"AI For Game"** trên menu là vào thẳng màn hình hỏi AI. Màn hình chỉ có những thứ cần để làm việc: ô hỏi, lịch sử chat, chọn engine/thư viện và tài sản có sẵn làm ngữ cảnh. Bỏ kiểu menu cổ điển chia nhiều mục.
 
-Không làm streaming (chủ dự án xác nhận 03/12/2026 là không cần).
+Quyết định của chủ dự án (03/12/2026):
+
+- Tên mục menu và tên màn hình: **"AI For Game"** (giữ nguyên tiếng Anh ở cả vi, en, de).
+- Không làm streaming.
+- Tài sản làm ngữ cảnh: **chỉ tài sản của chính user đó, chỉ dùng mô tả** (tên, mô tả sản phẩm, thuộc tính). Không đọc code, không đọc file, không dùng tài sản của hệ thống hay của user khác.
+- Prompt gợi ý được quản lý ở T-018; API quản lý prompt và tài sản cho app quản lý riêng ở T-019. T-017 dùng danh sách gợi ý tạm trong config, T-018 chuyển sang DB.
 
 ## Bối cảnh và bằng chứng
 
@@ -38,9 +43,9 @@ Hiện trạng đã kiểm tra trong code:
 
 ## Thiết kế đề xuất
 
-### 1. Menu: một mục "AI"
+### 1. Menu: một mục "AI For Game"
 
-- Thay dropdown "AI Tools ▾" bằng một link "AI" trỏ `route('lamgame.ai-chat')` (`/ai`), ở cả 2 header, desktop và mobile.
+- Thay dropdown "AI Tools ▾" bằng một link "AI For Game" trỏ `route('lamgame.ai-chat')` (`/ai`), ở cả 2 header, desktop và mobile.
 - Xóa mục AI trùng trong dropdown "Giải trí" của header v2.
 - Mục "AI Game Dev" (blog) không phải công cụ AI. Giữ nó ở dropdown blog/học tập, không đặt cạnh mục AI.
 - Đánh dấu active khi `request()->routeIs('lamgame.ai-chat', 'lamgame.ai-tools*')`.
@@ -86,13 +91,13 @@ Hiện trạng đã kiểm tra trong code:
 
 Hộp chọn "📎 Tài sản" có 2 tab:
 
-- **Source game đã mua:** lấy từ `downloadable_link_purchased` của khách (tên sản phẩm, engine/thuộc tính nếu có, mô tả ngắn).
-- **Kết quả AI trước:** concept, GDD, asset đã tạo trong `ai_tool_histories` của chính khách.
+- **Source game đã mua:** lấy từ `downloadable_link_purchased` của khách. Chỉ lấy tên sản phẩm, mô tả ngắn, mô tả và thuộc tính (engine, thể loại) của sản phẩm. Không đọc file tải về.
+- **Kết quả AI trước:** concept, GDD, mô tả asset đã tạo trong `ai_tool_histories` của chính khách (phần văn bản).
 
 Quy tắc:
 
 - Chỉ gửi **id** lên server. Server tự kiểm tra tài sản thuộc về khách đang đăng nhập, rồi tự lấy nội dung, không tin dữ liệu client gửi.
-- Chỉ đưa metadata và mô tả vào prompt (giới hạn khoảng 2.000 ký tự cho mỗi tài sản, tối đa 3 tài sản), không đọc file nguồn. Đọc file nguồn để làm ngữ cảnh là task khác nếu cần.
+- Chỉ đưa metadata và mô tả vào prompt (giới hạn khoảng 2.000 ký tự cho mỗi tài sản, tối đa 3 tài sản), không đọc code hay file. Phạm vi này do chủ dự án chốt, không mở rộng.
 - Tài sản đã chọn hiện thành chip phía trên ô nhập, bấm × để bỏ.
 
 ### 6. Lịch sử chat lưu bền
@@ -108,11 +113,11 @@ Quy tắc:
 
 ### 7. Dịch và nội dung
 
-Thêm/sửa key `lamgame.nav.ai`, `lamgame.aichat.*` cho vi, en, de (theo các file lang hiện có). Bỏ các key không còn dùng của dropdown cũ.
+Thêm/sửa key `lamgame.nav.ai` (giá trị "AI For Game"), `lamgame.aichat.*` cho vi, en, de (theo các file lang hiện có). Bỏ các key không còn dùng của dropdown cũ.
 
 ## Việc cần làm
 
-- [ ] Sửa menu ở `nav-redesign.blade.php` và `components/v2/header.blade.php` (desktop và mobile) thành một mục "AI" trỏ `/ai`; xóa mục trùng trong "Giải trí".
+- [ ] Sửa menu ở `nav-redesign.blade.php` và `components/v2/header.blade.php` (desktop và mobile) thành một mục "AI For Game" trỏ `/ai`; xóa mục trùng trong "Giải trí".
 - [ ] `/ai` render màn hình hỏi; `/ai-tools/dashboard` redirect 301 về `/ai`; `noindex` cho `/ai`; kiểm tra `GenerateSitemap` không đưa `/ai` vào sitemap.
 - [ ] Luồng khách chưa đăng nhập: giữ câu hỏi qua `sessionStorage`, quay lại `/ai` sau khi đăng nhập.
 - [ ] Migration `session_id` cho `ai_tool_histories`; ghi `session_id` trong `directChat()` và `chatFailed()`.
@@ -127,7 +132,7 @@ Thêm/sửa key `lamgame.nav.ai`, `lamgame.aichat.*` cho vi, en, de (theo các f
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Menu desktop và mobile, ở cả 2 layout, chỉ có một mục "AI"; bấm vào là thấy ô hỏi, không qua trang trung gian khi đã đăng nhập.
+- [ ] Menu desktop và mobile, ở cả 2 layout, chỉ có một mục "AI For Game"; bấm vào là thấy ô hỏi, không qua trang trung gian khi đã đăng nhập.
 - [ ] Không còn link `/ai-tools#gdd|#asset|#name|#story` trong menu.
 - [ ] Gửi câu hỏi, tải lại trang: cuộc trò chuyện vẫn còn. Mở lại một cuộc trò chuyện từ hôm trước và hỏi tiếp: AI nhớ được ngữ cảnh.
 - [ ] Danh sách lịch sử chỉ có cuộc trò chuyện của chính khách; xóa được.

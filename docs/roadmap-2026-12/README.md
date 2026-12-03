@@ -23,7 +23,7 @@ Chi tiết và cách tái tạo số liệu: [00-ASSESSMENT.md](00-ASSESSMENT.md
 |---|---|
 | [00-ASSESSMENT.md](00-ASSESSMENT.md) | Đánh giá hiện trạng: kiến trúc, số liệu kinh doanh, bảo mật, chất lượng code |
 | [01-OPERATIONS-CHANGELOG.md](01-OPERATIONS-CHANGELOG.md) | Những thay đổi hạ tầng đã làm, runbook vận hành, sự cố đã biết |
-| [TASKS.md](TASKS.md) | Danh sách 39 task theo giai đoạn, ước lượng và phụ thuộc |
+| [TASKS.md](TASKS.md) | Danh sách 41 task theo giai đoạn, ước lượng và phụ thuộc |
 | [tasks.csv](tasks.csv) | Cùng danh sách ở dạng CSV để nhập vào Jira, Trello, Linear |
 | [runbooks/MANUAL-BUILD.md](runbooks/MANUAL-BUILD.md) | Quy trình build và deploy thủ công (dùng khi CI/CD lỗi), kèm `scripts/smoke-check.sh` |
 | [../ai/README.md](../ai/README.md) | Chức năng AI: luồng vận hành, chọn model theo gói (OpenRouter), mã nguồn, xử lý sự cố |
