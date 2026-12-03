@@ -10,7 +10,9 @@
 @push('styles')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 <style>
-.afg{--afg-bg:#070B14;--afg-panel:#0d1322;--afg-surface:#111827;--afg-border:rgba(255,255,255,.08);--afg-text:#F5F7FA;--afg-muted:#94a3b8;--afg-accent:#7C5CFF;--afg-accent-2:#6a4ce0;display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 70px);min-height:480px;background:var(--afg-bg);color:var(--afg-text)}
+/* Dialogs live outside .afg, so the variables are shared with them. */
+.afg,.afg-modal{--afg-bg:#070B14;--afg-panel:#0d1322;--afg-surface:#111827;--afg-border:rgba(255,255,255,.08);--afg-text:#F5F7FA;--afg-muted:#94a3b8;--afg-accent:#7C5CFF;--afg-accent-2:#6a4ce0}
+.afg{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 70px);min-height:480px;background:var(--afg-bg);color:var(--afg-text)}
 .afg *{box-sizing:border-box}
 .afg-side{background:var(--afg-panel);border-right:1px solid var(--afg-border);display:flex;flex-direction:column;min-height:0}
 .afg-side__top{padding:12px}
@@ -76,7 +78,8 @@
 .afg-chip--asset span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .afg-chip--asset button{border:0;background:none;color:var(--afg-muted);cursor:pointer;padding:0;font-size:.9rem}
 .afg-quota{margin-left:auto;font-size:.75rem;color:var(--afg-muted)}
-.afg-modal{border:1px solid var(--afg-border);border-radius:14px;background:var(--afg-panel);color:var(--afg-text);padding:0;width:min(560px,94vw);max-height:80vh}
+.afg-modal *{box-sizing:border-box}
+.afg-modal{margin:auto;border:1px solid var(--afg-border);border-radius:14px;background:var(--afg-panel);color:var(--afg-text);padding:0;width:min(560px,94vw);max-height:80vh}
 .afg-modal::backdrop{background:rgba(0,0,0,.6)}
 .afg-modal__head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--afg-border)}
 .afg-modal__head h2{font-size:1rem;margin:0}
@@ -93,6 +96,15 @@
 .afg-list .afg-empty{cursor:default;border-style:dashed;color:var(--afg-muted)}
 .afg-modal__note{padding:0 16px 14px;color:var(--afg-muted);font-size:.78rem}
 .afg-backdrop{display:none}
+.afg-guide-link{margin-top:16px;background:none;border:0;color:#a78bfa;cursor:pointer;font-size:.85rem}
+.afg-guide-link:hover{text-decoration:underline}
+.afg-guide{margin:0;padding:12px 16px 16px 36px;line-height:1.6;font-size:.9rem}
+.afg-guide li{margin-bottom:6px}
+.afg-search{display:block;width:calc(100% - 32px);margin:12px 16px 0;padding:8px 12px;border:1px solid var(--afg-border);border-radius:8px;background:var(--afg-surface);color:var(--afg-text);font-size:.9rem;outline:none}
+.afg-search:focus{border-color:var(--afg-accent)}
+.afg-tabs--scroll{overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.afg-tabs--scroll .afg-tab{flex:none}
+.afg-list .afg-prompt-desc{display:block;margin-top:2px}
 @media(max-width:768px){
  .afg{grid-template-columns:1fr;height:calc(100vh - 60px)}
  .afg-side{position:fixed;top:0;left:0;bottom:0;width:280px;z-index:400;transform:translateX(-100%);transition:transform .2s}
@@ -134,10 +146,12 @@
                 <h1>🎮 {{ __('lamgame.aichat.welcome') }}</h1>
                 <p>{{ __('lamgame.aichat.welcome_sub') }}</p>
                 <div class="afg-sugs">
-                    @foreach (['sug_debug', 'sug_code', 'sug_gdd'] as $sug)
-                        <button type="button" class="afg-sug" data-sug>{{ __('lamgame.aichat.'.$sug) }}</button>
+                    {{-- T-018: featured prompts from the library --}}
+                    @foreach ($featured as $prompt)
+                        <button type="button" class="afg-sug" data-prompt-id="{{ $prompt['id'] }}">{{ $prompt['title'] }}</button>
                     @endforeach
                 </div>
+                <button type="button" class="afg-guide-link" id="afg-guide-btn">{{ __('lamgame.aichat.guide_link') }}</button>
             </section>
             <div class="afg-typing" id="afg-typing" role="status" aria-live="polite"><span></span><span></span><span></span><small id="afg-typing-note"></small></div>
         </div>
@@ -147,10 +161,11 @@
                 <div class="afg-tools">
                     <select class="afg-select" id="afg-engine" aria-label="Engine">
                         <option value="">⚙ {{ __('lamgame.aichat.engine_none') }}</option>
-                        @foreach (config('ai-tools.context.engines', []) as $slug => $engine)
+                        @foreach ($engines as $slug => $engine)
                             <option value="{{ $slug }}">{{ $engine['name'] }}</option>
                         @endforeach
                     </select>
+                    <button type="button" class="afg-chip" id="afg-prompts-btn">✨ {{ __('lamgame.aichat.prompts') }}</button>
                     <button type="button" class="afg-chip" id="afg-assets-btn">📎 {{ __('lamgame.aichat.assets') }}</button>
                     <span id="afg-attached" style="display:contents"></span>
                     <span class="afg-quota" id="afg-quota"></span>
@@ -176,6 +191,35 @@
     <ul class="afg-list" id="afg-asset-list"></ul>
     <p class="afg-modal__note">{{ __('lamgame.aichat.assets_note') }}</p>
 </dialog>
+
+{{-- T-018: prompt library --}}
+<dialog class="afg-modal" id="afg-prompts">
+    <div class="afg-modal__head">
+        <h2>✨ {{ __('lamgame.aichat.prompts_title') }}</h2>
+        <button type="button" data-close aria-label="{{ __('lamgame.aichat.close') }}">✕</button>
+    </div>
+    <input type="search" class="afg-search" id="afg-prompt-search" placeholder="{{ __('lamgame.aichat.search_ph') }}" aria-label="{{ __('lamgame.aichat.search_ph') }}">
+    <div class="afg-tabs afg-tabs--scroll" id="afg-prompt-tabs" role="tablist">
+        <button type="button" class="afg-tab active" data-cat="">{{ __('lamgame.aichat.all') }}</button>
+        @foreach ($prompts['categories'] as $cat)
+            <button type="button" class="afg-tab" data-cat="{{ $cat['slug'] }}">{{ $cat['icon'] }} {{ $cat['name'] }}</button>
+        @endforeach
+    </div>
+    <ul class="afg-list" id="afg-prompt-list"></ul>
+    <p class="afg-modal__note">{{ __('lamgame.aichat.prompts_note') }}</p>
+</dialog>
+
+<dialog class="afg-modal" id="afg-guide">
+    <div class="afg-modal__head">
+        <h2>{{ __('lamgame.aichat.guide_title') }}</h2>
+        <button type="button" data-close aria-label="{{ __('lamgame.aichat.close') }}">✕</button>
+    </div>
+    <ol class="afg-guide">
+        @foreach (__('lamgame.aichat.guide_items') as $tip)
+            <li>{{ $tip }}</li>
+        @endforeach
+    </ol>
+</dialog>
 @endsection
 
 @push('scripts')
@@ -195,7 +239,9 @@ const AUTH_TOKEN = @json($token);
 const IS_GUEST = AUTH_TOKEN === '';
 const LOGIN_URL = @json(route('lamgame.ai-chat', ['login' => 1]));
 const MAX_ASSETS = @json((int) config('ai-tools.context.max_assets', 3));
-const ENGINES = @json(array_keys(config('ai-tools.context.engines', [])));
+const ENGINES = @json(array_keys($engines));
+const ENGINE_NAMES = @json(array_map(fn ($e) => $e['name'], $engines));
+const PROMPTS = @json($prompts['prompts']);
 
 const $ = (id) => document.getElementById(id);
 const root = $('afg'), msgsEl = $('afg-msgs'), inputEl = $('afg-input'), sendBtn = $('afg-send');
@@ -208,6 +254,8 @@ let sessionId = null, isLoading = false, typingTimer = null;
 const canAutoFocus = window.matchMedia('(min-width: 769px)').matches;
 const focusInput = () => { if (canAutoFocus) inputEl.focus({preventScroll: true}); };
 let attached = [];          // [{id, title}]
+let templateId = null;      // T-018: library prompt the current question started from
+let promptCat = '';
 let assetsData = null, assetTab = 'products';
 const tr = (key, vars = {}) => Object.entries(vars).reduce((s, [k, v]) => s.replace(':' + k, v), T[key] || key);
 
@@ -311,6 +359,8 @@ async function sendMessage() {
     }
 
     addMessage(msg, 'user');
+    const sentTemplateId = templateId;
+    templateId = null;
     inputEl.value = '';
     autoSize();
     setLoading(true);
@@ -333,6 +383,7 @@ async function sendMessage() {
                 session_id: sessionId,
                 persona: 'game',
                 context: {engine: engineEl.value || null, assets: attached.map(a => a.id)},
+                prompt_template_id: sentTemplateId,
             }),
         });
         const d = await r.json().catch(() => ({}));
@@ -447,6 +498,7 @@ function newChat() {
     clearMessages();
     setSession(null);
     attached = [];
+    templateId = null;
     renderAttached();
     root.classList.remove('side-open');
     focusInput();
@@ -559,11 +611,68 @@ sendBtn.onclick = sendMessage;
 $('afg-new').onclick = newChat;
 $('afg-menu').onclick = () => root.classList.add('side-open');
 $('afg-backdrop').onclick = () => root.classList.remove('side-open');
-document.querySelectorAll('[data-sug]').forEach(b => b.onclick = () => {
-    inputEl.value = b.textContent.trim().replace(/^\S+\s/, '');
+// ---------- Prompt library (T-018) ----------
+function applyPrompt(p) {
+    const engineName = ENGINE_NAMES[engineEl.value] || T.engine_placeholder;
+    inputEl.value = String(p.body || '').split('{engine}').join(engineName);
+    templateId = p.id;
     autoSize();
     inputEl.focus({preventScroll: true});
+    // Select the first [placeholder] so the user can type over it.
+    const start = inputEl.value.indexOf('[');
+    const end = start >= 0 ? inputEl.value.indexOf(']', start) : -1;
+    if (start >= 0 && end > start) inputEl.setSelectionRange(start, end + 1);
+}
+
+function renderPrompts() {
+    const list = $('afg-prompt-list');
+    const q = $('afg-prompt-search').value.trim().toLowerCase();
+    const engine = engineEl.value;
+    const items = PROMPTS.filter(p =>
+        (!promptCat || p.category === promptCat)
+        && (!engine || !p.engines || p.engines.includes(engine))
+        && (!q || (p.title + ' ' + (p.description || '') + ' ' + p.body).toLowerCase().includes(q)));
+    list.innerHTML = '';
+    if (!items.length) {
+        const li = document.createElement('li');
+        li.className = 'afg-empty';
+        li.textContent = T.no_prompts;
+        list.appendChild(li);
+        return;
+    }
+    items.forEach(p => {
+        const li = document.createElement('li');
+        const title = document.createElement('strong');
+        title.textContent = p.title;
+        li.appendChild(title);
+        if (p.description) {
+            const d = document.createElement('small');
+            d.className = 'afg-prompt-desc';
+            d.textContent = p.description;
+            li.appendChild(d);
+        }
+        li.onclick = () => { $('afg-prompts').close(); applyPrompt(p); };
+        list.appendChild(li);
+    });
+}
+
+$('afg-prompts-btn').onclick = () => { renderPrompts(); $('afg-prompts').showModal(); };
+$('afg-prompt-search').addEventListener('input', renderPrompts);
+document.querySelectorAll('#afg-prompt-tabs .afg-tab').forEach(tab => tab.onclick = () => {
+    document.querySelectorAll('#afg-prompt-tabs .afg-tab').forEach(t => t.classList.toggle('active', t === tab));
+    promptCat = tab.dataset.cat;
+    renderPrompts();
 });
+$('afg-guide-btn').onclick = () => $('afg-guide').showModal();
+document.querySelectorAll('#afg-prompts, #afg-guide').forEach(d => {
+    d.querySelector('[data-close]').onclick = () => d.close();
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+});
+document.querySelectorAll('[data-prompt-id]').forEach(b => b.onclick = () => {
+    const p = PROMPTS.find(x => String(x.id) === b.dataset.promptId);
+    if (p) applyPrompt(p);
+});
+inputEl.addEventListener('input', () => { if (!inputEl.value.trim()) templateId = null; });
 
 // ---------- Boot ----------
 window.trackRevenueEvent?.('view_ai_dashboard', {}, 'ai-dashboard-view');

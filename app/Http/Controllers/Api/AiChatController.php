@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AiPromptTemplate;
 use App\Models\AiToolHistory;
 use App\Services\AI\AiChatContextService;
 use App\Services\AI\AiErrorReporter;
+use App\Services\AI\AiPromptLibrary;
 use App\Services\AiToolsProxyService;
 use App\Services\SubscriptionService;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +23,7 @@ class AiChatController extends Controller
         private SubscriptionService $subscriptionService,
         private AiToolsProxyService $proxyService,
         private AiChatContextService $contextService,
+        private AiPromptLibrary $promptLibrary,
     ) {}
 
     /**
@@ -37,6 +40,8 @@ class AiChatController extends Controller
             'context.engine'   => ['nullable', 'string', Rule::in(array_keys($this->contextService->engines()))],
             'context.assets'   => 'nullable|array|max:'.(int) config('ai-tools.context.max_assets', 3),
             'context.assets.*' => ['string', 'regex:/^(product|result):\d+$/'],
+            // T-018: the library prompt the question started from (active, not deleted).
+            'prompt_template_id' => ['nullable', 'integer', Rule::exists('ai_prompt_templates', 'id')->where('is_active', true)->whereNull('deleted_at')],
         ]);
 
         $customer = $request->user();
@@ -115,7 +120,11 @@ class AiChatController extends Controller
 
         // T-017: engine and the customer's own assets (descriptions only). Throws 422 for foreign assets.
         $context = $this->contextService->buildContext($customerId, $engine, $assets);
-        $meta = array_filter(['context' => array_filter(['engine' => $engine, 'assets' => $assets])]);
+        $templateId = $request->filled('prompt_template_id') ? (int) $request->input('prompt_template_id') : null;
+        $meta = array_filter([
+            'context'            => array_filter(['engine' => $engine, 'assets' => $assets]),
+            'prompt_template_id' => $templateId,
+        ]);
 
         try {
             $result = $this->proxyService->chat($customerId, $message, $sessionId, (string) $request->input('persona', 'game'), $context);
@@ -142,6 +151,10 @@ class AiChatController extends Controller
         ]);
 
         $this->subscriptionService->useQuota($customerId, 'ai_concept');
+
+        if ($templateId) {
+            AiPromptTemplate::whereKey($templateId)->increment('usage_count');
+        }
 
         return response()->json([
             'session_id' => $result['session_id'],
@@ -319,6 +332,49 @@ class AiChatController extends Controller
     }
 
     /**
+     * GET /api/v1/ai-chat/prompts?engine=&category=&q=
+     * Prompt library in the current locale (T-018).
+     */
+    public function prompts(Request $request): JsonResponse
+    {
+        $request->validate([
+            'engine'   => 'nullable|string|max:40',
+            'category' => 'nullable|string|max:60',
+            'q'        => 'nullable|string|max:100',
+        ]);
+
+        $library = $this->promptLibrary->library();
+        $engine = $request->input('engine');
+        $category = $request->input('category');
+        $q = mb_strtolower(trim((string) $request->input('q', '')));
+
+        $prompts = array_values(array_filter($library['prompts'], function ($p) use ($engine, $category, $q) {
+            if ($engine && $p['engines'] && ! in_array($engine, $p['engines'], true)) {
+                return false;
+            }
+            if ($category && $p['category'] !== $category) {
+                return false;
+            }
+
+            return $q === '' || str_contains(mb_strtolower($p['title'].' '.$p['description'].' '.$p['body']), $q);
+        }));
+
+        return response()->json(['categories' => $library['categories'], 'prompts' => $prompts]);
+    }
+
+    /**
+     * GET /api/v1/ai-chat/engines
+     */
+    public function engines(): JsonResponse
+    {
+        return response()->json([
+            'engines' => collect($this->contextService->engines())
+                ->map(fn ($e, $slug) => ['slug' => $slug, 'name' => $e['name'], 'language' => $e['language']])
+                ->values(),
+        ]);
+    }
+
+    /**
      * GET /api/v1/ai-chat/assets
      * The customer's own assets that can be attached as context (descriptions only, T-017).
      */
@@ -326,7 +382,7 @@ class AiChatController extends Controller
     {
         return response()->json([
             'engines' => collect($this->contextService->engines())
-                ->map(fn ($e, $slug) => ['slug' => $slug] + $e)->values(),
+                ->map(fn ($e, $slug) => ['slug' => $slug, 'name' => $e['name'], 'language' => $e['language']])->values(),
             'note'    => 'AI chỉ đọc mô tả, không đọc code hay file.',
         ] + $this->contextService->assetsFor($request->user()->id));
     }

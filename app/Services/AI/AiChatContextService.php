@@ -19,17 +19,19 @@ use Illuminate\Validation\ValidationException;
  */
 class AiChatContextService
 {
+    public function __construct(private AiPromptLibrary $library) {}
+
     /** Orders in these states count as bought. */
     private const PAID_ORDER_STATES = ['processing', 'completed'];
 
     /**
-     * Engines the user can pick, keyed by slug.
+     * Engines the user can pick, keyed by slug (DB since T-018, config as fallback).
      *
-     * @return array<string, array{name: string, language: string}>
+     * @return array<string, array{name: string, language: ?string, prompt_hint: ?string}>
      */
     public function engines(): array
     {
-        return (array) config('ai-tools.context.engines', []);
+        return $this->library->engines();
     }
 
     /**
@@ -84,7 +86,9 @@ class AiChatContextService
             if ($info === null) {
                 throw ValidationException::withMessages(['context.engine' => 'Engine không hợp lệ.']);
             }
-            $parts[] = "The user develops with {$info['name']}. Unless asked otherwise, give code in {$info['language']} and use {$info['name']} APIs and editor terms.";
+            $parts[] = trim((string) ($info['prompt_hint'] ?? '')) !== ''
+                ? $info['prompt_hint']
+                : "The user develops with {$info['name']}. Unless asked otherwise, give code in ".($info['language'] ?: 'the engine\'s main language')." and use {$info['name']} APIs and editor terms.";
         }
 
         $assetIds = array_values(array_unique($assetIds));

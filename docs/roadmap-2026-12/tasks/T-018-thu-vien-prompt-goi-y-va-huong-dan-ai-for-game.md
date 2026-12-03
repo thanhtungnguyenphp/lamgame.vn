@@ -7,7 +7,7 @@
 | Team gợi ý | Backend + Product + Frontend |
 | Ước lượng | 3 người-ngày (ước lượng thô) |
 | Phụ thuộc | T-017 |
-| Trạng thái | Đang làm (bắt đầu 03/12/2026) |
+| Trạng thái | Xong (03/12/2026), chờ chủ dự án duyệt nội dung prompt |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -86,26 +86,65 @@ Nội dung tiếng Việt viết trước; tiếng Anh dịch theo. Tiếng Đ�
 
 ## Việc cần làm
 
-- [ ] Migration 3 bảng; model `AiPromptCategory`, `AiPromptTemplate`, `AiEngine` (cast json, scope `active`).
-- [ ] Seeder bộ prompt và engine ban đầu (chạy được nhiều lần, không tạo trùng, theo `slug`).
-- [ ] Chuyển `context.engines` của T-017 sang bảng `ai_engines`; system prompt lấy `prompt_hint` từ DB.
-- [ ] API cho user (Sanctum customer): `GET /api/v1/ai-chat/prompts?engine=&category=&q=` và `GET /api/v1/ai-chat/engines`, trả theo locale hiện tại.
-- [ ] Nhận `prompt_template_id` trong `AiChatController::message` (tồn tại và active), tăng `usage_count`, ghi metadata.
-- [ ] Giao diện bảng chọn prompt, 3 mẫu nổi bật, bảng "Cách hỏi hiệu quả".
-- [ ] Bỏ các key `lamgame.aichat.sug_*` không còn dùng.
-- [ ] Test: lọc theo engine, mẫu inactive không hiện, `prompt_template_id` sai bị từ chối (422).
+- [x] Migration 3 bảng; model `AiPromptCategory`, `AiPromptTemplate`, `AiEngine` (cast json, scope `active`).
+- [x] Seeder bộ prompt và engine ban đầu (chạy được nhiều lần, không tạo trùng, theo `slug`).
+- [x] Chuyển `context.engines` của T-017 sang bảng `ai_engines`; system prompt lấy `prompt_hint` từ DB.
+- [x] API cho user (Sanctum customer): `GET /api/v1/ai-chat/prompts?engine=&category=&q=` và `GET /api/v1/ai-chat/engines`, trả theo locale hiện tại.
+- [x] Nhận `prompt_template_id` trong `AiChatController::message` (tồn tại và active), tăng `usage_count`, ghi metadata.
+- [x] Giao diện bảng chọn prompt, 3 mẫu nổi bật, bảng "Cách hỏi hiệu quả".
+- [x] Bỏ các key `lamgame.aichat.sug_*` không còn dùng.
+- [x] Test: lọc theo engine, mẫu inactive không hiện, `prompt_template_id` sai bị từ chối (422).
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Có ít nhất 24 prompt trong 8 nhóm, chủ dự án đã duyệt nội dung tiếng Việt.
-- [ ] Chọn mẫu thì ô nhập được điền đúng engine đang chọn; user sửa xong mới gửi.
-- [ ] Tắt một prompt qua API quản lý (T-019) thì sau tối đa 10 phút (hoặc ngay nếu xóa cache) nó biến mất khỏi màn hình.
-- [ ] `usage_count` tăng đúng khi gửi câu hỏi từ mẫu.
+- [x] Có 24 prompt trong 8 nhóm. **Chờ chủ dự án duyệt nội dung tiếng Việt** ([PROMPT-LIBRARY.md](../../ai/PROMPT-LIBRARY.md)).
+- [x] Chọn mẫu thì ô nhập được điền đúng engine đang chọn; user sửa xong mới gửi.
+- [ ] Tắt một prompt qua API quản lý (T-019) thì sau tối đa 10 phút (hoặc ngay nếu xóa cache) nó biến mất khỏi màn hình. Phần cache đã xong (`AiPromptLibrary::flush()`); kiểm tra khi làm T-019.
+- [x] `usage_count` tăng đúng khi gửi câu hỏi từ mẫu.
 
 ## Rủi ro và lưu ý
 
 - Prompt dài làm tăng token đầu vào; giữ mỗi prompt dưới khoảng 600 ký tự.
 - Có migration: backup DB trước (`scripts/backup-db.sh`). Deploy thủ công, commit `[skip ci]`.
+
+## Kết quả (03/12/2026)
+
+Đã làm:
+
+- **Dữ liệu:**
+  - Migration `2026_12_03_120000_create_ai_prompt_library_tables` tạo 3 bảng (đã backup DB trước).
+  - Model `AiEngine`, `AiPromptCategory`, `AiPromptTemplate` và trait `HasLocalizedJson` (thiếu locale thì lấy `en`, rồi `vi`).
+- **Seed:** `AiPromptLibrarySeeder` và `database/seeders/data/ai_prompt_library.php` gồm 8 engine (mỗi engine có `prompt_hint` riêng, ví dụ Godot 4 dặn không dùng API Godot 3), 8 nhóm, 24 prompt tiếng Việt và tiếng Anh. Tiếng Đức chưa dịch, đang hiện tiếng Anh. Chạy seed 2 lần không tạo trùng.
+- **Service:** `AiPromptLibrary` cache 10 phút, có `flush()`. `AiChatContextService::engines()` đọc từ DB (config chỉ còn làm dự phòng) và dùng `prompt_hint` trong system prompt.
+- **API khách:** `GET /api/v1/ai-chat/prompts` (lọc `engine`, `category`, `q`) và `GET /api/v1/ai-chat/engines`. `message()` nhận `prompt_template_id`, tăng `usage_count` khi trả lời thành công và ghi vào metadata.
+- **Giao diện `/ai`:**
+  - Màn hình chào lấy 3 prompt nổi bật từ DB.
+  - Nút "✨ Prompt mẫu" mở bảng chọn có tab nhóm, tìm kiếm và lọc theo engine.
+  - Chọn mẫu thì điền vào ô hỏi, thay `{engine}` và bôi chọn `[ngoặc vuông]` đầu tiên.
+  - Nút "💡 Cách hỏi hiệu quả" mở 7 mẹo.
+  - Đã bỏ các key `lamgame.aichat.sug_*`.
+- **Sửa lỗi của T-017 tìm thấy khi test:** hộp thoại (tài sản, prompt) nằm ngoài `.afg` nên không nhận biến CSS (nền trong suốt) và bị reset `margin` của site (lệch trái). Đã sửa cả hai.
+
+Khác với thiết kế:
+
+- Bộ prompt dùng `{engine}` và `[ngoặc vuông]`. Không dùng biến `{genre}` và `{input}`, vì để user tự điền trong ngoặc vuông dễ hiểu hơn.
+- Trang `/ai` nhúng sẵn thư viện, không gọi `GET /prompts`. Khách chưa đăng nhập cũng xem được mẫu. API vẫn có cho app.
+
+Kiểm tra trên production (khách tạm, đã xóa sau khi thử; `usage_count` đã đặt lại 0):
+
+- **API:**
+  - 24 prompt, 8 nhóm; `category=debug` ra 3 prompt; `q=fps` ra 1 prompt.
+  - `prompt_template_id` không tồn tại hoặc đang tắt đều trả 422.
+- **Trình duyệt:**
+  - Màn hình chào có 3 mẫu nổi bật; bảng hướng dẫn có 7 mục.
+  - Chưa chọn engine thì mẫu điền "[engine của bạn]".
+  - Chọn Godot 4, mở nhóm "Tối ưu hiệu năng" ra 3 mẫu; tìm "pool" ra 1 mẫu.
+  - Chọn mẫu thì điền "...object pool bằng Godot 4..." và bôi chọn "[đạn/hiệu ứng/quái]".
+  - Gửi đi: AI trả lời bằng code Godot; `usage_count` thành 1; metadata có `prompt_template_id` = 15.
+  - Ở 375 px: hộp thoại hiển thị đúng, không cuộn ngang, không lỗi JS.
+- `smoke-check.sh` đạt.
+
+Còn chờ: chủ dự án duyệt nội dung trong [PROMPT-LIBRARY.md](../../ai/PROMPT-LIBRARY.md). Sau khi có T-019 thì sửa qua API, không cần deploy.
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)

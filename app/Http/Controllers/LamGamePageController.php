@@ -66,9 +66,15 @@ class LamGamePageController extends Controller
         // T-004: a token is created on every page load; give it a lifetime (pruned daily by sanctum:prune-expired).
         $token = $customer ? ($customer->createToken('ai-tools', ['*'], now()->addHours(12))->plainTextToken ?? '') : '';
 
+        // T-018: engines and prompt library come from the DB (cached 10 minutes).
+        $library = app(\App\Services\AI\AiPromptLibrary::class);
+
         return view('lamgame.pages.ai-for-game', [
             'customer' => $customer,
             'token'    => $token,
+            'engines'  => $library->engines(),
+            'prompts'  => $library->library(),
+            'featured' => $library->featured(),
         ]);
     }
 

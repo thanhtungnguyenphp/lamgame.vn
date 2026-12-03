@@ -156,7 +156,7 @@ Phạm vi do chủ dự án chốt: **chỉ tài sản của chính khách, ch�
 
 | Loại | Nguồn | Nội dung đưa vào prompt |
 |---|---|---|
-| Engine | `config('ai-tools.context.engines')` (T-018 chuyển sang DB) | "The user develops with {name}... give code in {language}" |
+| Engine | bảng `ai_engines` (T-018), dự phòng `config('ai-tools.context.engines')` khi bảng rỗng | `prompt_hint` của engine; trống thì "The user develops with {name}... give code in {language}" |
 | `product:{product_id}` | sản phẩm trong đơn của khách có `orders.status` = `processing` hoặc `completed` | tên, engine, platform, genre, features, mô tả ngắn và mô tả (`product_flat`, theo locale, dự phòng `vi`) |
 | `result:{id}` | `ai_tool_histories` của khách, `tool_type` khác `chat`, `status = completed` | yêu cầu và phần văn bản kết quả |
 
@@ -170,6 +170,24 @@ Mỗi tài sản cắt còn `context.max_asset_chars` (2.000) ký tự và đư�
 | `GET /api/v1/ai-chat/sessions/{session_id}` | các lượt hỏi đáp (lượt lỗi trả `response = null`) và `context` gần nhất; không phải của khách → 404 |
 | `DELETE /api/v1/ai-chat/sessions/{session_id}` | xóa cuộc trò chuyện và cache ngữ cảnh |
 | `GET /api/v1/ai-chat/assets` | danh sách engine và tài sản khách gắn được (`products`, `results`) |
+
+#### Thư viện prompt (T-018)
+
+- **Dữ liệu:** `ai_prompt_categories`, `ai_prompt_templates`, `ai_engines`. Cột văn bản là JSON theo locale (`vi`, `en`, `de`); thiếu locale thì lấy `en`, rồi `vi` (`HasLocalizedJson::localized()`).
+- **Cache:** `AiPromptLibrary` cache 10 phút với key `ai:engines:v1` và `ai:prompts:v1:{locale}`. Ghi dữ liệu xong phải gọi `AiPromptLibrary::flush()`; API quản lý (T-019) sẽ gọi hàm này.
+- **Seed:** `php artisan db:seed --class=AiPromptLibrarySeeder --force`. Chạy lại an toàn: chỉ tạo dòng còn thiếu theo `slug`, không ghi đè nội dung đã sửa. `AI_PROMPTS_OVERWRITE=1` thì ghi đè. Danh sách để duyệt: [PROMPT-LIBRARY.md](PROMPT-LIBRARY.md).
+- **Trang `/ai`:**
+  - Server nhúng sẵn thư viện vào trang, không gọi API.
+  - Màn hình chào hiện tối đa 3 prompt `is_featured`.
+  - Nút "✨ Prompt mẫu" mở bảng chọn: tab theo nhóm, ô tìm kiếm, lọc theo engine đang chọn (prompt có `engines` rỗng thì hiện với mọi engine).
+  - Chọn mẫu thì nội dung được điền vào ô nhập (thay `{engine}`, bôi chọn `[ngoặc vuông]` đầu tiên), không tự gửi.
+  - Nút "💡 Cách hỏi hiệu quả" mở 7 mẹo (`lamgame.aichat.guide_items`).
+- **Đếm lượt dùng:** request chat gửi `prompt_template_id`. Server kiểm tra mẫu tồn tại, đang bật, chưa xóa (sai thì 422). Câu trả lời thành công thì `usage_count` tăng 1, id được ghi vào `metadata.prompt_template_id`.
+
+| Endpoint (Sanctum khách) | Việc |
+|---|---|
+| `GET /api/v1/ai-chat/prompts?engine=&category=&q=` | nhóm và prompt theo locale hiện tại |
+| `GET /api/v1/ai-chat/engines` | engine đang bật |
 
 Màn hình giữ cuộc trò chuyện đang mở trên URL `/ai?c={session_id}`, nên tải lại trang không mất. Các dòng chat cũ trước 03/12/2026 không có `session_id` nên không hiện trong lịch sử.
 
@@ -195,6 +213,9 @@ Màn hình giữ cuộc trò chuyện đang mở trên URL `/ai?c={session_id}`,
 | `app/Models/SubscriptionUsage.php` | đếm lượt dùng theo `user_id`, `feature`, `period` (tháng `Y-m`) |
 | `app/Http/Controllers/Api/AiToolsController.php` | các endpoint AI Tools, validate dữ liệu vào |
 | `app/Http/Controllers/Api/AiChatController.php` | AI Chat: `message()` (2 driver), `stream()`, `config()`, `sessions()`, `sessionShow()`, `sessionDestroy()`, `assets()` |
+| `app/Services/AI/AiPromptLibrary.php` | engine và thư viện prompt có cache: `engines()`, `library()`, `featured()`, `flush()` (T-018) |
+| `app/Models/AiEngine.php`, `AiPromptCategory.php`, `AiPromptTemplate.php`, `Concerns/HasLocalizedJson.php` | model thư viện prompt |
+| `database/seeders/AiPromptLibrarySeeder.php`, `database/seeders/data/ai_prompt_library.php` | dữ liệu ban đầu: 8 engine, 8 nhóm, 24 prompt |
 | `app/Services/AI/AiChatContextService.php` | engine và tài sản của khách: `engines()`, `assetsFor()`, `buildContext()` (kiểm tra quyền sở hữu) |
 | `app/Providers/AppServiceProvider.php` (`RateLimiter::for('ai')`) | giới hạn `throttle:ai`: 30 yêu cầu/phút/khách, JSON 429. Laravel đọc `throttle:ai` là limiter tên `ai`; `app/Http/Middleware/AiRateLimit.php` và alias `throttle:ai` trong `bootstrap/app.php` không được dùng. Thiếu limiter này thì mọi request AI trả 500 (lỗi gặp ngày 03/12/2026). |
 | `app/Console/Commands/AiHealthCheck.php` | `ai:health-check`, chạy mỗi 15 phút (`bootstrap/app.php`), cảnh báo khi đổi trạng thái |
@@ -208,6 +229,7 @@ Màn hình giữ cuộc trò chuyện đang mở trên URL `/ai?c={session_id}`,
 | Bảng | Nội dung |
 |---|---|
 | `ai_tool_histories` | mỗi yêu cầu một dòng: `tool_type`, `session_id` (chat, từ T-017), `model_used` (tối đa 120 ký tự), `prompt`, `response`, `tokens_input`, `tokens_output`, `cost_usd` (từ OpenRouter `usage.cost`; model `:free` là 0), `duration_ms`, `status` (`pending`, `completed`, `failed`), `error_message` |
+| `ai_engines`, `ai_prompt_categories`, `ai_prompt_templates` | thư viện prompt (T-018); `ai_prompt_templates` có `usage_count` và xóa mềm |
 | `subscription_plans` | gói và `features` (hạn mức; `-1` = không giới hạn, `0` = không có) |
 | `user_subscriptions` | gói của khách (`status = active`) |
 | `subscription_usages` | lượt đã dùng theo tháng |
