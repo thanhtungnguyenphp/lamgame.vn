@@ -115,28 +115,28 @@ class SmartButtonController extends Controller
             'purchase_units' => [
                 [
                     'amount'   => [
-                        'value'         => $this->smartButton->formatCurrencyValue((float) $cart->sub_total + $cart->tax_total + ($cart->selected_shipping_rate ? $cart->selected_shipping_rate->price : 0) - $cart->discount_amount),
+                        'value'         => $this->smartButton->formatCurrencyValue($this->usd($cart->base_sub_total) + $this->usd($cart->base_tax_total) + $this->usd($cart->selected_shipping_rate ? $cart->selected_shipping_rate->base_price : 0) - $this->usd($cart->base_discount_amount)),
                         'currency_code' => $currencyCode,
 
                         'breakdown'     => [
                             'item_total' => [
                                 'currency_code' => $currencyCode,
-                                'value'         => $this->smartButton->formatCurrencyValue((float) $cart->sub_total),
+                                'value'         => $this->smartButton->formatCurrencyValue($this->usd($cart->base_sub_total)),
                             ],
 
                             'shipping'   => [
                                 'currency_code' => $currencyCode,
-                                'value'         => $this->smartButton->formatCurrencyValue((float) ($cart->selected_shipping_rate ? $cart->selected_shipping_rate->price : 0)),
+                                'value'         => $this->smartButton->formatCurrencyValue($this->usd($cart->selected_shipping_rate ? $cart->selected_shipping_rate->base_price : 0)),
                             ],
 
                             'tax_total'  => [
                                 'currency_code' => $currencyCode,
-                                'value'         => $this->smartButton->formatCurrencyValue((float) $cart->tax_total),
+                                'value'         => $this->smartButton->formatCurrencyValue($this->usd($cart->base_tax_total)),
                             ],
 
                             'discount'   => [
                                 'currency_code' => $currencyCode,
-                                'value'         => $this->smartButton->formatCurrencyValue((float) $cart->discount_amount),
+                                'value'         => $this->smartButton->formatCurrencyValue($this->usd($cart->base_discount_amount)),
                             ],
                         ],
                     ],
@@ -193,7 +193,7 @@ class SmartButtonController extends Controller
             $lineItems[] = [
                 'unit_amount' => [
                     'currency_code' => 'USD',
-                    'value'         => $this->smartButton->formatCurrencyValue((float) $item->price),
+                    'value'         => $this->smartButton->formatCurrencyValue($this->usd($item->base_price)),
                 ],
                 'quantity'    => $item->quantity,
                 'name'        => $item->name,
@@ -203,6 +203,18 @@ class SmartButtonController extends Controller
         }
 
         return $lineItems;
+    }
+
+    /**
+     * T-103: PayPal is always charged in USD from the cart's base amounts (base_*), never from the display
+     * currency amounts. The channel base is USD, so this is a no-op today; if the base ever changes, the amount
+     * is converted with the USD exchange rate.
+     */
+    protected function usd($baseAmount): float
+    {
+        $amount = (float) $baseAmount;
+
+        return core()->getBaseCurrencyCode() === 'USD' ? $amount : (float) core()->convertPrice($amount, 'USD');
     }
 
     /**

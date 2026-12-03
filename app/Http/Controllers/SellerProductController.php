@@ -76,7 +76,7 @@ class SellerProductController extends Controller
             'name' => 'required|string|max:255',
             'short_description' => 'required|string|max:500',
             'description' => 'required|string',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:10000', // T-103: USD; blocks VND typed by mistake
             'category_id' => 'required|exists:categories,id',
             'game_engine' => 'nullable|string|max:100',
             'programming_language' => 'nullable|string|max:100',
@@ -221,7 +221,7 @@ class SellerProductController extends Controller
             'name' => 'required|string|max:255',
             'short_description' => 'required|string|max:500',
             'description' => 'required|string',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:10000', // T-103: USD; blocks VND typed by mistake
             'category_id' => 'required|exists:categories,id',
             'images.*' => 'nullable|image|max:5120',
             'source_files.*' => 'nullable|file|max:102400',

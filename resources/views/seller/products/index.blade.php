@@ -48,7 +48,7 @@
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="text-sm text-gray-900">
                             @if((optional($flat)->price ?? 0) > 0)
-                                {{ number_format($flat->price) }}đ
+                                {{ format_usd($flat->price) }}{{-- T-103: prices are USD --}}
                             @else
                                 <span class="text-green-600">Miễn phí</span>
                             @endif

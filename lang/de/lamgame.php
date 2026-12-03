@@ -1201,4 +1201,10 @@ return [
         'revision_title'  => 'Korrekturrichtlinie — LamGame.vn',
         'revision_desc'   => 'Wie wir Anfragen zur Korrektur und Aktualisierung von Inhalten bei LamGame.vn bearbeiten',
     ],
+
+    // T-103: USD is charged; other currencies are display-only
+    'pricing' => [
+        'charged_note' => 'Sie zahlen :amount (USD) über PayPal.',
+        'fx_note'      => 'Die Preise werden in USD berechnet.',
+    ],
 ];

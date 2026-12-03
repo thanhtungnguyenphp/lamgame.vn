@@ -7,7 +7,7 @@
 | Team gợi ý | Backend |
 | Ước lượng | 3 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Đang làm (bắt đầu 03/12/2026) |
+| Trạng thái | Xong (03/12/2026), theo phương án B |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -37,7 +37,7 @@ Giá trong database, giao diện và đơn hàng đều dùng một đơn vị t
   - #4-#7 là đơn giá 0. #8 là đơn PayPal 1,50 USD (USD/USD).
 - **Gói AI:** giá USD (Pro 9, Studio 29), thanh toán bằng PayPal Subscriptions. Gói được tạo trong PayPal theo USD.
 
-## Đề xuất giải pháp (chờ chủ dự án chốt)
+## Đề xuất giải pháp (chủ dự án chọn phương án B ngày 03/12/2026)
 
 **Phương án A (khuyến nghị, đúng với quyết định ban đầu của task):** VND là tiền tệ gốc; PayPal quy đổi sang USD lúc thanh toán.
 
@@ -96,6 +96,56 @@ Bảng giá đề xuất (tỷ giá 25.000, làm tròn về số kết thúc b�
 - `packages/Webkul/Core (currency)`
 - `database/seeders`
 - `admin: Settings > Currencies, Channels`
+
+## Kết quả (03/12/2026): phương án B
+
+Quyết định: USD là tiền tệ gốc và là tiền tệ duy nhất dùng để thanh toán (giá, giỏ, đơn, email, PayPal, thu nhập seller). VND chỉ để hiển thị cho khách tiếng Việt, quy đổi theo một tỷ giá cố định. Các mục "Việc cần làm" và "Tiêu chí nghiệm thu" ở trên viết cho phương án A, nên không áp dụng nguyên văn; dưới đây là phần đã làm theo B.
+
+Đã làm:
+
+- **Cấu hình tiền tệ** (migration `2026_12_03_200000_currency_usd_base_vnd_display`, đã backup DB trước):
+  - VND `decimal = 0`.
+  - Tỷ giá 1 USD = 25.000 ₫ trong `currency_exchange_rates`.
+  - Bỏ VND khỏi `channel_currencies`, nên phiên mua hàng không thể tạo giỏ hoặc đơn VND (kể cả `?currency=VND`). Dòng VND trong `currencies` vẫn giữ để định dạng và quy đổi.
+- **Đổi tỷ giá:** `php artisan currency:rate` (xem) và `php artisan currency:rate 25400` (đặt, chặn giá trị ngoài 10.000-100.000). Giá trên web đổi ngay, không cần xóa cache.
+- **Hiển thị:**
+  - `config/pricing.php`: vi hiển thị VND, en/de hiển thị USD.
+  - Helper mới trong `app/Helpers/price.php`: `format_price()`, `format_price_charged()`, `usd_to_display()`, `display_currency()`.
+  - Áp dụng cho thẻ source game, trang chi tiết (giá, giá dự kiến, sản phẩm liên quan, nút "Mua ngay", thanh mua dính đáy), seller profile, collection.
+  - Trang chi tiết tiếng Việt có dòng "Thanh toán $9.99 (USD) qua PayPal. Giá VND quy đổi theo tỷ giá, chỉ để tham khảo."
+  - Giỏ hàng và trang thanh toán có ghi chú dưới tổng tiền (hook `grand_total.after`): "Giá VND quy đổi theo tỷ giá 1 USD = 25.000 ₫, chỉ để tham khảo. Thanh toán bằng USD."
+  - Bảng giá gói AI tiếng Việt có thêm "≈ 225.000 ₫/tháng".
+  - Schema.org và Open Graph vẫn ghi `USD`, đúng với số tiền thật sự bị tính.
+- **Sửa 2 lỗi hiển thị đang có trên production:**
+  - Trang chủ in giá USD kèm chữ "đ": $9,99 hiện thành "10đ". Nay hiện 249.750 ₫ (vi) hoặc $9.99 (en).
+  - Danh sách sản phẩm của seller bị lỗi tương tự.
+- **Sửa lỗi nhập giá của seller:**
+  - Form tạo và sửa sản phẩm ghi "Giá (VNĐ)" nhưng giá được lưu là USD; ô nhập không cho số lẻ. Seller nhập 249000 sẽ tạo sản phẩm $249.000.
+  - Nay ghi "Giá (USD)", có `step="0.01"` và hướng dẫn.
+  - Thêm `max:10000` vào validation giá của `SellerProductController` và `Api/ProductManageController`.
+- **PayPal** (`SmartButtonController`): số tiền lấy từ `base_*` của giỏ (USD) thay cho số theo tiền tệ hiển thị. Thêm hàm `usd()`: nếu sau này base đổi khác USD thì quy đổi bằng tỷ giá USD. Hiện base là USD nên số tiền PayPal không đổi so với trước.
+- **Thu nhập seller** (`SourceGameEarning::createFromOrder`): dùng `base_total`.
+- **Báo cáo tuần** (`FunnelReportService`, `weekly.sql`): doanh thu tính bằng `base_grand_total` và `base_currency_code`.
+
+Kiểm tra:
+
+- **Payload PayPal:** dựng giỏ giả có số hiển thị 249.750 / 25.000 và số gốc 9,99 / 1,00, gọi `buildRequestBody()` thật, không gọi PayPal.
+  - `currency_code` là USD; tổng 8,99; `item_total` 9,99; chiết khấu 1,00; đơn giá dòng 9,99 USD.
+  - Không có số VND nào lọt vào payload.
+- **Cấu hình:** base là USD; VND không chọn được cho phiên. `format_price` ra 249.750 ₫ (khoảng trắng không ngắt dòng trước ₫) và kèm $9.99 cho vi; ra $9.99 cho en và de.
+- **HTTP thật:**
+  - Trang chủ vi: 249.750 ₫ và 124.750 ₫; en: $9.99 và $4.99.
+  - Trang chi tiết vi có giá VND kèm dòng ghi chú thanh toán USD; en: $9.99.
+  - `/ai-tools` vi: ≈ 225.000 ₫/tháng và ≈ 725.000 ₫/tháng.
+  - Đổi tỷ giá sang 26.000 thì trang chủ hiện 259.740 ₫ ngay, rồi đã đặt lại 25.000.
+- **Ghi chú ở giỏ và thanh toán** render đúng cho vi, không hiện cho en. `smoke-check.sh` đạt.
+
+Chưa kiểm tra được và cần theo dõi:
+
+- Chưa thanh toán PayPal thật (không có môi trường sandbox). Khi có đơn PayPal thật tiếp theo, đối chiếu số USD trên PayPal với `orders.base_grand_total`. Lỗi sẽ hiện ở `storage/logs` (capture đã có log chi tiết từ commit `8d10e96`).
+- Đơn thử #1-#3 (base VND) giữ nguyên, đã bị loại khỏi báo cáo. Đơn #8 (1,50 USD) đúng.
+- 13 sản phẩm id 115-127 không có tên và giá ở locale vi; chưa xử lý, chờ chủ dự án.
+- Khi thêm cổng thanh toán Việt Nam (T-102): cổng đó cần nhận VND, nên quy đổi số tiền gốc USD sang VND bằng `currency:rate` lúc tạo giao dịch và lưu tỷ giá vào đơn.
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)

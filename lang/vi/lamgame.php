@@ -1201,4 +1201,10 @@ return [
         'revision_title'  => 'Chính sách chỉnh sửa — LamGame.vn',
         'revision_desc'   => 'Quy trình xử lý yêu cầu chỉnh sửa và cập nhật nội dung tại LamGame.vn',
     ],
+
+    // T-103: USD is charged; other currencies are display-only
+    'pricing' => [
+        'charged_note' => 'Thanh toán :amount (USD) qua PayPal. Giá VND quy đổi theo tỷ giá, chỉ để tham khảo.',
+        'fx_note'      => 'Giá VND quy đổi theo tỷ giá 1 USD = :rate ₫, chỉ để tham khảo. Thanh toán bằng USD.',
+    ],
 ];

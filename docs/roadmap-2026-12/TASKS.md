@@ -9,8 +9,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 | Chỉ số | Giá trị |
 |---|---|
-| Task xong | 15 trên 42 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-019, T-020, T-101), 24 trên 153,5 người-ngày |
-| Task đang làm | 3 (T-103; T-005: chờ 2 báo cáo tuần; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
+| Task xong | 16 trên 42 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-019, T-020, T-101, T-103), 27 trên 153,5 người-ngày |
+| Task đang làm | 2 (T-005: chờ 2 báo cáo tuần; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
 | Task chưa bắt đầu | 23 |
 | Task tạm hoãn | 1 (T-007) |
 
@@ -61,7 +61,7 @@ Tổng ước lượng: 69,5 người-ngày.
 |---|---|---|---|---|---|---|
 | [T-101](tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md) | Đóng băng Việc làm và Forum trong 1 tháng | P0 | Backend + Product | 1 | - | Xong (chỉ ngừng phát triển, không sửa code) |
 | [T-102](tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md) | Thanh toán cho người mua Việt Nam | P0 | Backend + Product | 8 | T-103 | Chưa bắt đầu |
-| [T-103](tasks/T-103-chuan-hoa-tien-te-ve-vnd.md) | Chuẩn hóa tiền tệ về VND | P0 | Backend | 3 | - | Đang làm |
+| [T-103](tasks/T-103-chuan-hoa-tien-te-ve-vnd.md) | Chuẩn hóa tiền tệ về VND | P0 | Backend | 3 | - | Xong (phương án B: USD gốc, VND hiển thị) |
 | [T-104](tasks/T-104-trang-phap-ly-va-tin-cay-cho-cua-hang.md) | Trang pháp lý và tin cậy cho cửa hàng | P1 | Product + Frontend | 3 | - | Chưa bắt đầu |
 | [T-105](tasks/T-105-demo-va-preview-source-game-link-tai-co-chu-ky-l.md) | Demo và preview source game, link tải có chữ ký, log tải | P1 | Backend + Frontend | 6 | - | Chưa bắt đầu |
 | [T-106](tasks/T-106-chon-san-pham-chu-luc-dinh-gia-va-goi-bundle.md) | Chọn sản phẩm chủ lực, định giá và gói bundle | P0 | Product + SEO | 5 | - | Chưa bắt đầu |

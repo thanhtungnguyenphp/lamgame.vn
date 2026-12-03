@@ -201,7 +201,7 @@
                             @if($product['is_free'])
                             <span class="lg-v2-product-card__price lg-v2-product-card__price--free">Free</span>
                             @else
-                            <span class="lg-v2-product-card__price">{{ number_format($product['price'], 0, ',', '.') }}đ</span>
+                            <span class="lg-v2-product-card__price">{{ format_price($product['price']) }}</span>{{-- T-103: was "10đ" for $9.99 --}}
                             @endif
                             <span class="lg-v2-btn lg-v2-btn--outline lg-v2-btn--sm">{{ __('lamgame.common.view_detail') }}</span>
                         </div>

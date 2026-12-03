@@ -1201,4 +1201,10 @@ return [
         'revision_title'  => 'Revision Policy — LamGame.vn',
         'revision_desc'   => 'How we handle content correction and update requests at LamGame.vn',
     ],
+
+    // T-103: USD is charged; other currencies are display-only
+    'pricing' => [
+        'charged_note' => 'You pay :amount (USD) via PayPal.',
+        'fx_note'      => 'Prices are charged in USD.',
+    ],
 ];

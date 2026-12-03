@@ -59,7 +59,7 @@ class FunnelReportService
             ->whereRaw('NOT '.$this->testEmail('customer_email'))
             ->selectRaw("COUNT(*) as placed,
                 SUM(status IN ('processing','completed')) as paid,
-                SUM(status IN ('processing','completed') AND grand_total > 0) as paid_nonzero,
+                SUM(status IN ('processing','completed') AND base_grand_total > 0) as paid_nonzero,
                 SUM(status = 'pending') as pending,
                 SUM(status IN ('canceled','closed','fraud')) as cancelled")
             ->first();
@@ -68,8 +68,9 @@ class FunnelReportService
             ->whereBetween('created_at', $between)
             ->whereIn('status', self::PAID_ORDER)
             ->whereRaw('NOT '.$this->testEmail('customer_email'))
-            ->groupBy('order_currency_code')
-            ->selectRaw('order_currency_code as currency, SUM(grand_total) as amount, COUNT(*) as orders')
+            // T-103: base amounts (USD). Old test orders #1-#3 had a VND base and are excluded as test e-mails.
+            ->groupBy('base_currency_code')
+            ->selectRaw('base_currency_code as currency, SUM(base_grand_total) as amount, COUNT(*) as orders')
             ->get()
             ->map(fn ($r) => ['currency' => $r->currency, 'amount' => round((float) $r->amount, 2), 'orders' => (int) $r->orders])
             ->values()->all();

@@ -317,7 +317,7 @@ class ProductManageController extends Controller
             'description'                  => 'required|string',
             'short_description'            => 'nullable|string|max:500',
             'url_key'                      => 'nullable|string|unique:product_flat,url_key',
-            'price'                        => 'required|numeric|min:0',
+            'price'                        => 'required|numeric|min:0|max:10000', // T-103: USD
             'special_price'                => 'nullable|numeric|min:0',
             'special_price_from'           => 'nullable|date',
             'special_price_to'             => 'nullable|date|after_or_equal:special_price_from',
@@ -428,7 +428,7 @@ class ProductManageController extends Controller
             'description'                  => 'sometimes|string',
             'short_description'            => 'nullable|string|max:500',
             'url_key'                      => "nullable|string|unique:product_flat,url_key,{$id},product_id",
-            'price'                        => 'sometimes|numeric|min:0',
+            'price'                        => 'sometimes|numeric|min:0|max:10000', // T-103: USD
             'special_price'                => 'nullable|numeric|min:0',
             'special_price_from'           => 'nullable|date',
             'special_price_to'             => 'nullable|date|after_or_equal:special_price_from',
@@ -741,7 +741,7 @@ class ProductManageController extends Controller
             'title'      => 'required|string|max:255',
             'file'       => 'required_without:url|file|max:102400', // 100MB
             'url'        => 'required_without:file|nullable|url',
-            'price'      => 'nullable|numeric|min:0',
+            'price'      => 'nullable|numeric|min:0|max:10000', // T-103: USD
             'downloads'  => 'nullable|integer|min:0',
             'sort_order' => 'nullable|integer|min:0',
         ]);
@@ -812,7 +812,7 @@ class ProductManageController extends Controller
             'title'      => 'nullable|string|max:255',
             'file'       => 'nullable|file|max:102400',
             'url'        => 'nullable|url',
-            'price'      => 'nullable|numeric|min:0',
+            'price'      => 'nullable|numeric|min:0|max:10000', // T-103: USD
             'downloads'  => 'nullable|integer|min:0',
             'sort_order' => 'nullable|integer|min:0',
         ]);

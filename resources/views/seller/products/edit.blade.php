@@ -35,8 +35,9 @@
 
             <div class="grid grid-cols-2 gap-4 mb-4">
                 <div>
-                    <label class="block mb-2 font-medium">Giá (VNĐ) *</label>
-                    <input type="number" name="price" value="{{ old('price', $product->flat->price ?? 0) }}" min="0" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500">
+                    <label class="block mb-2 font-medium">Giá (USD) *</label>{{-- T-103: prices are stored and charged in USD --}}
+                    <input type="number" name="price" value="{{ old('price', $product->flat->price ?? 0) }}" step="0.01" min="0" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500">
+                    <small class="text-gray-500">Giá bằng USD, ví dụ 9.99. Nhập 0 nếu miễn phí. Khách Việt Nam thấy giá quy đổi sang VND.</small>
                     @error('price')<span class="text-sm text-red-600">{{ $message }}</span>@enderror
                 </div>
 

@@ -57,7 +57,7 @@ class SourceGameEarning extends Model
                 continue;
             }
 
-            $orderAmount = $item->total;
+            $orderAmount = $item->base_total ?? $item->total; // T-103: base currency (USD), not the display currency
             $platformFeePercent = (float) config('source-game-revenue.platform_fee_percent', 30.00);
             $platformFeeAmount = $orderAmount * ($platformFeePercent / 100);
             $sellerAmount = $orderAmount - $platformFeeAmount;

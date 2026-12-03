@@ -93,6 +93,11 @@ class AppServiceProvider extends ServiceProvider
         // Send email notification to seller when new order is placed
         \Event::listen('checkout.order.save.after', \App\Listeners\SendSellerOrderNotification::class);
 
+        // T-103: note under the cart/checkout total that payment is in USD (VND is display-only).
+        foreach (['bagisto.shop.checkout.onepage.summary.grand_total.after', 'bagisto.shop.checkout.cart.summary.grand_total.after'] as $hook) {
+            \Event::listen($hook, fn ($viewRenderEventManager) => $viewRenderEventManager->addTemplate('partials.checkout-currency-note'));
+        }
+
         // T-005: funnel tracking (add to cart) and server-side GA4 purchase for paid orders.
         \Event::listen('checkout.cart.add.after', \App\Listeners\Analytics\TrackAddToCart::class);
         \Event::listen('checkout.order.save.after', \App\Listeners\Analytics\TrackPaidOrder::class);

@@ -13,8 +13,8 @@ WHERE created_at >= DATE_SUB(@to, INTERVAL 12 WEEK)
   AND NOT (email LIKE '%@yopmail.com' OR email LIKE '%.invalid' OR email LIKE '%@example.%')
 GROUP BY iso_week ORDER BY iso_week;
 
--- 2. Orders by status and revenue per day (paid = processing/completed). Currency per order until T-103.
-SELECT DATE(created_at) AS day, status, order_currency_code AS currency, COUNT(*) AS orders, SUM(grand_total) AS amount
+-- 2. Orders by status and revenue per day (paid = processing/completed), in the base currency (USD, T-103)
+SELECT DATE(created_at) AS day, status, base_currency_code AS currency, COUNT(*) AS orders, SUM(base_grand_total) AS amount
 FROM orders
 WHERE created_at >= @from AND created_at < @to
   AND NOT (customer_email LIKE '%@yopmail.com' OR customer_email LIKE '%.invalid' OR customer_email LIKE '%@example.%')

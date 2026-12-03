@@ -120,6 +120,10 @@
                         ${{ number_format((float) $plan->price, 0) }}<span>{{ __('lamgame.ai.per_month') }}</span>
                     @endif
                 </div>
+                {{-- T-103: plans are billed in USD by PayPal; show the VND equivalent for Vietnamese visitors --}}
+                @if((float) $plan->price > 0 && $plan->slug !== 'enterprise' && format_price_charged($plan->price))
+                    <div class="ai-plan__period">≈ {{ format_price($plan->price) }}{{ __('lamgame.ai.per_month') }}</div>
+                @endif
                 <div class="ai-plan__period">{{ $plan->billing_interval === 'monthly' ? __('lamgame.ai.billed_monthly') : $plan->billing_interval }}</div>
                 <ul>
                     <li>✅ Chat AI For Game: {{ $quotaLabel($features['ai_chat'] ?? 0) }}</li>

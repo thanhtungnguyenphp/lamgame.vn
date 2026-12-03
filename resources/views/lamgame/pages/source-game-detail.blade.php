@@ -173,12 +173,16 @@
                         @if(empty($sourceGame['is_available']))
                             <span class="sd-price__value">{{ __('lamgame.detail.not_for_sale') }}</span>
                             @if(($sourceGame['price'] ?? 0) > 0)
-                            <small>Giá dự kiến: {{ format_usd($sourceGame['price']) }}</small>
+                            <small>Giá dự kiến: {{ format_price($sourceGame['price']) }}</small>
                             @endif
                         @elseif($sourceGame['is_free'])
                             <span class="sd-price__value sd-price__value--free">Miễn phí</span>
                         @else
-                            <span class="sd-price__value">{{ format_usd($sourceGame['price']) }}</span>
+                            <span class="sd-price__value">{{ format_price($sourceGame['price']) }}</span>
+                            {{-- T-103: VND is display-only; checkout and PayPal charge USD --}}
+                            @if($charged = format_price_charged($sourceGame['price']))
+                            <small class="sd-price__charged">{{ __('lamgame.pricing.charged_note', ['amount' => $charged]) }}</small>
+                            @endif
                         @endif
                     </div>
 
@@ -330,7 +334,7 @@
                 <div class="sd-related__img"><img src="{{ $source['image'] }}" alt="{{ $source['title'] }}" loading="lazy"></div>
                 <div class="sd-related__body">
                     <h3>{{ Str::limit($source['title'], 40) }}</h3>
-                    <span class="sd-related__price">{{ ($source['price'] ?? 0) > 0 ? format_usd($source['price']) : 'Miễn phí' }}</span>
+                    <span class="sd-related__price">{{ ($source['price'] ?? 0) > 0 ? format_price($source['price']) : 'Miễn phí' }}</span>
                 </div>
             </a>
             @endforeach
@@ -365,7 +369,7 @@
             @if($canDownload && $sourceGame['is_free'])
             <button onclick="document.getElementById('btn-add-cart')?.click()" class="sd-btn sd-btn--primary sd-btn--lg">Tải về miễn phí →</button>
             @elseif($canDownload)
-            <button onclick="document.getElementById('btn-buy-now')?.click()" class="sd-btn sd-btn--primary sd-btn--lg">Mua ngay — {{ format_usd($sourceGame['price']) }}</button>
+            <button onclick="document.getElementById('btn-buy-now')?.click()" class="sd-btn sd-btn--primary sd-btn--lg">Mua ngay — {{ format_price($sourceGame['price']) }}</button>
             @else
             <button type="button" class="sd-btn sd-btn--primary sd-btn--lg" disabled>{{ __('lamgame.detail.paused') }}</button>
             @endif
@@ -383,7 +387,7 @@
 
 {{-- STICKY MOBILE CTA --}}
 <div class="sd-sticky-cta">
-    <span class="sd-sticky-cta__price">{{ empty($sourceGame['is_available']) ? 'Chưa mở bán' : ($sourceGame['is_free'] ? 'Miễn phí' : format_usd($sourceGame['price'])) }}</span>
+    <span class="sd-sticky-cta__price">{{ empty($sourceGame['is_available']) ? 'Chưa mở bán' : ($sourceGame['is_free'] ? 'Miễn phí' : format_price($sourceGame['price'])) }}</span>
     @if($canDownload)
     <button onclick="document.getElementById('{{ $sourceGame['is_free'] ? 'btn-add-cart' : 'btn-buy-now' }}')?.click()" class="sd-btn sd-btn--primary sd-btn--sm">{{ $sourceGame['is_free'] ? 'Tải về' : 'Mua ngay' }}</button>
     @else

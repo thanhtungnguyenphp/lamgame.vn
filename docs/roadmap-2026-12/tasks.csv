@@ -14,7 +14,7 @@ T-012,Lỗi CSRF hết hạn hiển thị trang 500,Giai đoạn 0 (tuần 1),P1
 T-013,Xóa tài khoản quản trị dùng email yopmail,Giai đoạn 0 (tuần 1),P0,Backend,0.5,,tasks/T-013-xoa-tai-khoan-admin-yopmail.md,Xong (02/12/2026)
 T-101,Đóng băng Việc làm và Forum trong 1 tháng,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,1,,tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md,"Xong (chỉ ngừng phát triển, không sửa code)"
 T-102,Thanh toán cho người mua Việt Nam,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,8,T-103,tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md,Chưa bắt đầu
-T-103,Chuẩn hóa tiền tệ về VND,Giai đoạn 1 (tuần 2-5),P0,Backend,3,,tasks/T-103-chuan-hoa-tien-te-ve-vnd.md,Đang làm
+T-103,Chuẩn hóa tiền tệ về VND,Giai đoạn 1 (tuần 2-5),P0,Backend,3,,tasks/T-103-chuan-hoa-tien-te-ve-vnd.md,"Xong (phương án B: USD gốc, VND hiển thị)"
 T-104,Trang pháp lý và tin cậy cho cửa hàng,Giai đoạn 1 (tuần 2-5),P1,Product + Frontend,3,,tasks/T-104-trang-phap-ly-va-tin-cay-cho-cua-hang.md,Chưa bắt đầu
 T-105,"Demo và preview source game, link tải có chữ ký, log tải",Giai đoạn 1 (tuần 2-5),P1,Backend + Frontend,6,,tasks/T-105-demo-va-preview-source-game-link-tai-co-chu-ky-l.md,Chưa bắt đầu
 T-106,"Chọn sản phẩm chủ lực, định giá và gói bundle",Giai đoạn 1 (tuần 2-5),P0,Product + SEO,5,,tasks/T-106-chon-san-pham-chu-luc-dinh-gia-va-goi-bundle.md,Chưa bắt đầu
