@@ -7,7 +7,7 @@
 | Team gợi ý | Backend + Product |
 | Ước lượng | 3 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Phần code xong (03/12/2026); chờ chủ dự án: email nhận báo cáo, GA4 API secret, Search Console/Cloudflare, và 2 tuần báo cáo liên tiếp |
+| Trạng thái | Code xong (03/12/2026); chờ 2 báo cáo tuần liên tiếp (08/12, 15/12) |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -26,14 +26,14 @@ Có một nơi xem được số đăng ký thật, số xem sản phẩm, đơn
 - [x] Gắn sự kiện ở frontend (Blade/Alpine) và các điểm server-side khi thanh toán thành công (dùng Measurement Protocol cho `purchase` và `subscribe_success`).
 - [x] Tạo các câu SQL báo cáo (lưu trong `docs/roadmap-2026-12/reports/weekly.sql`): đăng ký theo tuần và tỉ lệ xác minh; đơn theo trạng thái và doanh thu theo ngày; lượt AI theo công cụ, trạng thái và chi phí; subscription theo gói và trạng thái.
 - [x] Thiết lập một báo cáo hằng tuần (email hoặc Slack) từ các câu SQL trên, chạy bằng scheduler.
-- [ ] Kết nối Google Search Console và Cloudflare Analytics, ghi lại ai có quyền truy cập. **Việc của chủ dự án** (cần tài khoản Google/Cloudflare); repo hiện chỉ dùng IndexNow và robots.txt, chưa có Search Console API.
+- [x] Kết nối Google Search Console và Cloudflare Analytics: chủ dự án đã có và đang theo dõi (03/12/2026).
 - [x] Quyết định có giữ shetabit/visitor hay không (xem ghi chú ở 01-OPERATIONS-CHANGELOG).
 
 ## Tiêu chí nghiệm thu
 
 - [ ] Có báo cáo hằng tuần gửi tự động trong 2 tuần liên tiếp.
 - [ ] Trong GA4 xem được phễu `view_item` đến `purchase` và `ai_tool_run` đến `subscribe_success` của 7 ngày gần nhất.
-- [ ] ~~Số `purchase` trong GA4 khớp số đơn trong DB (sai lệch dưới 5%).~~ Không đạt được theo thiết kế: GA4 chỉ chạy khi khách đồng ý cookie, nên GA4 luôn đếm thiếu. Đổi thành: báo cáo tuần (DB) là nguồn đúng; GA4 dùng cho nguồn truy cập. **Đề xuất, chờ chủ dự án xác nhận.**
+- [ ] ~~Số `purchase` trong GA4 khớp số đơn trong DB (sai lệch dưới 5%).~~ Không đạt được theo thiết kế: GA4 chỉ chạy khi khách đồng ý cookie, nên GA4 luôn đếm thiếu. Đổi thành: báo cáo tuần (DB) là nguồn đúng; GA4 dùng cho nguồn truy cập. Chủ dự án đồng ý (03/12/2026).
 
 ## Rủi ro và lưu ý
 
@@ -90,10 +90,10 @@ Kiểm tra:
 
 Còn chờ chủ dự án:
 
-1. Email nhận báo cáo (`WEEKLY_REPORT_TO`). Chưa có thì báo cáo vẫn được lưu file và xem được qua API, nhưng không gửi email.
-2. (Tùy chọn) `GA4_API_SECRET` để GA4 nhận `purchase` và `subscribe_success` từ server.
-3. Kết nối Search Console và Cloudflare Analytics.
-4. Tiêu chí "2 tuần báo cáo liên tiếp": tự đạt vào thứ Hai 08/12 và 15/12 nếu đã có email.
+1. ~~Email nhận báo cáo~~: `WEEKLY_REPORT_TO=admin@lamgame.vn` (03/12/2026). Đã gửi thử báo cáo W48; SMTP (smtp2go) nhận, không lỗi.
+2. `GA4_API_SECRET`: chủ dự án sẽ gửi sau. Chưa có thì server không gửi sự kiện GA4.
+3. ~~Search Console và Cloudflare Analytics~~: chủ dự án đã có và đang theo dõi.
+4. Tiêu chí "2 tuần báo cáo liên tiếp": theo dõi email thứ Hai 08/12 và 15/12/2026, rồi đóng task.
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)

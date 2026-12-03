@@ -7,8 +7,14 @@
 | Team gợi ý | Backend + Product |
 | Ước lượng | 1 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Chưa bắt đầu |
-| Người nhận | (điền khi giao việc) |
+| Trạng thái | Xong (03/12/2026): không làm việc kỹ thuật |
+| Người nhận | Chủ dự án |
+
+## Quyết định (03/12/2026)
+
+Chủ dự án: "T-101 không cần làm gì. Đóng băng là tạm không cần phát triển chức năng này."
+
+Vì vậy Việc làm và Forum vẫn chạy như hiện tại: menu, form, scheduler, sitemap đều giữ nguyên. Chỉ ngừng làm tính năng mới cho hai mảng này trong thời gian đóng băng. Danh sách việc bên dưới là phương án kỹ thuật ban đầu, **không thực hiện**; giữ lại để tham khảo nếu sau này cần tắt hẳn.
 
 ## Mục tiêu
 

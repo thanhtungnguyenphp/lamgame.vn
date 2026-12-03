@@ -9,9 +9,9 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 | Chỉ số | Giá trị |
 |---|---|
-| Task xong | 14 trên 42 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-019, T-020), 23 trên 153,5 người-ngày |
-| Task đang làm | 2 (T-005; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
-| Task chưa bắt đầu | 25 |
+| Task xong | 15 trên 42 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-019, T-020, T-101), 24 trên 153,5 người-ngày |
+| Task đang làm | 3 (T-103; T-005: chờ 2 báo cáo tuần; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
+| Task chưa bắt đầu | 23 |
 | Task tạm hoãn | 1 (T-007) |
 
 **Đã xong:** [T-013](tasks/T-013-xoa-tai-khoan-admin-yopmail.md) (xóa 4 admin yopmail và 111 token), [T-002](tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md) (91 advisory còn 16 trên production, 0 critical; Laravel 11.57.2), [T-012](tasks/T-012-loi-csrf-het-han-hien-thi-trang-500.md) (CSRF hết hạn không còn hiện trang 500), [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) (`route:cache` chạy được và đang bật trên production), [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) (vá xóa banner không cần đăng nhập; còn 2 mục theo dõi: xác nhận người gọi và test tự động chạy ở T-201) và [T-011](tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md) (nginx tự phân giải lại IP container). Đo nghiệm thu: recreate `lg-php` trong lúc gọi mỗi 0,5 giây cho 0 lỗi trên 135 request.
@@ -43,7 +43,7 @@ Tổng ước lượng: 18 người-ngày.
 | [T-002](tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md) | Cập nhật các gói PHP có lỗ hổng bảo mật | P0 | Backend | 3 | - | Xong đợt 1 (còn 4 gói cần đổi constraint) |
 | [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Mã và dọn dữ liệu xong, còn Turnstile và theo dõi tới 09/12 |
 | [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Xong (02/12/2026), qua OpenRouter |
-| [T-005](tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md) | Đo lường doanh thu và phễu chuyển đổi | P0 | Backend + Product | 3 | - | Code xong, chờ email nhận báo cáo và 2 tuần chạy |
+| [T-005](tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md) | Đo lường doanh thu và phễu chuyển đổi | P0 | Backend + Product | 3 | - | Code xong, chờ 2 báo cáo tuần (08/12, 15/12) |
 | [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) | Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được | P1 | Backend | 0,5 | - | Xong (02/12/2026) |
 | [T-007](tasks/T-007-backup-ra-ngoai-may-va-quy-trinh-khoi-phuc.md) | Backup ra ngoài máy và quy trình khôi phục | P0 | DevOps | 1,5 | - | Tạm hoãn |
 | [T-008](tasks/T-008-bao-mat-secrets-va-cac-cong-dich-vu.md) | Bảo mật secrets và các cổng dịch vụ | P1 | DevOps | 1,5 | - | Chưa bắt đầu |
@@ -59,9 +59,9 @@ Tổng ước lượng: 69,5 người-ngày.
 
 | ID | Task | Ưu tiên | Team gợi ý | Ước lượng | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|---|
-| [T-101](tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md) | Đóng băng Việc làm và Forum trong 1 tháng | P0 | Backend + Product | 1 | - | Chưa bắt đầu |
+| [T-101](tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md) | Đóng băng Việc làm và Forum trong 1 tháng | P0 | Backend + Product | 1 | - | Xong (chỉ ngừng phát triển, không sửa code) |
 | [T-102](tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md) | Thanh toán cho người mua Việt Nam | P0 | Backend + Product | 8 | T-103 | Chưa bắt đầu |
-| [T-103](tasks/T-103-chuan-hoa-tien-te-ve-vnd.md) | Chuẩn hóa tiền tệ về VND | P0 | Backend | 3 | - | Chưa bắt đầu |
+| [T-103](tasks/T-103-chuan-hoa-tien-te-ve-vnd.md) | Chuẩn hóa tiền tệ về VND | P0 | Backend | 3 | - | Đang làm |
 | [T-104](tasks/T-104-trang-phap-ly-va-tin-cay-cho-cua-hang.md) | Trang pháp lý và tin cậy cho cửa hàng | P1 | Product + Frontend | 3 | - | Chưa bắt đầu |
 | [T-105](tasks/T-105-demo-va-preview-source-game-link-tai-co-chu-ky-l.md) | Demo và preview source game, link tải có chữ ký, log tải | P1 | Backend + Frontend | 6 | - | Chưa bắt đầu |
 | [T-106](tasks/T-106-chon-san-pham-chu-luc-dinh-gia-va-goi-bundle.md) | Chọn sản phẩm chủ lực, định giá và gói bundle | P0 | Product + SEO | 5 | - | Chưa bắt đầu |

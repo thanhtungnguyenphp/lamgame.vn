@@ -3,7 +3,7 @@ T-001,Vá lỗ hổng xóa banner không cần đăng nhập,Giai đoạn 0 (tu�
 T-002,Cập nhật các gói PHP có lỗ hổng bảo mật,Giai đoạn 0 (tuần 1),P0,Backend,3,,tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md,Xong đợt 1 (02/12/2026)
 T-003,Chặn bot đăng ký tài khoản,Giai đoạn 0 (tuần 1),P0,Backend + Frontend,2,,tasks/T-003-chan-bot-dang-ky-tai-khoan.md,"Mã và dọn dữ liệu xong (02/12/2026), còn Turnstile và theo dõi 7 ngày"
 T-004,Sửa AI Tools chạy được từ đầu đến cuối,Giai đoạn 0 (tuần 1),P0,Backend,3,,tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md,"Xong (02/12/2026), qua OpenRouter (T-014)"
-T-005,Đo lường doanh thu và phễu chuyển đổi,Giai đoạn 0 (tuần 1),P0,Backend + Product,3,,tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md,"Code xong, chờ email nhận báo cáo và 2 tuần chạy"
+T-005,Đo lường doanh thu và phễu chuyển đổi,Giai đoạn 0 (tuần 1),P0,Backend + Product,3,,tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md,"Code xong, chờ 2 báo cáo tuần (08/12, 15/12)"
 T-006,Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được,Giai đoạn 0 (tuần 1),P1,Backend,0.5,,tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md,Xong (02/12/2026)
 T-007,Backup ra ngoài máy và quy trình khôi phục,Giai đoạn 0 (tuần 1),P0,DevOps,1.5,,tasks/T-007-backup-ra-ngoai-may-va-quy-trinh-khoi-phuc.md,Tạm hoãn
 T-008,Bảo mật secrets và các cổng dịch vụ,Giai đoạn 0 (tuần 1),P1,DevOps,1.5,,tasks/T-008-bao-mat-secrets-va-cac-cong-dich-vu.md,Chưa bắt đầu
@@ -12,9 +12,9 @@ T-010,"Gọn scheduler: bỏ `inspire`, giảm tần suất thể thao và xổ 
 T-011,nginx tự phân giải lại IP của container PHP,Giai đoạn 0 (tuần 1),P2,DevOps,0.5,,tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md,Xong (02/12/2026)
 T-012,Lỗi CSRF hết hạn hiển thị trang 500,Giai đoạn 0 (tuần 1),P1,Backend,0.5,,tasks/T-012-loi-csrf-het-han-hien-thi-trang-500.md,Xong (02/12/2026)
 T-013,Xóa tài khoản quản trị dùng email yopmail,Giai đoạn 0 (tuần 1),P0,Backend,0.5,,tasks/T-013-xoa-tai-khoan-admin-yopmail.md,Xong (02/12/2026)
-T-101,Đóng băng Việc làm và Forum trong 1 tháng,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,1,,tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md,Chưa bắt đầu
+T-101,Đóng băng Việc làm và Forum trong 1 tháng,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,1,,tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md,"Xong (chỉ ngừng phát triển, không sửa code)"
 T-102,Thanh toán cho người mua Việt Nam,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,8,T-103,tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md,Chưa bắt đầu
-T-103,Chuẩn hóa tiền tệ về VND,Giai đoạn 1 (tuần 2-5),P0,Backend,3,,tasks/T-103-chuan-hoa-tien-te-ve-vnd.md,Chưa bắt đầu
+T-103,Chuẩn hóa tiền tệ về VND,Giai đoạn 1 (tuần 2-5),P0,Backend,3,,tasks/T-103-chuan-hoa-tien-te-ve-vnd.md,Đang làm
 T-104,Trang pháp lý và tin cậy cho cửa hàng,Giai đoạn 1 (tuần 2-5),P1,Product + Frontend,3,,tasks/T-104-trang-phap-ly-va-tin-cay-cho-cua-hang.md,Chưa bắt đầu
 T-105,"Demo và preview source game, link tải có chữ ký, log tải",Giai đoạn 1 (tuần 2-5),P1,Backend + Frontend,6,,tasks/T-105-demo-va-preview-source-game-link-tai-co-chu-ky-l.md,Chưa bắt đầu
 T-106,"Chọn sản phẩm chủ lực, định giá và gói bundle",Giai đoạn 1 (tuần 2-5),P0,Product + SEO,5,,tasks/T-106-chon-san-pham-chu-luc-dinh-gia-va-goi-bundle.md,Chưa bắt đầu
