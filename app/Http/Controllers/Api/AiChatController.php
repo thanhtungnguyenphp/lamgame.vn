@@ -16,6 +16,7 @@ class AiChatController extends Controller
 {
     public function __construct(
         private SubscriptionService $subscriptionService,
+        private AiToolsProxyService $proxyService,
     ) {}
 
     /**
@@ -39,6 +40,11 @@ class AiChatController extends Controller
                 'message' => 'Bạn đã hết lượt chat AI tháng này. Vui lòng nâng cấp gói.',
                 'quota'   => $quota,
             ], 403);
+        }
+
+        // T-014: AI_CHAT_DRIVER=direct answers through the plan's OpenRouter model chain instead of lg-ohha-ai.
+        if (config('ai-tools.chat.driver') === 'direct') {
+            return $this->directChat($customer->id, $request);
         }
 
         $ohhaUrl = config('ai-tools.ii_agent.url');
@@ -88,9 +94,48 @@ class AiChatController extends Controller
     }
 
     /**
+     * Chat through the model chain (T-014). Same response shape as the lg-ohha-ai path.
+     */
+    private function directChat(int $customerId, Request $request): JsonResponse
+    {
+        $message = (string) $request->input('message');
+
+        try {
+            $result = $this->proxyService->chat($customerId, $message, $request->input('session_id'), (string) $request->input('persona', 'game'));
+        } catch (\Throwable $e) {
+            $error = 'direct: '.$e->getMessage();
+            $model = implode(',', array_slice($this->proxyService->resolveChain($customerId, 'chat'), 0, 3));
+
+            return $this->chatFailed($customerId, $message, $error, $model);
+        }
+
+        AiToolHistory::create([
+            'customer_id'   => $customerId,
+            'tool_type'     => 'chat',
+            'model_used'    => $result['model_used'],
+            'prompt'        => $message,
+            'response'      => $result['response'],
+            'tokens_input'  => $result['tokens_input'],
+            'tokens_output' => $result['tokens_output'],
+            'cost_usd'      => $result['cost_usd'],
+            'duration_ms'   => $result['duration_ms'],
+            'status'        => 'completed',
+        ]);
+
+        $this->subscriptionService->useQuota($customerId, 'ai_concept');
+
+        return response()->json([
+            'session_id' => $result['session_id'],
+            'response'   => $result['response'],
+            'events'     => [],
+            'model_used' => $result['model_used'],
+        ]);
+    }
+
+    /**
      * Record and report a failed chat call (T-004). Quota is not consumed.
      */
-    private function chatFailed(int $customerId, string $message, string $error): JsonResponse
+    private function chatFailed(int $customerId, string $message, string $error, string $model = 'ohha-core'): JsonResponse
     {
         $error = AiErrorReporter::sanitize($error);
         AiErrorReporter::report('ai_chat', $error, ['customer' => $customerId]);
@@ -98,7 +143,7 @@ class AiChatController extends Controller
         AiToolHistory::create([
             'customer_id'   => $customerId,
             'tool_type'     => 'chat',
-            'model_used'    => 'ohha-core',
+            'model_used'    => mb_substr($model, 0, 120),
             'prompt'        => $message,
             'status'        => 'failed',
             'error_message' => $error,

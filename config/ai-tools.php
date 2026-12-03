@@ -1,5 +1,14 @@
 <?php
 
+/*
+| Model chain helper: AI_CHAIN_<PLAN>_<KIND>="model-a,model-b" overrides the default list.
+*/
+$chain = static function (string $env, array $default): array {
+    $value = env($env);
+
+    return $value ? array_values(array_filter(array_map('trim', explode(',', $value)))) : $default;
+};
+
 return [
     'ii_agent' => [
         'url'     => env('II_AGENT_URL', 'http://lg-ii-agent:8000'),
@@ -15,6 +24,60 @@ return [
     'deepseek_key'  => env('DEEPSEEK_API_KEY'),
     'gemini_key'    => env('GEMINI_API_KEY'),
     'anthropic_key' => env('ANTHROPIC_API_KEY'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | OpenRouter (T-014)
+    |--------------------------------------------------------------------------
+    | When OPENROUTER_API_KEY is set, AI Tools and (with AI_CHAT_DRIVER=direct) AI Chat use the
+    | model chains below instead of the legacy `models` map. A chain is tried in order: the first
+    | model answers; if it fails (free quota used up, 429, provider error, empty answer) the next
+    | one is tried. Free/trial plans start with free models and fall back to cheap paid ones;
+    | higher plans use stronger models. OpenRouter ids are "vendor/model" (":free" = no cost).
+    | Prices (USD per 1M tokens in/out, 02/12/2026) are in docs/ai/README.md.
+    */
+    'openrouter' => [
+        'key'       => env('OPENROUTER_API_KEY'),
+        'base_url'  => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
+        'referer'   => env('OPENROUTER_REFERER', env('APP_URL', 'https://lamgame.vn')),
+        'title'     => env('OPENROUTER_TITLE', 'LamGame AI'),
+        'timeout'   => (int) env('OPENROUTER_TIMEOUT', 90),
+        // Reasoning models spend output tokens on thinking; keep it short for interactive use.
+        'reasoning_effort' => env('OPENROUTER_REASONING_EFFORT', 'low'),
+        'chains' => [
+            'free' => [
+                'default' => $chain('AI_CHAIN_FREE_DEFAULT', ['google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free', 'qwen/qwen3.7-flash']),
+                'code'    => $chain('AI_CHAIN_FREE_CODE', ['nvidia/nemotron-3.5-lightning:free', 'google/gemma-4-31b-it:free', 'qwen/qwen3.7-flash']),
+            ],
+            'basic' => [
+                'default' => $chain('AI_CHAIN_BASIC_DEFAULT', ['qwen/qwen3.7-flash', 'deepseek/deepseek-v4.1-flash', 'google/gemma-4-31b-it:free']),
+                'code'    => $chain('AI_CHAIN_BASIC_CODE', ['qwen/qwen3-coder-30b-a3b-instruct', 'qwen/qwen3.7-flash']),
+            ],
+            'pro' => [
+                'default' => $chain('AI_CHAIN_PRO_DEFAULT', ['deepseek/deepseek-v3.2', 'qwen/qwen3.7-flash']),
+                'code'    => $chain('AI_CHAIN_PRO_CODE', ['qwen/qwen3-coder-next', 'deepseek/deepseek-v3.2']),
+            ],
+            'studio' => [
+                'default' => $chain('AI_CHAIN_STUDIO_DEFAULT', ['openai/gpt-5-mini', 'deepseek/deepseek-v3.2']),
+                'code'    => $chain('AI_CHAIN_STUDIO_CODE', ['anthropic/claude-sonnet-4.6', 'qwen/qwen3-coder-next']),
+            ],
+        ],
+        // Plans without their own chain use another plan's chain.
+        'chain_aliases' => [
+            'enterprise' => 'studio',
+            'business'   => 'studio',
+        ],
+    ],
+
+    /*
+    | AI Chat backend: "ohha" = lg-ohha-ai /api/chat (separate project), "direct" = model chain above.
+    */
+    'chat' => [
+        'driver'              => env('AI_CHAT_DRIVER', 'ohha'),
+        'history_messages'    => (int) env('AI_CHAT_HISTORY_MESSAGES', 10),
+        'history_ttl_minutes' => (int) env('AI_CHAT_HISTORY_TTL', 120),
+        'max_tokens'          => (int) env('AI_CHAT_MAX_TOKENS', 2048),
+    ],
 
     // Keep legacy "business" as an alias while production uses "studio".
     'plan_aliases' => [

@@ -21,7 +21,9 @@ use Illuminate\Support\Facades\Log;
  */
 class AiHealthCheck extends Command
 {
-    protected $signature = 'ai:health-check {--only= : tools or chat}';
+    protected $signature = 'ai:health-check
+                            {--only= : tools or chat}
+                            {--deep : with OpenRouter, also send one tiny completion to the first model of the free chain}';
 
     protected $description = 'Check that the AI providers answer, alert on state changes';
 
@@ -29,18 +31,28 @@ class AiHealthCheck extends Command
     {
         $results = [];
 
+        $direct = config('ai-tools.chat.driver') === 'direct';
+
         if ($this->option('only') !== 'chat') {
-            $results['tools'] = $tools->probe();
+            // OpenRouter: check key and credit without spending tokens (a completion every 15 min would use
+            // up the daily quota of free models). --deep adds a real completion.
+            $results['tools'] = $tools->openRouterEnabled() ? $tools->probeOpenRouterKey() : $tools->probe();
+
+            if ($this->option('deep') && $tools->openRouterEnabled()) {
+                $results['model'] = $tools->probe();
+            }
         }
 
-        if ($this->option('only') !== 'tools') {
+        // With AI_CHAT_DRIVER=direct the chat uses the same provider as the tools.
+        if ($this->option('only') !== 'tools' && ! $direct) {
             $results['chat'] = $this->probeChat();
         }
 
         $allOk = true;
         foreach ($results as $name => $r) {
             $allOk = $allOk && $r['ok'];
-            $this->line(sprintf('%-5s %s  %s  %d ms  %s', $name, $r['ok'] ? 'OK  ' : 'FAIL', $r['model'], $r['ms'], $r['error'] ?? ''));
+            $extra = isset($r['limit_remaining']) ? ' (còn $'.$r['limit_remaining'].')' : '';
+            $this->line(sprintf('%-5s %s  %s  %d ms  %s%s', $name, $r['ok'] ? 'OK  ' : 'FAIL', $r['model'], $r['ms'], $r['error'] ?? '', $extra));
             $this->track($name, $r);
         }
 

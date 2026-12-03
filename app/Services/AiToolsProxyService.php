@@ -4,12 +4,18 @@ namespace App\Services;
 
 use App\Models\AiToolHistory;
 use App\Services\AI\AiErrorReporter;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class AiToolsProxyService
 {
     private SubscriptionService $subscriptionService;
+
+    /** Cost reported by the provider for the last successful call (OpenRouter `usage.cost`), or null. */
+    private ?float $lastCostUsd = null;
+
+    private const CODE_TASKS = ['codegen', 'debug', 'review', 'test'];
 
     public function __construct(SubscriptionService $subscriptionService)
     {
@@ -58,7 +64,7 @@ class AiToolsProxyService
         $startTime = microtime(true);
         try {
             [$text, $tokensIn, $tokensOut, $durationMs, $usedModel] = $this->callLLMWithFallback(
-                $model,
+                $this->resolveChain($customerId, $toolType),
                 $systemPrompt,
                 $prompt,
                 $maxTokens,
@@ -101,10 +107,38 @@ class AiToolsProxyService
         }
     }
 
+    /**
+     * Model shown as "intended" for a request: the first model of the chain.
+     */
     public function resolveModel(int $customerId, string $toolType): string
     {
-        $plan = $this->subscriptionService->getUserPlan($customerId);
-        $slug = $plan?->slug ?? 'free';
+        return $this->resolveChain($customerId, $toolType)[0];
+    }
+
+    /**
+     * Ordered list of models to try for this customer and tool (T-014).
+     *
+     * With OPENROUTER_API_KEY: config('ai-tools.openrouter.chains')[plan][default|code].
+     * Without it: the legacy single model per plan (config('ai-tools.models')) plus fallback_models.
+     *
+     * @return list<string>
+     */
+    public function resolveChain(int $customerId, string $toolType): array
+    {
+        $slug = $this->planSlug($customerId);
+        $kind = in_array($toolType, self::CODE_TASKS, true) ? 'code' : 'default';
+
+        if ($this->openRouterEnabled()) {
+            $chains = config('ai-tools.openrouter.chains', []);
+            $alias = config('ai-tools.openrouter.chain_aliases', [])[$slug] ?? config('ai-tools.plan_aliases', [])[$slug] ?? null;
+            $plan = $chains[$slug] ?? ($alias ? ($chains[$alias] ?? null) : null) ?? $chains['free'] ?? [];
+            $chain = $plan[$kind] ?? $plan['default'] ?? [];
+
+            if ($chain !== []) {
+                return array_values(array_unique($chain));
+            }
+        }
+
         $models = config('ai-tools.models', []);
         $aliases = config('ai-tools.plan_aliases', []);
         $modelConfig = $models[$slug] ?? $models[$aliases[$slug] ?? ''] ?? null;
@@ -114,14 +148,21 @@ class AiToolsProxyService
             $modelConfig = $models['free'] ?? 'gemini-2.5-flash';
         }
 
-        if (is_array($modelConfig)) {
-            $codeTasks = ['codegen', 'debug', 'review', 'test'];
-            return in_array($toolType, $codeTasks, true)
-                ? ($modelConfig['code'] ?? $modelConfig['default'])
-                : $modelConfig['default'];
-        }
+        $primary = is_array($modelConfig)
+            ? ($kind === 'code' ? ($modelConfig['code'] ?? $modelConfig['default']) : $modelConfig['default'])
+            : $modelConfig;
 
-        return $modelConfig;
+        return array_values(array_unique(array_filter([$primary, ...config('ai-tools.fallback_models', [])])));
+    }
+
+    public function openRouterEnabled(): bool
+    {
+        return filled(config('ai-tools.openrouter.key'));
+    }
+
+    private function planSlug(int $customerId): string
+    {
+        return $this->subscriptionService->getUserPlan($customerId)?->slug ?? 'free';
     }
 
     public function buildSystemPrompt(string $toolType, array $options = []): string
@@ -160,16 +201,13 @@ class AiToolsProxyService
      * Prompt content is never written to retry logs.
      */
     private function callLLMWithFallback(
-        string $primaryModel,
+        array $models,
         string $systemPrompt,
-        string $prompt,
+        string|array $prompt,
         int $maxTokens,
         float $startTime,
     ): array {
-        $models = array_values(array_unique(array_filter([
-            $primaryModel,
-            ...config('ai-tools.fallback_models', []),
-        ])));
+        $models = array_values(array_unique(array_filter($models)));
         $attempts = max(1, (int) config('ai-tools.ii_agent.attempts', 2));
         $delayMs = max(0, (int) config('ai-tools.ii_agent.retry_delay_ms', 300));
         $lastException = null;
@@ -182,7 +220,11 @@ class AiToolsProxyService
                 continue;
             }
 
-            for ($attempt = 1; $attempt <= $attempts; $attempt++) {
+            // OpenRouter chains move on to the next model at once (free models fail with 429 when their
+            // daily quota is used up; retrying the same model only adds latency).
+            $tries = $this->isOpenRouterModel($model) ? 1 : $attempts;
+
+            for ($attempt = 1; $attempt <= $tries; $attempt++) {
                 try {
                     $result = $this->callLLM($model, $systemPrompt, $prompt, $maxTokens, $startTime);
                     return [...$result, $model];
@@ -194,7 +236,7 @@ class AiToolsProxyService
                         'attempt' => $attempt,
                         'status' => $exception->getCode(),
                     ]);
-                    if ($attempt < $attempts && $delayMs > 0) {
+                    if ($attempt < $tries && $delayMs > 0) {
                         usleep($delayMs * 1000);
                     }
                 }
@@ -210,6 +252,10 @@ class AiToolsProxyService
      */
     public function providerConfigured(string $model): bool
     {
+        if ($this->isOpenRouterModel($model)) {
+            return $this->openRouterEnabled();
+        }
+
         $key = match (true) {
             str_starts_with($model, 'deepseek') => 'deepseek_key',
             str_starts_with($model, 'gemini') => 'gemini_key',
@@ -227,7 +273,9 @@ class AiToolsProxyService
      */
     public function probe(?string $model = null): array
     {
-        $model ??= (string) (config('ai-tools.models.free') ?: 'gemini-2.5-flash');
+        $model ??= $this->openRouterEnabled()
+            ? (string) (config('ai-tools.openrouter.chains.free.default')[0] ?? 'qwen/qwen3.7-flash')
+            : (string) (config('ai-tools.models.free') ?: 'gemini-2.5-flash');
         $start = microtime(true);
 
         if (! $this->providerConfigured($model)) {
@@ -247,8 +295,21 @@ class AiToolsProxyService
      * Call LLM API — auto-detect provider from model name.
      * Returns [text, tokensIn, tokensOut, durationMs]
      */
-    private function callLLM(string $model, string $systemPrompt, string $prompt, int $maxTokens, float $startTime): array
+    private function callLLM(string $model, string $systemPrompt, string|array $prompt, int $maxTokens, float $startTime): array
     {
+        $this->lastCostUsd = null;
+
+        // OpenRouter ("vendor/model"). Checked first: ids such as "deepseek/deepseek-v3.2" must not be
+        // routed to the direct DeepSeek API below.
+        if ($this->isOpenRouterModel($model)) {
+            return $this->callOpenRouter($model, $systemPrompt, $prompt, $maxTokens, $startTime);
+        }
+
+        // The direct providers below take a single user prompt; flatten a chat history if given.
+        if (is_array($prompt)) {
+            $prompt = collect($prompt)->map(fn ($m) => strtoupper($m['role']).': '.$m['content'])->implode("\n\n");
+        }
+
         $timeout = config('ai-tools.ii_agent.timeout');
 
         // DeepSeek (OpenAI-compatible API)
@@ -342,6 +403,14 @@ class AiToolsProxyService
 
     private function estimateCost(string $model, int $tokensIn, int $tokensOut): float
     {
+        if ($this->lastCostUsd !== null) {
+            return $this->lastCostUsd;
+        }
+
+        if (str_ends_with($model, ':free')) {
+            return 0.0;
+        }
+
         $rates = [
             'deepseek-chat'     => ['in' => 0.14, 'out' => 0.28],
             'gpt-4o-mini'       => ['in' => 0.15, 'out' => 0.60],
@@ -352,5 +421,149 @@ class AiToolsProxyService
         ];
         $rate = $rates[$model] ?? $rates['deepseek-chat'];
         return ($tokensIn * $rate['in'] + $tokensOut * $rate['out']) / 1_000_000;
+    }
+
+    public function isOpenRouterModel(string $model): bool
+    {
+        return str_contains($model, '/');
+    }
+
+    /**
+     * OpenRouter chat completion (OpenAI compatible). Returns [text, tokensIn, tokensOut, durationMs].
+     * $prompt is a user prompt, or a list of ['role' => 'user'|'assistant', 'content' => ...] messages.
+     */
+    private function callOpenRouter(string $model, string $systemPrompt, string|array $prompt, int $maxTokens, float $startTime): array
+    {
+        $messages = [['role' => 'system', 'content' => $systemPrompt]];
+        foreach (is_array($prompt) ? $prompt : [['role' => 'user', 'content' => $prompt]] as $m) {
+            $messages[] = ['role' => $m['role'], 'content' => (string) $m['content']];
+        }
+
+        $body = [
+            'model'      => $model,
+            'messages'   => $messages,
+            'max_tokens' => $maxTokens,
+            'usage'      => ['include' => true],
+        ];
+
+        if ($effort = config('ai-tools.openrouter.reasoning_effort')) {
+            $body['reasoning'] = ['effort' => $effort, 'exclude' => true];
+        }
+
+        $response = Http::timeout((int) config('ai-tools.openrouter.timeout', 90))
+            ->withToken((string) config('ai-tools.openrouter.key'))
+            ->withHeaders([
+                'HTTP-Referer' => (string) config('ai-tools.openrouter.referer'),
+                'X-Title'      => (string) config('ai-tools.openrouter.title'),
+            ])
+            ->post(rtrim((string) config('ai-tools.openrouter.base_url'), '/').'/chat/completions', $body);
+
+        $this->throwIfFailed($response);
+        $data = $response->json();
+
+        // OpenRouter can answer 200 with an error object (e.g. upstream provider failure).
+        if (isset($data['error'])) {
+            throw new \RuntimeException('LLM API error: '.AiErrorReporter::sanitize(json_encode($data['error'], JSON_UNESCAPED_UNICODE), 300));
+        }
+
+        $text = trim((string) ($data['choices'][0]['message']['content'] ?? ''));
+        if ($text === '') {
+            $finish = $data['choices'][0]['finish_reason'] ?? 'unknown';
+            throw new \RuntimeException("LLM API error: empty answer (finish_reason={$finish})");
+        }
+
+        $cost = $data['usage']['cost'] ?? null;
+        $this->lastCostUsd = is_numeric($cost) ? (float) $cost : null;
+
+        return [
+            $text,
+            (int) ($data['usage']['prompt_tokens'] ?? 0),
+            (int) ($data['usage']['completion_tokens'] ?? 0),
+            (int) ((microtime(true) - $startTime) * 1000),
+        ];
+    }
+
+    /**
+     * Direct AI chat (AI_CHAT_DRIVER=direct, T-014): uses the customer's "default" model chain and keeps the
+     * last messages of the session in cache so follow-up questions have context.
+     *
+     * @return array{session_id: string, response: string, model_used: string, tokens_input: int, tokens_output: int, cost_usd: float, duration_ms: int}
+     */
+    public function chat(int $customerId, string $message, ?string $sessionId, string $persona = 'game'): array
+    {
+        $sessionId = $sessionId ?: (string) \Illuminate\Support\Str::uuid();
+        $cacheKey = 'ai_chat:'.$customerId.':'.$sessionId;
+        $keep = max(2, (int) config('ai-tools.chat.history_messages', 10));
+
+        $history = Cache::get($cacheKey, []);
+        $messages = [...$history, ['role' => 'user', 'content' => $message]];
+
+        $start = microtime(true);
+        [$text, $tokensIn, $tokensOut, $durationMs, $usedModel] = $this->callLLMWithFallback(
+            $this->resolveChain($customerId, 'chat'),
+            $this->chatSystemPrompt($persona),
+            $messages,
+            (int) config('ai-tools.chat.max_tokens', 2048),
+            $start,
+        );
+
+        $messages[] = ['role' => 'assistant', 'content' => $text];
+        Cache::put($cacheKey, array_slice($messages, -$keep), now()->addMinutes((int) config('ai-tools.chat.history_ttl_minutes', 120)));
+
+        return [
+            'session_id'    => $sessionId,
+            'response'      => $text,
+            'model_used'    => $usedModel,
+            'tokens_input'  => $tokensIn,
+            'tokens_output' => $tokensOut,
+            'cost_usd'      => $this->estimateCost($usedModel, $tokensIn, $tokensOut),
+            'duration_ms'   => $durationMs,
+        ];
+    }
+
+    private function chatSystemPrompt(string $persona): string
+    {
+        return match ($persona) {
+            'secretary' => 'You are a concise, organised assistant for an indie game studio. Help with planning, emails, schedules and summaries.',
+            'advisor'   => 'You are a business advisor for indie game developers: monetisation, publishing, marketing, pricing and team planning. Give practical, specific advice.',
+            'default'   => 'You are a helpful assistant.',
+            default     => 'You are LamGame AI, an expert assistant for game developers (design, Unity, Godot, Phaser, C#, GDScript, JavaScript, art pipelines, publishing). Give practical answers with code when useful.',
+        }.' Always answer in the language the user writes in (Vietnamese if the user writes Vietnamese). Use Markdown.';
+    }
+
+    /**
+     * OpenRouter account check without spending tokens: GET /key (key validity, credit limit and usage).
+     *
+     * @return array{ok: bool, model: string, ms: int, error: ?string, limit_remaining: ?float}
+     */
+    public function probeOpenRouterKey(): array
+    {
+        $start = microtime(true);
+
+        if (! $this->openRouterEnabled()) {
+            return ['ok' => false, 'model' => 'openrouter', 'ms' => 0, 'error' => 'chưa cấu hình OPENROUTER_API_KEY', 'limit_remaining' => null];
+        }
+
+        try {
+            $response = Http::timeout(15)->withToken((string) config('ai-tools.openrouter.key'))
+                ->get(rtrim((string) config('ai-tools.openrouter.base_url'), '/').'/key');
+
+            if (! $response->successful()) {
+                return ['ok' => false, 'model' => 'openrouter', 'ms' => (int) ((microtime(true) - $start) * 1000), 'error' => AiErrorReporter::describeResponse($response), 'limit_remaining' => null];
+            }
+
+            $remaining = $response->json('data.limit_remaining');
+            $ok = $remaining === null || (float) $remaining > 0;
+
+            return [
+                'ok' => $ok,
+                'model' => 'openrouter',
+                'ms' => (int) ((microtime(true) - $start) * 1000),
+                'error' => $ok ? null : 'hết hạn mức (limit_remaining = '.$remaining.')',
+                'limit_remaining' => $remaining === null ? null : (float) $remaining,
+            ];
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'model' => 'openrouter', 'ms' => (int) ((microtime(true) - $start) * 1000), 'error' => AiErrorReporter::sanitize($e->getMessage(), 300), 'limit_remaining' => null];
+        }
     }
 }
