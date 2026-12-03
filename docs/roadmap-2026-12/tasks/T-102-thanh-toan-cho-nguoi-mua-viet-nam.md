@@ -10,6 +10,10 @@
 | Trạng thái | Chưa bắt đầu |
 | Người nhận | (điền khi giao việc) |
 
+## Quyết định (03/12/2026)
+
+Chủ dự án: PayPal là cổng đang chạy live và được **ưu tiên**. Các cổng khác chủ dự án tự phân tích, đăng ký rồi báo sau. Task này chờ tới lúc đó; việc trước mắt là làm PayPal chạy ổn định (T-108).
+
 ## Mục tiêu
 
 Người mua tại Việt Nam thanh toán được bằng VND qua kênh quen thuộc, đơn hàng tự động chuyển sang đã thanh toán.

@@ -7,8 +7,8 @@
 | Team gợi ý | Backend + Frontend |
 | Ước lượng | 6 người-ngày (ước lượng thô) |
 | Phụ thuộc | [T-004](T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md), [T-103](T-103-chuan-hoa-tien-te-ve-vnd.md) |
-| Trạng thái | Chưa bắt đầu |
-| Người nhận | (điền khi giao việc) |
+| Trạng thái | Đang làm (bắt đầu 03/12/2026) |
+| Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
 

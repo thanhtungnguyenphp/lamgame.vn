@@ -13,13 +13,13 @@ T-011,nginx tự phân giải lại IP của container PHP,Giai đoạn 0 (tuầ
 T-012,Lỗi CSRF hết hạn hiển thị trang 500,Giai đoạn 0 (tuần 1),P1,Backend,0.5,,tasks/T-012-loi-csrf-het-han-hien-thi-trang-500.md,Xong (02/12/2026)
 T-013,Xóa tài khoản quản trị dùng email yopmail,Giai đoạn 0 (tuần 1),P0,Backend,0.5,,tasks/T-013-xoa-tai-khoan-admin-yopmail.md,Xong (02/12/2026)
 T-101,Đóng băng Việc làm và Forum trong 1 tháng,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,1,,tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md,"Xong (chỉ ngừng phát triển, không sửa code)"
-T-102,Thanh toán cho người mua Việt Nam,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,8,T-103,tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md,Chưa bắt đầu
+T-102,Thanh toán cho người mua Việt Nam,Giai đoạn 1 (tuần 2-5),P0,Backend + Product,8,T-103,tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md,"Chờ chủ dự án chọn cổng (PayPal ưu tiên)"
 T-103,Chuẩn hóa tiền tệ về VND,Giai đoạn 1 (tuần 2-5),P0,Backend,3,,tasks/T-103-chuan-hoa-tien-te-ve-vnd.md,"Xong (phương án B: USD gốc, VND hiển thị)"
 T-104,Trang pháp lý và tin cậy cho cửa hàng,Giai đoạn 1 (tuần 2-5),P1,Product + Frontend,3,,tasks/T-104-trang-phap-ly-va-tin-cay-cho-cua-hang.md,Chưa bắt đầu
 T-105,"Demo và preview source game, link tải có chữ ký, log tải",Giai đoạn 1 (tuần 2-5),P1,Backend + Frontend,6,,tasks/T-105-demo-va-preview-source-game-link-tai-co-chu-ky-l.md,Chưa bắt đầu
 T-106,"Chọn sản phẩm chủ lực, định giá và gói bundle",Giai đoạn 1 (tuần 2-5),P0,Product + SEO,5,,tasks/T-106-chon-san-pham-chu-luc-dinh-gia-va-goi-bundle.md,Chưa bắt đầu
 T-107,Tuyển và onboard seller,Giai đoạn 1 (tuần 2-5),P1,Backend + Product,6,T-104,tasks/T-107-tuyen-va-onboard-seller.md,Chưa bắt đầu
-T-108,Sửa luồng subscription PayPal và đặt paywall,Giai đoạn 1 (tuần 2-5),P0,Backend + Frontend,6,T-004;T-103,tasks/T-108-sua-luong-subscription-paypal-va-dat-paywall.md,Chưa bắt đầu
+T-108,Sửa luồng subscription PayPal và đặt paywall,Giai đoạn 1 (tuần 2-5),P0,Backend + Frontend,6,T-004;T-103,tasks/T-108-sua-luong-subscription-paypal-va-dat-paywall.md,Đang làm
 T-109,Tập trung công cụ AI chủ lực và kiểm soát chi phí,Giai đoạn 1 (tuần 2-5),P1,Backend + Product,4,T-004,tasks/T-109-tap-trung-cong-cu-ai-chu-luc-va-kiem-soat-chi-ph.md,Chưa bắt đầu
 T-110,"SEO: landing page thương mại, schema và liên kết nội bộ",Giai đoạn 1 (tuần 2-5),P0,SEO + Frontend,6,T-106,tasks/T-110-seo-landing-page-thuong-mai-schema-va-lien-ket-n.md,Chưa bắt đầu
 T-111,SEO kỹ thuật: các lỗi nhỏ và tốc độ,Giai đoạn 1 (tuần 2-5),P1,Frontend + SEO,2,,tasks/T-111-seo-ky-thuat-cac-loi-nho-va-toc-do.md,Chưa bắt đầu

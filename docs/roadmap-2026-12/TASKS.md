@@ -10,8 +10,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 | Chỉ số | Giá trị |
 |---|---|
 | Task xong | 16 trên 42 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-019, T-020, T-101, T-103), 27 trên 153,5 người-ngày |
-| Task đang làm | 2 (T-005: chờ 2 báo cáo tuần; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
-| Task chưa bắt đầu | 23 |
+| Task đang làm | 3 (T-108; T-005: chờ 2 báo cáo tuần; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
+| Task chưa bắt đầu | 21 |
 | Task tạm hoãn | 1 (T-007) |
 
 **Đã xong:** [T-013](tasks/T-013-xoa-tai-khoan-admin-yopmail.md) (xóa 4 admin yopmail và 111 token), [T-002](tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md) (91 advisory còn 16 trên production, 0 critical; Laravel 11.57.2), [T-012](tasks/T-012-loi-csrf-het-han-hien-thi-trang-500.md) (CSRF hết hạn không còn hiện trang 500), [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) (`route:cache` chạy được và đang bật trên production), [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) (vá xóa banner không cần đăng nhập; còn 2 mục theo dõi: xác nhận người gọi và test tự động chạy ở T-201) và [T-011](tasks/T-011-nginx-tu-phan-giai-lai-ip-cua-container-php.md) (nginx tự phân giải lại IP container). Đo nghiệm thu: recreate `lg-php` trong lúc gọi mỗi 0,5 giây cho 0 lỗi trên 135 request.
@@ -60,13 +60,13 @@ Tổng ước lượng: 69,5 người-ngày.
 | ID | Task | Ưu tiên | Team gợi ý | Ước lượng | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|---|
 | [T-101](tasks/T-101-dong-bang-viec-lam-va-forum-trong-1-thang.md) | Đóng băng Việc làm và Forum trong 1 tháng | P0 | Backend + Product | 1 | - | Xong (chỉ ngừng phát triển, không sửa code) |
-| [T-102](tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md) | Thanh toán cho người mua Việt Nam | P0 | Backend + Product | 8 | T-103 | Chưa bắt đầu |
+| [T-102](tasks/T-102-thanh-toan-cho-nguoi-mua-viet-nam.md) | Thanh toán cho người mua Việt Nam | P0 | Backend + Product | 8 | T-103 | Chờ chủ dự án chọn cổng (PayPal ưu tiên) |
 | [T-103](tasks/T-103-chuan-hoa-tien-te-ve-vnd.md) | Chuẩn hóa tiền tệ về VND | P0 | Backend | 3 | - | Xong (phương án B: USD gốc, VND hiển thị) |
 | [T-104](tasks/T-104-trang-phap-ly-va-tin-cay-cho-cua-hang.md) | Trang pháp lý và tin cậy cho cửa hàng | P1 | Product + Frontend | 3 | - | Chưa bắt đầu |
 | [T-105](tasks/T-105-demo-va-preview-source-game-link-tai-co-chu-ky-l.md) | Demo và preview source game, link tải có chữ ký, log tải | P1 | Backend + Frontend | 6 | - | Chưa bắt đầu |
 | [T-106](tasks/T-106-chon-san-pham-chu-luc-dinh-gia-va-goi-bundle.md) | Chọn sản phẩm chủ lực, định giá và gói bundle | P0 | Product + SEO | 5 | - | Chưa bắt đầu |
 | [T-107](tasks/T-107-tuyen-va-onboard-seller.md) | Tuyển và onboard seller | P1 | Backend + Product | 6 | T-104 | Chưa bắt đầu |
-| [T-108](tasks/T-108-sua-luong-subscription-paypal-va-dat-paywall.md) | Sửa luồng subscription PayPal và đặt paywall | P0 | Backend + Frontend | 6 | T-004, T-103 | Chưa bắt đầu |
+| [T-108](tasks/T-108-sua-luong-subscription-paypal-va-dat-paywall.md) | Sửa luồng subscription PayPal và đặt paywall | P0 | Backend + Frontend | 6 | T-004, T-103 | Đang làm |
 | [T-109](tasks/T-109-tap-trung-cong-cu-ai-chu-luc-va-kiem-soat-chi-ph.md) | Tập trung công cụ AI chủ lực và kiểm soát chi phí | P1 | Backend + Product | 4 | T-004 | Chưa bắt đầu |
 | [T-110](tasks/T-110-seo-landing-page-thuong-mai-schema-va-lien-ket-n.md) | SEO: landing page thương mại, schema và liên kết nội bộ | P0 | SEO + Frontend | 6 | T-106 | Chưa bắt đầu |
 | [T-111](tasks/T-111-seo-ky-thuat-cac-loi-nho-va-toc-do.md) | SEO kỹ thuật: các lỗi nhỏ và tốc độ | P1 | Frontend + SEO | 2 | - | Chưa bắt đầu |
