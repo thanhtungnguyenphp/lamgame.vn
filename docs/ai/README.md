@@ -1,0 +1,222 @@
+# Chức năng AI của lamgame.vn: luồng vận hành và mã
+
+Tài liệu cho người vận hành và lập trình viên. Cập nhật: 02/12/2026 (T-004, T-014).
+
+Lamgame có hai tính năng AI dùng chung hạn mức và lịch sử:
+
+| Tính năng | Người dùng thấy ở | API | Chạy qua |
+|---|---|---|---|
+| **AI Tools** (concept, codegen, debug, test, review, GDD, asset) | các form AI Tools | `POST /api/v1/ai-tools/{tool}` | `AiToolsProxyService::execute()` gọi trực tiếp nhà cung cấp model |
+| **AI Chat** | `/ai-tools/dashboard` | `POST /api/v1/ai-chat/message` | `AI_CHAT_DRIVER=ohha`: dịch vụ `lg-ohha-ai`; `AI_CHAT_DRIVER=direct`: cùng chuỗi model với AI Tools |
+
+## 1. Bật OpenRouter (việc của người vận hành)
+
+1. Lấy API key tại https://openrouter.ai/settings/keys. Nạp một ít credit (model `:free` vẫn cần key; tài khoản có credit được hạn mức model free cao hơn).
+2. Thêm vào `/data/www/lamgame.vn/.env`:
+   ```env
+   OPENROUTER_API_KEY=sk-or-v1-...
+   AI_CHAT_DRIVER=direct
+   ```
+   `AI_CHAT_DRIVER=direct` để chat trong dashboard dùng OpenRouter thay vì `lg-ohha-ai` (đang hỏng vì dùng Gemini hết tiền).
+3. Nạp cấu hình, restart và kiểm tra:
+   ```bash
+   docker exec lg-php php artisan config:cache && docker restart lg-php lg-queue
+   docker exec lg-php php artisan ai:health-check          # kiểm tra key và credit, không tốn token
+   docker exec lg-php php artisan ai:health-check --deep   # thêm 1 câu hỏi thật tới model đầu chuỗi free
+   ```
+   Kết quả đúng: `tools OK openrouter ... (còn $<số tiền>)`, và với `--deep` thêm dòng `model OK google/gemma-4-31b-it:free`.
+   **Bắt buộc restart** sau `config:cache`: `bootstrap/cache/config.php` là file PHP và production đặt `opcache.validate_timestamps=0`, nên php-fpm dùng bản cũ cho tới khi restart. Thứ tự đầy đủ sau mỗi lần sửa `.env`:
+   ```bash
+   docker exec lg-php php artisan config:cache && docker restart lg-php lg-queue
+   docker exec lg-php php artisan ai:health-check
+   ```
+
+Quay lại cấu hình cũ: xóa hoặc để trống `OPENROUTER_API_KEY`, đặt `AI_CHAT_DRIVER=ohha`, chạy `config:cache` rồi restart `lg-php lg-queue`.
+
+## 2. Chọn model theo gói
+
+### 2.1 Cơ chế
+
+Mỗi gói có hai **chuỗi model**: `default` (concept, GDD, asset, chat) và `code` (codegen, debug, test, review). Một yêu cầu thử lần lượt từng model trong chuỗi:
+
+```
+model 1 ──trả lời──▶ xong (ghi model, token, chi phí thật)
+   │ lỗi / 429 / câu trả lời rỗng / OpenRouter trả object "error"
+   ▼
+model 2 ──trả lời──▶ xong
+   │ lỗi
+   ▼
+model 3 ... ──hết chuỗi──▶ báo "Dịch vụ AI đang tạm gián đoạn. Lượt dùng của bạn không bị trừ"
+                           và ghi lỗi của TỪNG model vào ai_tool_histories.error_message
+```
+
+- Model OpenRouter chỉ thử **một lần** rồi chuyển tiếp (model free hết hạn mức ngày sẽ trả 429; thử lại chỉ thêm độ trễ). Nhà cung cấp cũ (Gemini, OpenAI trực tiếp) thử `AI_PROVIDER_ATTEMPTS` lần (mặc định 2).
+- Model không có API key được bỏ qua ngay.
+- Gói **dùng thử/Free bắt đầu bằng model free**, hết free mới sang model trả phí rẻ. Gói cao hơn dùng model mạnh hơn, rẻ hơn làm dự phòng.
+- **Không có `OPENROUTER_API_KEY`:** dùng cấu hình cũ `config('ai-tools.models')` (một model mỗi gói, hiện là `gemini-2.5-flash`) cộng `fallback_models`.
+
+### 2.2 Chuỗi hiện tại
+
+Giá USD cho 1 triệu token (vào / ra), lấy từ `https://openrouter.ai/api/v1/models` ngày 02/12/2026. Giá thay đổi thường xuyên, kiểm tra lại trước khi điều chỉnh.
+
+| Gói (giá gói) | Hạn mức chính mỗi tháng | `default` (thứ tự thử) | `code` (thứ tự thử) |
+|---|---|---|---|
+| **free** (0 USD) | 3 lượt concept/chat; code: 0 | `google/gemma-4-31b-it:free` (0) → `nvidia/nemotron-3.5-lightning:free` (0) → `qwen/qwen3.7-flash` (0,03 / 0,13) | `nvidia/nemotron-3.5-lightning:free` → `google/gemma-4-31b-it:free` → `qwen/qwen3.7-flash` |
+| **basic** (5 USD, đang tắt) | 30 concept, 15 codegen | `qwen/qwen3.7-flash` → `deepseek/deepseek-v4.1-flash` (0,051 / 0,48) → `google/gemma-4-31b-it:free` | `qwen/qwen3-coder-30b-a3b-instruct` (0,07 / 0,28) → `qwen/qwen3.7-flash` |
+| **pro** (9 USD) | 100 concept, 50 codegen, 30 debug | `deepseek/deepseek-v3.2` (0,26 / 0,38) → `qwen/qwen3.7-flash` | `qwen/qwen3-coder-next` (0,12 / 0,80) → `deepseek/deepseek-v3.2` |
+| **studio** (29 USD) | không giới hạn (`-1`) | `openai/gpt-5-mini` (0,25 / 2,00) → `deepseek/deepseek-v3.2` | `anthropic/claude-sonnet-4.6` (3,00 / 15,00) → `qwen/qwen3-coder-next` |
+| enterprise, business | như studio (`chain_aliases`) | | |
+
+Hạn mức lấy từ cột `features` của bảng `subscription_plans`.
+
+**Ước tính chi phí một yêu cầu** (khoảng 1.000 token vào, 2.000 token ra): free 0 USD; qwen3.7-flash ~0,0003; deepseek-v3.2 ~0,001; qwen3-coder-next ~0,0017; gpt-5-mini ~0,004; claude-sonnet-4.6 ~**0,033**.
+
+**Lưu ý chi phí gói studio:** không giới hạn lượt và chuỗi `code` bắt đầu bằng `claude-sonnet-4.6`. Khoảng 880 yêu cầu code/tháng đã bằng giá gói 29 USD. Theo dõi `cost_usd` theo khách (T-109) và cân nhắc đặt giới hạn cho studio hoặc đổi model đầu chuỗi.
+
+### 2.3 Đổi model mà không sửa mã
+
+Đặt biến môi trường (danh sách cách nhau bằng dấu phẩy, thử theo thứ tự), rồi `config:cache` và restart `lg-php lg-queue`:
+
+```env
+AI_CHAIN_FREE_DEFAULT=google/gemma-4-31b-it:free,qwen/qwen3.7-flash
+AI_CHAIN_FREE_CODE=...
+AI_CHAIN_BASIC_DEFAULT=...   AI_CHAIN_BASIC_CODE=...
+AI_CHAIN_PRO_DEFAULT=...     AI_CHAIN_PRO_CODE=...
+AI_CHAIN_STUDIO_DEFAULT=...  AI_CHAIN_STUDIO_CODE=...
+```
+
+Id model lấy ở https://openrouter.ai/models (dạng `hãng/model`, model miễn phí có hậu tố `:free`). Kiểm tra id có tồn tại:
+```bash
+curl -s https://openrouter.ai/api/v1/models | python3 -c "import sys,json; ids={m['id'] for m in json.load(sys.stdin)['data']}; print('google/gemma-4-31b-it:free' in ids)"
+```
+Mỗi khi danh sách model free của OpenRouter thay đổi (model free có thể bị gỡ), cập nhật chuỗi free. Nếu tất cả model free bị gỡ, model trả phí rẻ ở cuối chuỗi free vẫn trả lời.
+
+Các biến khác: `OPENROUTER_TIMEOUT` (90 giây), `OPENROUTER_REASONING_EFFORT` (`low`; để trống để model tự quyết), `OPENROUTER_TITLE`, `OPENROUTER_REFERER` (hiện trong thống kê của OpenRouter), `AI_CHAT_HISTORY_MESSAGES` (10), `AI_CHAT_HISTORY_TTL` (120 phút), `AI_CHAT_MAX_TOKENS` (2048).
+
+## 3. Luồng một yêu cầu
+
+### 3.1 AI Tools: `POST /api/v1/ai-tools/concept` (tương tự cho các tool khác)
+
+```
+Trình duyệt / app ── Bearer token (guard sanctum-customer)
+  │
+  ├─ middleware: auth:sanctum-customer → throttle:ai (AiRateLimit: 30 yêu cầu/phút/khách)
+  ▼
+AiToolsController::concept()      kiểm tra dữ liệu vào (prompt 10-2000 ký tự, ...)
+  ▼
+AiToolsProxyService::execute($customerId, 'concept', $prompt, $options)
+  1. quota_map: concept → ai_concept
+  2. SubscriptionService::ensurePlan()   khách chưa có gói → kích hoạt gói Free
+  3. SubscriptionService::checkQuota()   hết lượt → 403 quota_exceeded (kèm gợi ý nâng gói)
+  4. resolveChain()                      chuỗi model theo gói và loại tác vụ
+  5. buildSystemPrompt('concept')        prompt hệ thống theo tool
+  6. AiToolHistory::create(status=pending)
+  7. callLLMWithFallback(chuỗi, ...)     thử từng model (mục 2.1)
+       └ callLLM() → callOpenRouter()   POST {base_url}/chat/completions
+  8a. thành công: history = completed (model thật, token, cost_usd từ OpenRouter)
+                  useQuota() trừ 1 lượt → trả { response, model_used, quota_remaining, ... }
+  8b. thất bại:   history = failed + error_message của từng model
+                  AiErrorReporter::report() (log + Sentry) → 502 ai_service_unavailable, KHÔNG trừ lượt
+```
+
+### 3.2 AI Chat: `POST /api/v1/ai-chat/message`
+
+```
+/ai-tools/dashboard (LamGamePageController::aiToolsDashboard)
+  tạo token Sanctum "ai-tools" hạn 12 giờ, nhúng vào trang; JS gọi API với Bearer token
+  ▼
+AiChatController::message()  ── auth:sanctum-customer, throttle:ai
+  1. ensurePlan() + checkQuota('ai_concept')     hết lượt → 403
+  2. AI_CHAT_DRIVER
+     ├─ direct → AiToolsProxyService::chat()
+     │            lịch sử: cache "ai_chat:{customer}:{session_id}", giữ 10 tin gần nhất, 120 phút
+     │            chuỗi model "default" của gói (mục 2.2)
+     │            ghi ai_tool_histories (tool_type=chat, model thật, token, cost)
+     └─ ohha   → POST {II_AGENT_URL}/api/chat (lg-ohha-ai, X-API-Key = OHHA_API_KEY)
+  3a. thành công: useQuota() → { session_id, response, events, model_used }
+  3b. thất bại:  chatFailed(): ghi history failed + error_message, báo lỗi → 502, không trừ lượt
+```
+
+`POST /api/v1/ai-chat/stream` (SSE) chỉ đi qua `lg-ohha-ai` và chưa hỗ trợ `direct`. Dashboard hiện không dùng endpoint này.
+
+### 3.3 Các endpoint khác
+
+| Endpoint | Việc |
+|---|---|
+| `GET /api/v1/ai-tools/dashboard` | gói, hạn mức từng tính năng, số lượt đã dùng |
+| `GET /api/v1/ai-tools/history`, `/history/{id}` | lịch sử của khách (phân trang 20) |
+| `GET /api/v1/ai-chat/config`, `/sessions` | cấu hình chat, danh sách phiên (đường `ohha`) |
+| `GET /ai-tools`, `/ai-tools/subscribe` | trang giới thiệu và chọn gói (PayPal cho gói trả phí) |
+| `GET /ai` | chuyển hướng về `/ai-tools` (trang cũ dùng WebSocket không còn tồn tại) |
+
+## 4. Mã nguồn
+
+| File | Vai trò |
+|---|---|
+| `config/ai-tools.php` | toàn bộ cấu hình: `openrouter` (key, chuỗi model, alias gói), `chat` (driver, lịch sử), `models` và `fallback_models` (cấu hình cũ), `max_tokens` theo tool, `quota_map` tool → tính năng hạn mức, `rate_limit` |
+| `app/Services/AiToolsProxyService.php` | lõi: `execute()`, `chat()`, `resolveChain()`, `callLLMWithFallback()`, `callLLM()` (Gemini, DeepSeek, Anthropic, OpenAI trực tiếp), `callOpenRouter()`, `probe()`, `probeOpenRouterKey()`, `estimateCost()` |
+| `app/Services/AI/AiErrorReporter.php` | che API key trong thông điệp, ghi log, gửi Sentry tối đa 1 lần/10 phút cho mỗi nguồn |
+| `app/Services/SubscriptionService.php` | `getUserPlan()`, `ensurePlan()`, `checkQuota()`, `useQuota()`, `subscribeFree()`, PayPal |
+| `app/Models/SubscriptionUsage.php` | đếm lượt dùng theo `user_id`, `feature`, `period` (tháng `Y-m`) |
+| `app/Http/Controllers/Api/AiToolsController.php` | các endpoint AI Tools, validate dữ liệu vào |
+| `app/Http/Controllers/Api/AiChatController.php` | AI Chat: `message()` (2 driver), `stream()`, `config()`, `sessions()` |
+| `app/Http/Middleware/AiRateLimit.php` | `throttle:ai`, 30 yêu cầu/phút/khách |
+| `app/Console/Commands/AiHealthCheck.php` | `ai:health-check`, chạy mỗi 15 phút (`bootstrap/app.php`), cảnh báo khi đổi trạng thái |
+| `app/Http/Controllers/LamGamePageController.php` | trang `/ai-tools`, `/ai-tools/dashboard` (tạo token 12 giờ), `/ai-tools/subscribe`, `/ai` |
+| `resources/views/lamgame/pages/ai-tools-dashboard.blade.php` | giao diện chat, gọi `/api/v1/ai-chat/message` và `/api/v1/ai-tools/dashboard` |
+| `routes/api/ai-tools.php`, `routes/api/ai-chat.php` (nạp từ `routes/api.php`) | khai báo route API và middleware; trang web ở `routes/web.php` |
+
+### Dữ liệu
+
+| Bảng | Nội dung |
+|---|---|
+| `ai_tool_histories` | mỗi yêu cầu một dòng: `tool_type`, `model_used` (tối đa 120 ký tự), `prompt`, `response`, `tokens_input`, `tokens_output`, `cost_usd` (từ OpenRouter `usage.cost`; model `:free` là 0), `duration_ms`, `status` (`pending`, `completed`, `failed`), `error_message` |
+| `subscription_plans` | gói và `features` (hạn mức; `-1` = không giới hạn, `0` = không có) |
+| `user_subscriptions` | gói của khách (`status = active`) |
+| `subscription_usages` | lượt đã dùng theo tháng |
+
+## 5. Vận hành và xử lý sự cố
+
+### Theo dõi
+```bash
+docker exec lg-php php artisan ai:health-check            # trạng thái hiện tại
+tail -n 20 storage/logs/ai-health.log                     # kết quả các lần chạy theo lịch
+grep '"AI failure"' storage/logs/laravel-$(date +%F).log  # lỗi chi tiết hôm nay
+```
+Thống kê nhanh trong 7 ngày:
+```sql
+SELECT DATE(created_at) d, status, model_used, COUNT(*) n, ROUND(SUM(cost_usd), 4) usd
+FROM ai_tool_histories WHERE created_at > NOW() - INTERVAL 7 DAY
+GROUP BY d, status, model_used ORDER BY d DESC, n DESC;
+```
+
+### Bảng xử lý lỗi
+
+| Dấu hiệu trong `error_message` hoặc health check | Nguyên nhân | Xử lý |
+|---|---|---|
+| `HTTP 401` từ `openrouter` | key sai hoặc bị thu hồi | đổi `OPENROUTER_API_KEY`, `config:cache`, restart `lg-php lg-queue` |
+| `HTTP 402` hoặc health check báo `hết hạn mức` | hết credit OpenRouter | nạp credit tại openrouter.ai |
+| `HTTP 429 ... free-models-per-day` ở model `:free` | hết lượt free trong ngày | tự chuyển sang model trả phí kế tiếp; nạp credit để tăng hạn mức free |
+| `HTTP 404 No endpoints found` | model bị gỡ hoặc đổi id | sửa chuỗi (mục 2.3) |
+| `empty answer (finish_reason=length)` | model dùng hết token cho phần suy nghĩ | giữ `OPENROUTER_REASONING_EFFORT=low`, hoặc tăng `max_tokens` của tool, hoặc đổi model |
+| `bỏ qua, chưa cấu hình API key` | model của nhà cung cấp không có key | thêm key hoặc bỏ model khỏi chuỗi |
+| `gemini-2.5-flash: HTTP 402 ... prepayment credits are depleted` | đang dùng cấu hình cũ (không có `OPENROUTER_API_KEY`), Gemini hết tiền | bật OpenRouter (mục 1) hoặc nạp tiền Gemini |
+| `ohha-core: HTTP 500` | `lg-ohha-ai` lỗi (đang dùng Gemini hết tiền) | đặt `AI_CHAT_DRIVER=direct` |
+| khách báo "Tính năng này không có trong gói của bạn" | gói không có tính năng đó (ví dụ Free không có codegen) | đúng thiết kế; nâng gói |
+
+### Thêm một nhà cung cấp hoặc model trực tiếp
+- Model qua OpenRouter: chỉ cần thêm id vào chuỗi (mục 2.3).
+- Nhà cung cấp gọi trực tiếp: thêm nhánh trong `AiToolsProxyService::callLLM()` (nhận diện theo tiền tố id), thêm key trong `config/ai-tools.php` và trong `providerConfigured()`. Id có dấu `/` luôn đi qua OpenRouter, nên id trực tiếp không được chứa `/`.
+
+### An toàn
+- API key không bao giờ được ghi vào log hay `error_message` (`AiErrorReporter::sanitize()`).
+- Lượt dùng chỉ bị trừ khi có câu trả lời.
+- Token Sanctum của dashboard hết hạn sau 12 giờ; `sanctum:prune-expired --hours=24` chạy 03:45 hằng ngày.
+- `prompt` và `response` của khách được lưu trong `ai_tool_histories`; cần nêu trong chính sách bảo mật (T-104).
+
+## 6. Việc còn mở
+
+- `stream()` của AI Chat chưa có driver `direct`.
+- Theo dõi chi phí theo khách và giới hạn cho gói studio: T-109.
+- Thông báo trên giao diện khi AI hỏng (dựa vào kết quả `ai_health:last` trong cache).
+- `lg-ohha-ai` (dự án `ailamgamevn`) vẫn dùng Gemini đã hết tiền; nếu còn dùng driver `ohha` cần sửa ở dự án đó.

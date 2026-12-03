@@ -7,7 +7,7 @@
 | Team gợi ý | Backend |
 | Ước lượng | 3 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Phần mã xong (02/12/2026). **Bị chặn**: cần chủ dự án nạp tiền Gemini hoặc cung cấp key hợp lệ |
+| Trạng thái | Phần mã xong (02/12/2026). Hướng giải quyết: OpenRouter ([T-014](T-014-tich-hop-openrouter-chon-model-theo-goi.md)), chờ `OPENROUTER_API_KEY` |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu

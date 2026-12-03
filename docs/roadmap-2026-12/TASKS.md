@@ -10,7 +10,7 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 | Chỉ số | Giá trị |
 |---|---|
 | Task xong | 6 trên 36 (T-001, T-002, T-006, T-011, T-012, T-013), 5,5 trên 141 người-ngày |
-| Task đang làm | 3 (T-014; T-003: còn Turnstile và theo dõi tới 09/12/2026; T-004: chờ nạp tiền Gemini) |
+| Task đang làm | 3 (T-003: còn Turnstile và theo dõi tới 09/12/2026; T-004 và T-014: chờ OPENROUTER_API_KEY) |
 | Task chưa bắt đầu | 26 |
 | Task tạm hoãn | 1 (T-007) |
 
@@ -20,7 +20,7 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 **Cảnh báo bảo mật (02/12/2026):** `POST /api/auth/register` công khai từng tạo tài khoản **Administrator toàn quyền**. Đã tắt (commit `11890b7`). 4 tài khoản Administrator dùng email yopmail đã xóa ở [T-013](tasks/T-013-xoa-tai-khoan-admin-yopmail.md), cùng 111 token Sanctum (15 của chúng, 96 mồ côi).
 
-**Bị chặn:** [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) (AI Tools và AI Chat): nguyên nhân là **tài khoản Gemini trả trước đã hết tiền** (HTTP 402) và key OpenAI sai. Mã xử lý lỗi, cảnh báo và kiểm tra định kỳ đã xong; AI chỉ chạy lại khi chủ dự án nạp tiền hoặc cung cấp key hợp lệ.
+**Chờ key:** [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) và [T-014](tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md) (AI): Gemini hết tiền nên AI đang hỏng. Đã tích hợp OpenRouter với chuỗi model theo gói (free trước, nâng cao sau) và tự kích hoạt gói Free; AI chạy lại khi thêm `OPENROUTER_API_KEY`. Tài liệu: [docs/ai/README.md](../ai/README.md).
 
 **Có sẵn một phần, chưa tính là xong:**
 - T-007 (**tạm hoãn** 02/12/2026): đã có backup DB hằng ngày nhưng cùng ổ đĩa với dữ liệu; chưa có bản ngoài máy, chưa backup `storage/app`, chưa có quy trình khôi phục đã diễn tập.
@@ -42,7 +42,7 @@ Tổng ước lượng: 18 người-ngày.
 | [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) | Vá lỗ hổng xóa banner không cần đăng nhập | P0 | Backend | 0,5 | - | Xong phần vá, còn 2 mục theo dõi |
 | [T-002](tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md) | Cập nhật các gói PHP có lỗ hổng bảo mật | P0 | Backend | 3 | - | Xong đợt 1 (còn 4 gói cần đổi constraint) |
 | [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Mã và dọn dữ liệu xong, còn Turnstile và theo dõi tới 09/12 |
-| [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Phần mã xong, **bị chặn: Gemini hết tiền** |
+| [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Phần mã xong; AI chạy lại khi bật OpenRouter (T-014) |
 | [T-005](tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md) | Đo lường doanh thu và phễu chuyển đổi | P0 | Backend + Product | 3 | - | Chưa bắt đầu |
 | [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) | Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được | P1 | Backend | 0,5 | - | Xong (02/12/2026) |
 | [T-007](tasks/T-007-backup-ra-ngoai-may-va-quy-trinh-khoi-phuc.md) | Backup ra ngoài máy và quy trình khôi phục | P0 | DevOps | 1,5 | - | Tạm hoãn |
@@ -71,7 +71,7 @@ Tổng ước lượng: 57 người-ngày.
 | [T-110](tasks/T-110-seo-landing-page-thuong-mai-schema-va-lien-ket-n.md) | SEO: landing page thương mại, schema và liên kết nội bộ | P0 | SEO + Frontend | 6 | T-106 | Chưa bắt đầu |
 | [T-111](tasks/T-111-seo-ky-thuat-cac-loi-nho-va-toc-do.md) | SEO kỹ thuật: các lỗi nhỏ và tốc độ | P1 | Frontend + SEO | 2 | - | Chưa bắt đầu |
 | [T-112](tasks/T-112-email-vong-doi-nguoi-dung.md) | Email vòng đời người dùng | P1 | Backend | 5 | T-003 | Chưa bắt đầu |
-| [T-014](tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md) | Tích hợp OpenRouter, chọn model theo gói | P0 | Backend | 2 | T-004 | Đang làm |
+| [T-014](tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md) | Tích hợp OpenRouter, chọn model theo gói | P0 | Backend | 2 | T-004 | Mã và tài liệu xong, **chờ OPENROUTER_API_KEY** |
 
 ## Giai đoạn 2 (tuần 6-14): Nâng nền tảng và giảm nợ kỹ thuật
 
