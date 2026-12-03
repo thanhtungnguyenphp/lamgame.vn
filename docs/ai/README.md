@@ -125,22 +125,53 @@ AiToolsProxyService::execute($customerId, 'concept', $prompt, $options)
 ### 3.2 AI Chat: `POST /api/v1/ai-chat/message`
 
 ```
-/ai-tools/dashboard (LamGamePageController::aiToolsDashboard)
-  tạo token Sanctum "ai-tools" hạn 12 giờ, nhúng vào trang; JS gọi API với Bearer token
+/ai  (màn hình AI For Game, LamGamePageController::aiChat, T-017)
+  đã đăng nhập: tạo token Sanctum "ai-tools" hạn 12 giờ, nhúng vào trang; JS gọi API với Bearer token
+  khách: thấy màn hình, gõ được; bấm gửi → lưu câu hỏi vào sessionStorage → /ai?login=1 → /auth/login
+         → đăng nhập xong quay lại /ai, câu hỏi được điền lại (không tự gửi)
+  /ai-tools/dashboard → 301 về /ai
   ▼
 AiChatController::message()  ── auth:sanctum-customer, throttle:ai
-  1. ensurePlan() + checkQuota('ai_concept')     hết lượt → 403
-  2. AI_CHAT_DRIVER
+  body: message, session_id?, context.engine?, context.assets[]? (tối đa 3, "product:{id}" | "result:{id}")
+  1. validate: engine phải có trong config ai-tools.context.engines → 422
+  2. ensurePlan() + checkQuota('ai_concept')     hết lượt → 403
+  3. AiChatContextService::buildContext(): kiểm tra tài sản thuộc khách (→ 422), dựng thêm system prompt
+  4. AI_CHAT_DRIVER
      ├─ direct → AiToolsProxyService::chat()
-     │            lịch sử: cache "ai_chat:{customer}:{session_id}", giữ 10 tin gần nhất, 120 phút
+     │            lịch sử: cache "ai_chat:{customer}:{session_id}", giữ 10 tin gần nhất, 120 phút;
+     │            cache hết hạn thì dựng lại từ ai_tool_histories theo session_id (T-017)
      │            chuỗi model "default" của gói (mục 2.2)
-     │            ghi ai_tool_histories (tool_type=chat, model thật, token, cost)
+     │            ghi ai_tool_histories (tool_type=chat, session_id, model thật, token, cost,
+     │            metadata.context = {engine, assets})
      └─ ohha   → POST {II_AGENT_URL}/api/chat (lg-ohha-ai, X-API-Key = OHHA_API_KEY)
   3a. thành công: useQuota() → { session_id, response, events, model_used }
   3b. thất bại:  chatFailed(): ghi history failed + error_message, báo lỗi → 502, không trừ lượt
 ```
 
-`POST /api/v1/ai-chat/stream` (SSE) chỉ đi qua `lg-ohha-ai` và chưa hỗ trợ `direct`. Dashboard hiện không dùng endpoint này.
+`POST /api/v1/ai-chat/stream` (SSE) chỉ đi qua `lg-ohha-ai` và chưa hỗ trợ `direct`. Màn hình AI For Game không dùng endpoint này (chủ dự án chốt không làm streaming).
+
+#### Ngữ cảnh: engine và tài sản (T-017)
+
+Phạm vi do chủ dự án chốt: **chỉ tài sản của chính khách, chỉ mô tả**. Không đọc code, file, link tải; không dùng dữ liệu hệ thống hay của khách khác.
+
+| Loại | Nguồn | Nội dung đưa vào prompt |
+|---|---|---|
+| Engine | `config('ai-tools.context.engines')` (T-018 chuyển sang DB) | "The user develops with {name}... give code in {language}" |
+| `product:{product_id}` | sản phẩm trong đơn của khách có `orders.status` = `processing` hoặc `completed` | tên, engine, platform, genre, features, mô tả ngắn và mô tả (`product_flat`, theo locale, dự phòng `vi`) |
+| `result:{id}` | `ai_tool_histories` của khách, `tool_type` khác `chat`, `status = completed` | yêu cầu và phần văn bản kết quả |
+
+Mỗi tài sản cắt còn `context.max_asset_chars` (2.000) ký tự và được bọc trong `<asset>`, kèm câu dặn model coi đây là dữ liệu, không phải lệnh.
+
+#### Lịch sử chat (T-017)
+
+| Endpoint | Việc |
+|---|---|
+| `GET /api/v1/ai-chat/sessions` | danh sách cuộc trò chuyện của khách: `session_id`, `title` (60 ký tự đầu câu hỏi đầu tiên), `message_count`, `started_at`, `last_message_at`; phân trang 20 |
+| `GET /api/v1/ai-chat/sessions/{session_id}` | các lượt hỏi đáp (lượt lỗi trả `response = null`) và `context` gần nhất; không phải của khách → 404 |
+| `DELETE /api/v1/ai-chat/sessions/{session_id}` | xóa cuộc trò chuyện và cache ngữ cảnh |
+| `GET /api/v1/ai-chat/assets` | danh sách engine và tài sản khách gắn được (`products`, `results`) |
+
+Màn hình giữ cuộc trò chuyện đang mở trên URL `/ai?c={session_id}`, nên tải lại trang không mất. Các dòng chat cũ trước 03/12/2026 không có `session_id` nên không hiện trong lịch sử.
 
 ### 3.3 Các endpoint khác
 
@@ -148,9 +179,10 @@ AiChatController::message()  ── auth:sanctum-customer, throttle:ai
 |---|---|
 | `GET /api/v1/ai-tools/dashboard` | gói, hạn mức từng tính năng, số lượt đã dùng |
 | `GET /api/v1/ai-tools/history`, `/history/{id}` | lịch sử của khách (phân trang 20) |
-| `GET /api/v1/ai-chat/config`, `/sessions` | cấu hình chat, danh sách phiên (đường `ohha`) |
+| `GET /api/v1/ai-chat/config` | cấu hình chat (đường `ohha`) |
 | `GET /ai-tools`, `/ai-tools/subscribe` | trang giới thiệu và chọn gói (PayPal cho gói trả phí) |
-| `GET /ai` | chuyển hướng về `/ai-tools` (trang cũ dùng WebSocket không còn tồn tại) |
+| `GET /ai` | màn hình AI For Game (mục menu duy nhất, `noindex`) |
+| `GET /ai-tools/dashboard` | 301 về `/ai` |
 
 ## 4. Mã nguồn
 
@@ -162,18 +194,20 @@ AiChatController::message()  ── auth:sanctum-customer, throttle:ai
 | `app/Services/SubscriptionService.php` | `getUserPlan()`, `ensurePlan()`, `checkQuota()`, `useQuota()`, `subscribeFree()`, PayPal |
 | `app/Models/SubscriptionUsage.php` | đếm lượt dùng theo `user_id`, `feature`, `period` (tháng `Y-m`) |
 | `app/Http/Controllers/Api/AiToolsController.php` | các endpoint AI Tools, validate dữ liệu vào |
-| `app/Http/Controllers/Api/AiChatController.php` | AI Chat: `message()` (2 driver), `stream()`, `config()`, `sessions()` |
+| `app/Http/Controllers/Api/AiChatController.php` | AI Chat: `message()` (2 driver), `stream()`, `config()`, `sessions()`, `sessionShow()`, `sessionDestroy()`, `assets()` |
+| `app/Services/AI/AiChatContextService.php` | engine và tài sản của khách: `engines()`, `assetsFor()`, `buildContext()` (kiểm tra quyền sở hữu) |
 | `app/Providers/AppServiceProvider.php` (`RateLimiter::for('ai')`) | giới hạn `throttle:ai`: 30 yêu cầu/phút/khách, JSON 429. Laravel đọc `throttle:ai` là limiter tên `ai`; `app/Http/Middleware/AiRateLimit.php` và alias `throttle:ai` trong `bootstrap/app.php` không được dùng. Thiếu limiter này thì mọi request AI trả 500 (lỗi gặp ngày 03/12/2026). |
 | `app/Console/Commands/AiHealthCheck.php` | `ai:health-check`, chạy mỗi 15 phút (`bootstrap/app.php`), cảnh báo khi đổi trạng thái |
-| `app/Http/Controllers/LamGamePageController.php` | trang `/ai-tools`, `/ai-tools/dashboard` (tạo token 12 giờ), `/ai-tools/subscribe`, `/ai` |
-| `resources/views/lamgame/pages/ai-tools-dashboard.blade.php` | giao diện chat, gọi `/api/v1/ai-chat/message` và `/api/v1/ai-tools/dashboard` |
+| `app/Http/Controllers/LamGamePageController.php` | trang `/ai-tools`, `/ai` (`aiChat()`, tạo token 12 giờ), `/ai-tools/dashboard` (301), `/ai-tools/subscribe` |
+| `resources/views/lamgame/pages/ai-for-game.blade.php` | màn hình AI For Game: lịch sử, chat, chọn engine, gắn tài sản; Markdown qua `marked` + `DOMPurify` |
+| `resources/views/partials/nav-redesign.blade.php`, `resources/views/components/v2/header.blade.php` | mục menu "AI For Game" (`lamgame.nav.ai`) |
 | `routes/api/ai-tools.php`, `routes/api/ai-chat.php` (nạp từ `routes/api.php`) | khai báo route API và middleware; trang web ở `routes/web.php` |
 
 ### Dữ liệu
 
 | Bảng | Nội dung |
 |---|---|
-| `ai_tool_histories` | mỗi yêu cầu một dòng: `tool_type`, `model_used` (tối đa 120 ký tự), `prompt`, `response`, `tokens_input`, `tokens_output`, `cost_usd` (từ OpenRouter `usage.cost`; model `:free` là 0), `duration_ms`, `status` (`pending`, `completed`, `failed`), `error_message` |
+| `ai_tool_histories` | mỗi yêu cầu một dòng: `tool_type`, `session_id` (chat, từ T-017), `model_used` (tối đa 120 ký tự), `prompt`, `response`, `tokens_input`, `tokens_output`, `cost_usd` (từ OpenRouter `usage.cost`; model `:free` là 0), `duration_ms`, `status` (`pending`, `completed`, `failed`), `error_message` |
 | `subscription_plans` | gói và `features` (hạn mức; `-1` = không giới hạn, `0` = không có) |
 | `user_subscriptions` | gói của khách (`status = active`) |
 | `subscription_usages` | lượt đã dùng theo tháng |

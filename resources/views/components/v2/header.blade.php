@@ -38,28 +38,8 @@
                     </div>
                 </div>
 
-                {{-- AI Tools dropdown --}}
-                <div class="lg-v2-nav__dropdown">
-                    <a href="{{ route('lamgame.ai-tools') }}" class="lg-v2-nav__link">{{ __('lamgame.nav.ai_tools') }} <svg width="10" height="10" fill="currentColor" viewBox="0 0 20 20"><path d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg></a>
-                    <div class="lg-v2-nav__mega">
-                        <a href="{{ route('lamgame.ai-tools') }}#gdd" class="lg-v2-nav__mega-item">
-                            <span class="lg-v2-nav__mega-icon">📝</span>
-                            <div><strong>{{ __('lamgame.nav.gdd') }}</strong><span>{{ __('lamgame.nav.gdd_desc') }}</span></div>
-                        </a>
-                        <a href="{{ route('lamgame.ai-tools') }}#asset" class="lg-v2-nav__mega-item">
-                            <span class="lg-v2-nav__mega-icon">🖼️</span>
-                            <div><strong>{{ __('lamgame.nav.asset_gen') }}</strong><span>{{ __('lamgame.nav.asset_gen_desc') }}</span></div>
-                        </a>
-                        <a href="{{ route('lamgame.ai-tools') }}#name" class="lg-v2-nav__mega-item">
-                            <span class="lg-v2-nav__mega-icon">💡</span>
-                            <div><strong>{{ __('lamgame.nav.name_gen') }}</strong><span>{{ __('lamgame.nav.name_gen_desc') }}</span></div>
-                        </a>
-                        <a href="{{ route('lamgame.ai-tools') }}#story" class="lg-v2-nav__mega-item">
-                            <span class="lg-v2-nav__mega-icon">📖</span>
-                            <div><strong>{{ __('lamgame.nav.story_writer') }}</strong><span>{{ __('lamgame.nav.story_writer_desc') }}</span></div>
-                        </a>
-                    </div>
-                </div>
+                {{-- T-017: one menu item that opens the AI workspace directly --}}
+                <a href="{{ route('lamgame.ai-chat') }}" class="lg-v2-nav__link">{{ __('lamgame.nav.ai') }}</a>
 
                 <a href="/blog" class="lg-v2-nav__link">{{ __('lamgame.nav.blog') }}</a>
                 <a href="{{ route('forum.index') }}" class="lg-v2-nav__link">{{ __('lamgame.nav.forum') }}</a>
@@ -76,10 +56,6 @@
                         <a href="/choi-game" class="lg-v2-nav__mega-item">
                             <span class="lg-v2-nav__mega-icon">🕹️</span>
                             <div><strong>{{ __('lamgame.nav.play_game') }}</strong><span>{{ __('lamgame.nav.play_game_desc') }}</span></div>
-                        </a>
-                        <a href="{{ route('lamgame.ai-tools') }}" class="lg-v2-nav__mega-item">
-                            <span class="lg-v2-nav__mega-icon">📰</span>
-                            <div><strong>{{ __('lamgame.nav.game_industry') }}</strong><span>{{ __('lamgame.nav.game_industry_desc') }}</span></div>
                         </a>
                         <a href="{{ route('lamgame.blog') }}?category=ai-game-dev" class="lg-v2-nav__mega-item">
                             <span class="lg-v2-nav__mega-icon">🤖</span>
@@ -144,7 +120,7 @@
     <div x-show="mobileOpen" x-transition:enter="transition ease-out duration-200" x-transition:leave="transition ease-in duration-150" class="lg-v2-nav__mobile-drawer">
         <a href="/" class="lg-v2-nav__mobile-link">🏠 Trang chủ</a>
         <a href="{{ route('lamgame.source-game') }}" class="lg-v2-nav__mobile-link">🎮 Source Game</a>
-        <a href="{{ route('lamgame.ai-tools') }}" class="lg-v2-nav__mobile-link">🤖 AI Tools</a>
+        <a href="{{ route('lamgame.ai-chat') }}" class="lg-v2-nav__mobile-link">🤖 {{ __('lamgame.nav.ai') }}</a>
         <a href="/blog" class="lg-v2-nav__mobile-link">📝 Blog</a>
         <a href="{{ route('forum.index') }}" class="lg-v2-nav__mobile-link">💬 Forum</a>
         <a href="/viec-lam-game" class="lg-v2-nav__mobile-link">💼 {{ __('lamgame.nav.jobs') }}</a>
@@ -394,6 +370,17 @@
     .lg-v2-nav__kbd {
         display: inline;
     }
+}
+
+/* T-017: header was 501px wide on 375px phones (page scrolled sideways). Login stays in the mobile drawer. */
+@media (max-width: 480px) {
+    .lg-v2-nav__actions { gap: 0.25rem; }
+    .lg-v2-nav__actions > .lg-v2-btn { display: none; }
+    .lg-v2-lang > .lg-v2-nav__action-btn > span:last-child { display: none; }
+    .lg-v2-nav__logo { margin-right: 0.5rem; }
+}
+@media (max-width: 420px) {
+    .lg-v2-nav__logo-name { display: none; }
 }
 
 /* Hamburger */

@@ -303,7 +303,7 @@ class SubscriptionController extends Controller
 
         $this->service->activateSubscription($subscriptionId);
 
-        return $redirect('/ai-tools/dashboard', '✅ Thanh toán thành công! Đang mở AI Tools...');
+        return $redirect('/ai', '✅ Thanh toán thành công! Đang mở AI For Game...');
     }
 
     /**

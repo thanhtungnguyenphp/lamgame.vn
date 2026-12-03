@@ -553,6 +553,7 @@
         // Header scroll effect
         window.addEventListener('scroll', function() {
             const header = document.querySelector('.header');
+            if (!header) return; // T-017: the v2 header has no .header element (JS error on every scroll)
             if (window.scrollY > 100) {
                 header.classList.add('scrolled');
             } else {

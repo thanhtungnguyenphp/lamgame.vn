@@ -505,19 +505,25 @@ class AiToolsProxyService
      *
      * @return array{session_id: string, response: string, model_used: string, tokens_input: int, tokens_output: int, cost_usd: float, duration_ms: int}
      */
-    public function chat(int $customerId, string $message, ?string $sessionId, string $persona = 'game'): array
+    public function chat(int $customerId, string $message, ?string $sessionId, string $persona = 'game', string $context = ''): array
     {
         $sessionId = $sessionId ?: (string) \Illuminate\Support\Str::uuid();
         $cacheKey = 'ai_chat:'.$customerId.':'.$sessionId;
         $keep = max(2, (int) config('ai-tools.chat.history_messages', 10));
 
-        $history = Cache::get($cacheKey, []);
+        // T-017: conversations can be reopened from history after the cache expired; rebuild from the DB.
+        $history = Cache::get($cacheKey) ?? $this->chatHistoryFromDb($customerId, $sessionId, $keep);
         $messages = [...$history, ['role' => 'user', 'content' => $message]];
+
+        $system = $this->chatSystemPrompt($persona);
+        if ($context !== '') {
+            $system .= "\n\n".$context;
+        }
 
         $start = microtime(true);
         [$text, $tokensIn, $tokensOut, $durationMs, $usedModel] = $this->callLLMWithFallback(
             $this->resolveChain($customerId, 'chat'),
-            $this->chatSystemPrompt($persona),
+            $system,
             $messages,
             (int) config('ai-tools.chat.max_tokens', 2048),
             $start,
@@ -536,6 +542,31 @@ class AiToolsProxyService
             'duration_ms'   => $durationMs,
             'attempt_errors' => $this->lastAttemptErrors,
         ];
+    }
+
+    /**
+     * Last completed turns of a conversation as chat messages (oldest first).
+     *
+     * @return list<array{role: string, content: string}>
+     */
+    private function chatHistoryFromDb(int $customerId, string $sessionId, int $keep): array
+    {
+        $rows = AiToolHistory::forCustomer($customerId)
+            ->where('tool_type', 'chat')
+            ->where('session_id', $sessionId)
+            ->where('status', 'completed')
+            ->latest('id')
+            ->take(max(1, intdiv($keep, 2)))
+            ->get(['prompt', 'response'])
+            ->reverse();
+
+        $messages = [];
+        foreach ($rows as $row) {
+            $messages[] = ['role' => 'user', 'content' => (string) $row->prompt];
+            $messages[] = ['role' => 'assistant', 'content' => (string) $row->response];
+        }
+
+        return $messages;
     }
 
     /**

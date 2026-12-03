@@ -66,6 +66,13 @@ class ApiSmokeTest extends TestCase
 
             // Job auth
             ['post', '/api/v2/jobs'],
+
+            // AI For Game (T-017)
+            ['post', '/api/v1/ai-chat/message'],
+            ['get', '/api/v1/ai-chat/sessions'],
+            ['get', '/api/v1/ai-chat/sessions/00000000-0000-0000-0000-000000000000'],
+            ['delete', '/api/v1/ai-chat/sessions/00000000-0000-0000-0000-000000000000'],
+            ['get', '/api/v1/ai-chat/assets'],
         ];
     }
 

@@ -83,6 +83,24 @@ return [
         'max_tokens'          => (int) env('AI_CHAT_MAX_TOKENS', 1536),
     ],
 
+    // T-017: context the user can attach to a chat in the AI For Game workspace. Only the customer's own
+    // data and only text descriptions are used (no code, no files, nothing from the system or other users).
+    // T-018 moves engines and suggestions to the database.
+    'context' => [
+        'max_assets'      => 3,
+        'max_asset_chars' => 2000,
+        'engines' => [
+            'unity'   => ['name' => 'Unity',         'language' => 'C#'],
+            'godot4'  => ['name' => 'Godot 4',       'language' => 'GDScript'],
+            'unreal'  => ['name' => 'Unreal Engine', 'language' => 'C++ / Blueprint'],
+            'cocos'   => ['name' => 'Cocos Creator', 'language' => 'TypeScript'],
+            'phaser3' => ['name' => 'Phaser 3',      'language' => 'JavaScript / TypeScript'],
+            'threejs' => ['name' => 'Three.js',      'language' => 'JavaScript / TypeScript'],
+            'defold'  => ['name' => 'Defold',        'language' => 'Lua'],
+            'pygame'  => ['name' => 'Pygame',        'language' => 'Python'],
+        ],
+    ],
+
     // Keep legacy "business" as an alias while production uses "studio".
     'plan_aliases' => [
         'business' => 'studio',

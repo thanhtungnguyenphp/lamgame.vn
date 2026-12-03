@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class AiToolHistory extends Model
 {
     protected $fillable = [
-        'customer_id', 'tool_type', 'model_used', 'prompt', 'response',
+        'customer_id', 'tool_type', 'session_id', 'model_used', 'prompt', 'response',
         'metadata', 'tokens_input', 'tokens_output', 'cost_usd',
         'duration_ms', 'status', 'error_message',
     ];

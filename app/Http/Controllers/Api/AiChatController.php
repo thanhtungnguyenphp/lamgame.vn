@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AiToolHistory;
+use App\Services\AI\AiChatContextService;
 use App\Services\AI\AiErrorReporter;
 use App\Services\AiToolsProxyService;
 use App\Services\SubscriptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AiChatController extends Controller
@@ -17,6 +20,7 @@ class AiChatController extends Controller
     public function __construct(
         private SubscriptionService $subscriptionService,
         private AiToolsProxyService $proxyService,
+        private AiChatContextService $contextService,
     ) {}
 
     /**
@@ -26,9 +30,13 @@ class AiChatController extends Controller
     public function message(Request $request): JsonResponse
     {
         $request->validate([
-            'message'    => 'required|string|min:1|max:5000',
-            'session_id' => 'nullable|string|max:36',
-            'persona'    => 'nullable|string|in:default,game,secretary,advisor',
+            'message'          => 'required|string|min:1|max:5000',
+            'session_id'       => ['nullable', 'string', 'max:36', 'regex:/^[A-Za-z0-9-]+$/'],
+            'persona'          => 'nullable|string|in:default,game,secretary,advisor',
+            'context'          => 'nullable|array',
+            'context.engine'   => ['nullable', 'string', Rule::in(array_keys($this->contextService->engines()))],
+            'context.assets'   => 'nullable|array|max:'.(int) config('ai-tools.context.max_assets', 3),
+            'context.assets.*' => ['string', 'regex:/^(product|result):\d+$/'],
         ]);
 
         $customer = $request->user();
@@ -75,6 +83,7 @@ class AiChatController extends Controller
             AiToolHistory::create([
                 'customer_id' => $customer->id,
                 'tool_type'   => 'chat',
+                'session_id'  => isset($data['session_id']) ? mb_substr((string) $data['session_id'], 0, 36) : null,
                 'model_used'  => 'ohha-core',
                 'prompt'      => $request->input('message'),
                 'response'    => $data['response'] ?? '',
@@ -100,19 +109,27 @@ class AiChatController extends Controller
     private function directChat(int $customerId, Request $request): JsonResponse
     {
         $message = (string) $request->input('message');
+        $sessionId = $request->input('session_id') ?: (string) \Illuminate\Support\Str::uuid();
+        $engine = $request->input('context.engine');
+        $assets = array_values((array) $request->input('context.assets', []));
+
+        // T-017: engine and the customer's own assets (descriptions only). Throws 422 for foreign assets.
+        $context = $this->contextService->buildContext($customerId, $engine, $assets);
+        $meta = array_filter(['context' => array_filter(['engine' => $engine, 'assets' => $assets])]);
 
         try {
-            $result = $this->proxyService->chat($customerId, $message, $request->input('session_id'), (string) $request->input('persona', 'game'));
+            $result = $this->proxyService->chat($customerId, $message, $sessionId, (string) $request->input('persona', 'game'), $context);
         } catch (\Throwable $e) {
             $error = 'direct: '.$e->getMessage();
             $model = implode(',', array_slice($this->proxyService->resolveChain($customerId, 'chat'), 0, 3));
 
-            return $this->chatFailed($customerId, $message, $error, $model);
+            return $this->chatFailed($customerId, $message, $error, $model, $sessionId, $meta);
         }
 
         AiToolHistory::create([
             'customer_id'   => $customerId,
             'tool_type'     => 'chat',
+            'session_id'    => $result['session_id'],
             'model_used'    => $result['model_used'],
             'prompt'        => $message,
             'response'      => $result['response'],
@@ -120,7 +137,7 @@ class AiChatController extends Controller
             'tokens_output' => $result['tokens_output'],
             'cost_usd'      => $result['cost_usd'],
             'duration_ms'   => $result['duration_ms'],
-            'metadata'      => $result['attempt_errors'] ? ['attempt_errors' => $result['attempt_errors']] : null,
+            'metadata'      => (($result['attempt_errors'] ? ['attempt_errors' => $result['attempt_errors']] : []) + $meta) ?: null,
             'status'        => 'completed',
         ]);
 
@@ -137,7 +154,7 @@ class AiChatController extends Controller
     /**
      * Record and report a failed chat call (T-004). Quota is not consumed.
      */
-    private function chatFailed(int $customerId, string $message, string $error, string $model = 'ohha-core'): JsonResponse
+    private function chatFailed(int $customerId, string $message, string $error, string $model = 'ohha-core', ?string $sessionId = null, array $meta = []): JsonResponse
     {
         $error = AiErrorReporter::sanitize($error);
         AiErrorReporter::report('ai_chat', $error, ['customer' => $customerId]);
@@ -145,7 +162,9 @@ class AiChatController extends Controller
         AiToolHistory::create([
             'customer_id'   => $customerId,
             'tool_type'     => 'chat',
+            'session_id'    => $sessionId,
             'model_used'    => mb_substr($model, 0, 120),
+            'metadata'      => $meta ?: null,
             'prompt'        => $message,
             'status'        => 'failed',
             'error_message' => $error,
@@ -153,7 +172,8 @@ class AiChatController extends Controller
 
         return response()->json([
             'error'   => 'ai_service_unavailable',
-            'message' => 'Dịch vụ AI đang tạm gián đoạn. Lượt dùng của bạn không bị trừ, vui lòng thử lại sau.',
+            'message'    => 'Dịch vụ AI đang tạm gián đoạn. Lượt dùng của bạn không bị trừ, vui lòng thử lại sau.',
+            'session_id' => $sessionId,
         ], 502);
     }
 
@@ -227,14 +247,88 @@ class AiChatController extends Controller
      */
     public function sessions(Request $request): JsonResponse
     {
+        // T-017: one row per conversation (was grouped by customer, i.e. a single row).
         $sessions = AiToolHistory::forCustomer($request->user()->id)
             ->where('tool_type', 'chat')
-            ->selectRaw('MAX(id) as id, MIN(created_at) as started_at, COUNT(*) as message_count, MAX(created_at) as last_message_at')
-            ->groupBy('customer_id')
-            ->latest('last_message_at')
+            ->whereNotNull('session_id')
+            ->selectRaw('session_id, MIN(id) as first_id, COUNT(*) as message_count, MIN(created_at) as started_at, MAX(created_at) as last_message_at')
+            ->groupBy('session_id')
+            ->orderByDesc('last_message_at')
             ->paginate(20);
 
+        $titles = AiToolHistory::whereIn('id', $sessions->pluck('first_id'))->pluck('prompt', 'id');
+
+        $sessions->getCollection()->transform(fn ($row) => [
+            'session_id'      => $row->session_id,
+            'title'           => \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', (string) ($titles[$row->first_id] ?? ''))), 60),
+            'message_count'   => (int) $row->message_count,
+            'started_at'      => \Illuminate\Support\Carbon::parse($row->started_at)->toIso8601String(),
+            'last_message_at' => \Illuminate\Support\Carbon::parse($row->last_message_at)->toIso8601String(),
+        ]);
+
         return response()->json($sessions);
+    }
+
+    /**
+     * GET /api/v1/ai-chat/sessions/{sessionId}
+     * Messages of one of the customer's conversations (T-017).
+     */
+    public function sessionShow(Request $request, string $sessionId): JsonResponse
+    {
+        $rows = AiToolHistory::forCustomer($request->user()->id)
+            ->where('tool_type', 'chat')
+            ->where('session_id', $sessionId)
+            ->orderBy('id')
+            ->get(['id', 'prompt', 'response', 'status', 'metadata', 'created_at']);
+
+        if ($rows->isEmpty()) {
+            return response()->json(['error' => 'not_found', 'message' => 'Không tìm thấy cuộc trò chuyện.'], 404);
+        }
+
+        return response()->json([
+            'session_id' => $sessionId,
+            'context'    => $rows->reverse()->first(fn ($r) => ! empty($r->metadata['context']))?->metadata['context'],
+            'messages'   => $rows->map(fn ($r) => [
+                'id'         => $r->id,
+                'prompt'     => $r->prompt,
+                'response'   => $r->status === 'completed' ? $r->response : null,
+                'status'     => $r->status,
+                'created_at' => $r->created_at?->toIso8601String(),
+            ])->values(),
+        ]);
+    }
+
+    /**
+     * DELETE /api/v1/ai-chat/sessions/{sessionId}
+     */
+    public function sessionDestroy(Request $request, string $sessionId): JsonResponse
+    {
+        $customerId = $request->user()->id;
+        $deleted = AiToolHistory::forCustomer($customerId)
+            ->where('tool_type', 'chat')
+            ->where('session_id', $sessionId)
+            ->delete();
+
+        Cache::forget('ai_chat:'.$customerId.':'.$sessionId);
+
+        if ($deleted === 0) {
+            return response()->json(['error' => 'not_found', 'message' => 'Không tìm thấy cuộc trò chuyện.'], 404);
+        }
+
+        return response()->json(['success' => true, 'deleted' => $deleted]);
+    }
+
+    /**
+     * GET /api/v1/ai-chat/assets
+     * The customer's own assets that can be attached as context (descriptions only, T-017).
+     */
+    public function assets(Request $request): JsonResponse
+    {
+        return response()->json([
+            'engines' => collect($this->contextService->engines())
+                ->map(fn ($e, $slug) => ['slug' => $slug] + $e)->values(),
+            'note'    => 'AI chỉ đọc mô tả, không đọc code hay file.',
+        ] + $this->contextService->assetsFor($request->user()->id));
     }
 
     /**

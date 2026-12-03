@@ -55,41 +55,8 @@
                 <a href="{{ route('lamgame.viec-lam-game') }}" class="nav-redesign__link {{ request()->routeIs('lamgame.viec-lam*') ? 'nav-redesign__link--active' : '' }}">Việc làm</a>
             </li>
             <li class="nav-redesign__item">
-                <a href="{{ route('lamgame.ai-tools') }}" class="nav-redesign__link {{ request()->routeIs('lamgame.ai-tools*') ? 'nav-redesign__link--active' : '' }}">
-                    AI Tools <span class="nav-redesign__link-arrow">▾</span>
-                </a>
-                <div class="nav-redesign__mega">
-                    <div class="nav-redesign__mega-grid">
-                        <a href="{{ route('lamgame.ai-tools') }}#gdd" class="nav-redesign__mega-item">
-                            <div class="nav-redesign__mega-icon">📝</div>
-                            <div class="nav-redesign__mega-text">
-                                <h4>GDD Generator</h4>
-                                <p>Tạo Game Design Document</p>
-                            </div>
-                        </a>
-                        <a href="{{ route('lamgame.ai-tools') }}#asset" class="nav-redesign__mega-item">
-                            <div class="nav-redesign__mega-icon">🖼️</div>
-                            <div class="nav-redesign__mega-text">
-                                <h4>Asset Generator</h4>
-                                <p>Tạo game assets bằng AI</p>
-                            </div>
-                        </a>
-                        <a href="{{ route('lamgame.ai-tools') }}#name" class="nav-redesign__mega-item">
-                            <div class="nav-redesign__mega-icon">💡</div>
-                            <div class="nav-redesign__mega-text">
-                                <h4>Name Generator</h4>
-                                <p>Đặt tên game sáng tạo</p>
-                            </div>
-                        </a>
-                        <a href="{{ route('lamgame.ai-tools') }}#story" class="nav-redesign__mega-item">
-                            <div class="nav-redesign__mega-icon">📖</div>
-                            <div class="nav-redesign__mega-text">
-                                <h4>Story Writer</h4>
-                                <p>Viết cốt truyện game</p>
-                            </div>
-                        </a>
-                    </div>
-                </div>
+                {{-- T-017: one menu item that opens the AI workspace directly --}}
+                <a href="{{ route('lamgame.ai-chat') }}" class="nav-redesign__link {{ request()->routeIs('lamgame.ai-chat', 'lamgame.ai-tools*') ? 'nav-redesign__link--active' : '' }}">AI For Game</a>
             </li>
             <li class="nav-redesign__item">
                 <a href="#" class="nav-redesign__link {{ request()->routeIs('sport*') || request()->routeIs('lottery*') || request()->routeIs('mini-game.*') ? 'nav-redesign__link--active' : '' }}">
@@ -206,7 +173,7 @@
         <li><a href="{{ route('lamgame.source-game') }}">🎮 Source Game</a></li>
         <li><a href="{{ route('forum.index') }}">💬 Forum</a></li>
         <li><a href="{{ route('lamgame.viec-lam-game') }}">💼 Việc làm</a></li>
-        <li><a href="{{ route('lamgame.ai-tools') }}">🤖 AI Tools</a></li>
+        <li><a href="{{ route('lamgame.ai-chat') }}">🤖 AI For Game</a></li>
         <li><a href="{{ route('mini-game.index') }}">🕹️ Chơi Game</a></li>
         <li><a href="{{ route('lamgame.blog') }}?category=game-industry">📰 Game Industry</a></li>
         <li><a href="{{ route('lamgame.blog') }}?category=unity-development">🎯 Unity</a></li>

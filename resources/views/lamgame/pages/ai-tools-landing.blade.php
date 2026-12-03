@@ -29,7 +29,7 @@
         <h1>{!! __('lamgame.ai.hero_title') !!}</h1>
         <p>{{ __('lamgame.ai.hero_sub') }}</p>
         <div class="ai-hero__cta">
-            <a href="{{ route('lamgame.ai-tools-dashboard') }}" class="ai-btn ai-btn--primary">{{ __('lamgame.ai.try_free') }}</a>
+            <a href="{{ route('lamgame.ai-chat') }}" class="ai-btn ai-btn--primary">{{ __('lamgame.ai.try_free') }}</a>
             <a href="#pricing" class="ai-btn ai-btn--ghost">{{ __('lamgame.ai.view_pricing') }}</a>
         </div>
     </div>
@@ -131,7 +131,7 @@
                 @if($plan->slug === 'enterprise')
                     <a href="/hire" class="ai-btn ai-btn--outline" data-ai-plan="enterprise">{{ __('lamgame.ai.contact_sales') }}</a>
                 @elseif((float) $plan->price === 0.0)
-                    <a href="{{ route('lamgame.ai-tools-dashboard') }}"
+                    <a href="{{ route('lamgame.ai-chat') }}"
                        class="ai-btn ai-btn--outline" data-ai-plan="{{ $plan->slug }}">
                         {{ __('lamgame.ai.start_free') }}
                     </a>
@@ -169,7 +169,7 @@
     <div class="ai-container">
         <h2>{{ __('lamgame.ai.cta_title') }}</h2>
         <p>{{ __('lamgame.ai.cta_sub') }}</p>
-        <a href="{{ route('lamgame.ai-tools-dashboard') }}" class="ai-btn ai-btn--primary ai-btn--lg">{{ __('lamgame.ai.try_free_arrow') }}</a>
+        <a href="{{ route('lamgame.ai-chat') }}" class="ai-btn ai-btn--primary ai-btn--lg">{{ __('lamgame.ai.try_free_arrow') }}</a>
     </div>
 </section>
 

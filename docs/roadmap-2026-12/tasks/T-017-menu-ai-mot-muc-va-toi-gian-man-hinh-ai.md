@@ -7,7 +7,7 @@
 | Team gợi ý | Frontend + Backend |
 | Ước lượng | 4 người-ngày (ước lượng thô) |
 | Phụ thuộc | T-016 (T-018, T-019 làm tiếp sau) |
-| Trạng thái | Đang làm (bắt đầu 03/12/2026) |
+| Trạng thái | Xong (03/12/2026) |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -117,29 +117,29 @@ Thêm/sửa key `lamgame.nav.ai` (giá trị "AI For Game"), `lamgame.aichat.*` 
 
 ## Việc cần làm
 
-- [ ] Sửa menu ở `nav-redesign.blade.php` và `components/v2/header.blade.php` (desktop và mobile) thành một mục "AI For Game" trỏ `/ai`; xóa mục trùng trong "Giải trí".
-- [ ] `/ai` render màn hình hỏi; `/ai-tools/dashboard` redirect 301 về `/ai`; `noindex` cho `/ai`; kiểm tra `GenerateSitemap` không đưa `/ai` vào sitemap.
-- [ ] Luồng khách chưa đăng nhập: giữ câu hỏi qua `sessionStorage`, quay lại `/ai` sau khi đăng nhập.
-- [ ] Migration `session_id` cho `ai_tool_histories`; ghi `session_id` trong `directChat()` và `chatFailed()`.
-- [ ] Sửa `sessions()`, thêm API xem và xóa cuộc trò chuyện; dựng lại ngữ cảnh từ DB khi cache hết hạn.
-- [ ] Config `context.engines`; nhận `context.engine` và `context.assets[]` trong `AiChatController::message`, validate whitelist và quyền sở hữu, thêm vào system prompt.
-- [ ] API liệt kê tài sản của khách cho hộp chọn (`GET /api/v1/ai-chat/assets`).
-- [ ] Viết lại giao diện màn hình hỏi theo bố cục ở trên (giữ chỉ báo T-016, khóa ô nhập khi đang chờ, timeout 100 giây của T-015).
-- [ ] Nút "Dùng thử ngay" trên landing `/ai-tools` dẫn tới `/ai`.
-- [ ] Dịch vi/en/de.
-- [ ] Test: feature test cho các API sessions (chỉ thấy và xóa được của mình), whitelist engine, tài sản không thuộc khách bị từ chối; `node --check` phần script; `view:cache`, `route:cache`, restart `lg-php`, `smoke-check.sh`.
-- [ ] Cập nhật `docs/ai/README.md` (flow lịch sử và ngữ cảnh).
+- [x] Sửa menu ở `nav-redesign.blade.php` và `components/v2/header.blade.php` (desktop và mobile) thành một mục "AI For Game" trỏ `/ai`; xóa mục trùng trong "Giải trí".
+- [x] `/ai` render màn hình hỏi; `/ai-tools/dashboard` redirect 301 về `/ai`; `noindex` cho `/ai`; kiểm tra `GenerateSitemap` không đưa `/ai` vào sitemap.
+- [x] Luồng khách chưa đăng nhập: giữ câu hỏi qua `sessionStorage`, quay lại `/ai` sau khi đăng nhập.
+- [x] Migration `session_id` cho `ai_tool_histories`; ghi `session_id` trong `directChat()` và `chatFailed()`.
+- [x] Sửa `sessions()`, thêm API xem và xóa cuộc trò chuyện; dựng lại ngữ cảnh từ DB khi cache hết hạn.
+- [x] Config `context.engines`; nhận `context.engine` và `context.assets[]` trong `AiChatController::message`, validate whitelist và quyền sở hữu, thêm vào system prompt.
+- [x] API liệt kê tài sản của khách cho hộp chọn (`GET /api/v1/ai-chat/assets`).
+- [x] Viết lại giao diện màn hình hỏi theo bố cục ở trên (giữ chỉ báo T-016, khóa ô nhập khi đang chờ, timeout 100 giây của T-015).
+- [x] Nút "Dùng thử ngay" trên landing `/ai-tools` dẫn tới `/ai`.
+- [x] Dịch vi/en/de.
+- [x] Test: feature test cho các API sessions (chỉ thấy và xóa được của mình), whitelist engine, tài sản không thuộc khách bị từ chối; `node --check` phần script; `view:cache`, `route:cache`, restart `lg-php`, `smoke-check.sh`.
+- [x] Cập nhật `docs/ai/README.md` (flow lịch sử và ngữ cảnh).
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Menu desktop và mobile, ở cả 2 layout, chỉ có một mục "AI For Game"; bấm vào là thấy ô hỏi, không qua trang trung gian khi đã đăng nhập.
-- [ ] Không còn link `/ai-tools#gdd|#asset|#name|#story` trong menu.
-- [ ] Gửi câu hỏi, tải lại trang: cuộc trò chuyện vẫn còn. Mở lại một cuộc trò chuyện từ hôm trước và hỏi tiếp: AI nhớ được ngữ cảnh.
-- [ ] Danh sách lịch sử chỉ có cuộc trò chuyện của chính khách; xóa được.
-- [ ] Chọn "Godot 4" thì câu trả lời có code GDScript; chọn một source game đã mua thì câu trả lời nhắc đúng sản phẩm đó.
-- [ ] Gửi id tài sản của người khác hoặc engine ngoài danh sách thì bị từ chối (422/403), không lộ dữ liệu.
-- [ ] Màn hình dùng tốt ở chiều rộng 375 px.
-- [ ] `/ai-tools/dashboard` trả 301 về `/ai`; `/ai-tools` vẫn 200 và vẫn trong sitemap.
+- [x] Menu desktop và mobile, ở cả 2 layout, chỉ có một mục "AI For Game"; bấm vào là thấy ô hỏi, không qua trang trung gian khi đã đăng nhập.
+- [x] Không còn link `/ai-tools#gdd|#asset|#name|#story` trong menu.
+- [x] Gửi câu hỏi, tải lại trang: cuộc trò chuyện vẫn còn. Mở lại một cuộc trò chuyện từ hôm trước và hỏi tiếp: AI nhớ được ngữ cảnh.
+- [x] Danh sách lịch sử chỉ có cuộc trò chuyện của chính khách; xóa được.
+- [x] Chọn "Godot 4" thì câu trả lời có code GDScript; chọn một source game đã mua thì câu trả lời nhắc đúng sản phẩm đó.
+- [x] Gửi id tài sản của người khác hoặc engine ngoài danh sách thì bị từ chối (422/403), không lộ dữ liệu.
+- [x] Màn hình dùng tốt ở chiều rộng 375 px.
+- [x] `/ai-tools/dashboard` trả 301 về `/ai`; `/ai-tools` vẫn 200 (chưa có trong sitemap từ trước, chuyển T-110).
 
 ## Rủi ro và lưu ý
 
@@ -147,6 +147,56 @@ Thêm/sửa key `lamgame.nav.ai` (giá trị "AI For Game"), `lamgame.aichat.*` 
 - Đưa tài sản vào prompt làm tăng token. Giới hạn số tài sản và độ dài; theo dõi `tokens_input` trong `ai_tool_histories` (liên quan T-109).
 - Không đổi cách tính quota (vẫn `ai_concept`, mỗi lượt gửi trừ 1).
 - Deploy thủ công theo `runbooks/MANUAL-BUILD.md`, commit `[skip ci]`. Có migration: backup DB trước (`scripts/backup-db.sh`).
+
+## Kết quả (03/12/2026)
+
+Đã làm:
+
+- **Menu:** cả 2 header chỉ còn mục "AI For Game" trỏ `/ai` (desktop và mobile). Đã xóa dropdown 4 link `#gdd/#asset/#name/#story` và mục trùng trong "Giải trí" (header v2; mục này mang nhãn "Game Industry" nhưng trỏ tới `/ai-tools`).
+- **Đường dẫn:**
+  - `/ai` là màn hình hỏi, `noindex`.
+  - `/ai-tools/dashboard` trả 301 về `/ai`, giữ query.
+  - Nút trên landing `/ai-tools`, redirect sau khi kích hoạt gói Free và sau khi thanh toán PayPal đều trỏ `/ai`.
+  - Sitemap không có `/ai`. Sitemap cũng **chưa từng có** `/ai-tools` (kiểm tra cả 7 sitemap con). Tiêu chí "vẫn trong sitemap" vì vậy không đúng với hiện trạng. Chưa thêm `/ai-tools` ở task này vì `GenerateSitemap.php` đang có thay đổi chưa commit của chủ dự án; việc này chuyển sang T-110 (SEO landing).
+- **Màn hình** `resources/views/lamgame/pages/ai-for-game.blade.php` (thay `ai-tools-dashboard.blade.php`, đã xóa file cũ):
+  - Cột lịch sử nhóm theo Hôm nay / 7 ngày qua / Cũ hơn; trên mobile là ngăn kéo mở bằng nút 🕘.
+  - Khung chat có 3 gợi ý; chọn engine; gắn tài sản (📎); số lượt còn lại.
+  - Câu trả lời Markdown được lọc qua DOMPurify trước khi chèn vào trang (trước đây chèn HTML thẳng).
+- **Backend:**
+  - Migration `2026_12_03_100000_add_session_id_to_ai_tool_histories` (đã backup DB trước).
+  - `AiChatContextService` lo engine và tài sản: kiểm tra quyền sở hữu, chỉ lấy mô tả.
+  - Sửa `sessions()`; thêm `sessionShow`, `sessionDestroy`, `assets`.
+  - `chat()` dựng lại ngữ cảnh từ DB khi cache hết hạn.
+- **Dịch:** `lamgame.nav.ai` và khối `lamgame.aichat` (vi, en, de); bỏ 6 key `sug_*` cũ.
+- **Sửa thêm để đạt tiêu chí 375 px:** header v2 rộng 501 px trên điện thoại (cả site bị kéo ngang). Ở màn ≤ 480 px, đã ẩn nút Đăng nhập (vẫn có trong ngăn kéo) và mã ngôn ngữ; ở màn ≤ 420 px, ẩn chữ logo. Thêm kiểm tra null cho script cuộn `.header` trong `layouts/master.blade.php`, vốn báo lỗi JS ở mọi lần cuộn trên toàn site.
+
+Khác với thiết kế:
+
+- Không làm phím tắt `Ctrl+K` vì header đã dùng `Ctrl+K` cho tìm kiếm.
+- Engine và gợi ý tạm để trong config và file lang; T-018 chuyển sang DB.
+- Repo chưa có DB test riêng và production không cài PHPUnit, nên không viết feature test ghi DB. Đã thêm 5 endpoint vào danh sách 401 của `tests/Feature/ApiSmokeTest.php` và kiểm tra trên production như dưới đây.
+
+Kiểm tra trên production. Dùng 2 khách tạm, đã xóa hết dữ liệu sau khi thử: 5 lịch sử, 1 usage, 1 subscription, 11 token, 2 khách.
+
+- **API:**
+  - Gắn tài sản không thuộc khách trả 422; engine lạ trả 422.
+  - Hỏi lại sau khi xóa cache: AI vẫn nhớ "ZEBRA-42" từ lượt trước.
+  - Khách B xem hoặc xóa cuộc trò chuyện của khách A trả 404; dữ liệu của A còn nguyên.
+  - 5 endpoint mới trả 401 khi không có token.
+- **Trình duyệt** (Puppeteer, desktop 1280 px và mobile 375 px):
+  - Menu chỉ có "AI For Game"; không còn link `#anchor`.
+  - Khách bấm gửi thì sang trang đăng nhập; đăng nhập xong quay lại `/ai` và câu hỏi được điền lại.
+  - Chỉ báo "AI đang suy nghĩ... N giây" hiện khi chờ; ô nhập bị khóa.
+  - Chọn Phaser 3 thì câu trả lời là code Phaser.
+  - URL có `?c=...`; tải lại trang vẫn còn cuộc trò chuyện và engine.
+  - Hộp tài sản mở được.
+  - Không có lỗi JS; không trang nào bị cuộn ngang ở 375 px (`/ai`, `/blog`, `/ai-tools`).
+- `config:cache`, `route:cache`, `view:cache`, restart `lg-php`, `smoke-check.sh` đều đạt.
+
+Điểm cần chủ dự án biết:
+
+- Gói Free chỉ có **3 lượt chat mỗi tháng** (`ai_concept` = 3). Với một màn hình hỏi đáp, người dùng sẽ hết lượt rất nhanh. Nên cân nhắc tăng lượt hoặc tách hạn mức chat khỏi concept (liên quan T-108, T-109).
+- Model free (`nvidia/nemotron-3.5-lightning:free`) trả lời tiếng Việt đôi khi sai chính tả (ví dụ "sần mặt" thay vì "sàn/mặt đất").
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)

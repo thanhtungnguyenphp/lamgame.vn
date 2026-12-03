@@ -44,29 +44,32 @@ class LamGamePageController extends Controller
     }
 
     /**
-     * Show AI Tools dashboard (requires login)
+     * Old AI Tools dashboard URL (T-017): the workspace now lives at /ai.
      */
     public function aiToolsDashboard()
     {
-        $customer = auth()->guard('customer')->user();
-        // T-004: a token is created on every page load; give it a lifetime (pruned daily by sanctum:prune-expired)
-        // instead of creating tokens that never expire.
-        $token = $customer->createToken('ai-tools', ['*'], now()->addHours(12))->plainTextToken ?? '';
-
-        return view('lamgame.pages.ai-tools-dashboard', [
-            'customer' => $customer,
-            'token'    => $token,
-        ]);
+        return redirect()->route('lamgame.ai-chat', request()->query(), 301);
     }
 
     /**
-     * Show AI Chat page (OHHA Core WebSocket)
+     * AI For Game workspace (T-017). Guests can see it and type; sending asks them to log in first.
      */
-    public function aiChat()
+    public function aiChat(\Illuminate\Http\Request $request)
     {
-        // T-004: this page talked to a /ws/ai WebSocket of the old II-Agent that no longer exists (404),
-        // so it could never work. AI chat lives in the AI Tools dashboard. The view is kept for reference.
-        return redirect()->route('lamgame.ai-tools');
+        $customer = auth()->guard('customer')->user();
+
+        if (! $customer && $request->boolean('login')) {
+            // Back to /ai after login (the typed question is kept in sessionStorage by the page).
+            return redirect()->guest(route('auth.login'));
+        }
+
+        // T-004: a token is created on every page load; give it a lifetime (pruned daily by sanctum:prune-expired).
+        $token = $customer ? ($customer->createToken('ai-tools', ['*'], now()->addHours(12))->plainTextToken ?? '') : '';
+
+        return view('lamgame.pages.ai-for-game', [
+            'customer' => $customer,
+            'token'    => $token,
+        ]);
     }
 
     /**
@@ -984,13 +987,13 @@ HTML;
         // Đã có gói active cùng loại → vào thẳng dashboard, tránh mua trùng
         $current = $service->getActiveSubscription($customer->id);
         if ($current && $current->plan && $current->plan->slug === $plan->slug) {
-            return redirect()->route('lamgame.ai-tools-dashboard')->with('info', 'Bạn đang sử dụng gói ' . $plan->name . '.');
+            return redirect()->route('lamgame.ai-chat')->with('info', 'Bạn đang sử dụng gói ' . $plan->name . '.');
         }
 
         // Gói miễn phí: kích hoạt ngay, vào thẳng dashboard
         if ((float) $plan->price <= 0.0) {
             $service->subscribeFree($customer->id);
-            return redirect()->route('lamgame.ai-tools-dashboard')->with('success', 'Đã kích hoạt gói Free. Bắt đầu trải nghiệm ngay!');
+            return redirect()->route('lamgame.ai-chat')->with('success', 'Đã kích hoạt gói Free. Bắt đầu trải nghiệm ngay!');
         }
 
         // Gói trả phí: tạo subscription PayPal và chuyển sang trang thanh toán
