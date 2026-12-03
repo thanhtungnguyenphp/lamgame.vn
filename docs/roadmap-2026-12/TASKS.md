@@ -9,8 +9,8 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 
 | Chỉ số | Giá trị |
 |---|---|
-| Task xong | 6 trên 35 (T-001, T-002, T-006, T-011, T-012, T-013), 5,5 trên 139 người-ngày |
-| Task đang làm | 2 (T-003: còn Turnstile và theo dõi tới 09/12/2026; T-004: chờ nạp tiền Gemini) |
+| Task xong | 6 trên 36 (T-001, T-002, T-006, T-011, T-012, T-013), 5,5 trên 141 người-ngày |
+| Task đang làm | 3 (T-014; T-003: còn Turnstile và theo dõi tới 09/12/2026; T-004: chờ nạp tiền Gemini) |
 | Task chưa bắt đầu | 26 |
 | Task tạm hoãn | 1 (T-007) |
 
@@ -55,7 +55,7 @@ Tổng ước lượng: 18 người-ngày.
 
 ## Giai đoạn 1 (tuần 2-5): Doanh thu, marketplace, AI subscription, SEO
 
-Tổng ước lượng: 55 người-ngày.
+Tổng ước lượng: 57 người-ngày.
 
 | ID | Task | Ưu tiên | Team gợi ý | Ước lượng | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|---|
@@ -71,6 +71,7 @@ Tổng ước lượng: 55 người-ngày.
 | [T-110](tasks/T-110-seo-landing-page-thuong-mai-schema-va-lien-ket-n.md) | SEO: landing page thương mại, schema và liên kết nội bộ | P0 | SEO + Frontend | 6 | T-106 | Chưa bắt đầu |
 | [T-111](tasks/T-111-seo-ky-thuat-cac-loi-nho-va-toc-do.md) | SEO kỹ thuật: các lỗi nhỏ và tốc độ | P1 | Frontend + SEO | 2 | - | Chưa bắt đầu |
 | [T-112](tasks/T-112-email-vong-doi-nguoi-dung.md) | Email vòng đời người dùng | P1 | Backend | 5 | T-003 | Chưa bắt đầu |
+| [T-014](tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md) | Tích hợp OpenRouter, chọn model theo gói | P0 | Backend | 2 | T-004 | Đang làm |
 
 ## Giai đoạn 2 (tuần 6-14): Nâng nền tảng và giảm nợ kỹ thuật
 
