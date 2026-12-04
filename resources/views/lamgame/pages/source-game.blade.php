@@ -245,8 +245,8 @@
                 <a href="{{ route('lamgame.ai-tools') }}" class="sg-tag">🤖 AI Tools</a>
                 <a href="{{ route('mini-game.index') }}" class="sg-tag">{{ __('lamgame.catalog.link_play') }}</a>
                 <a href="{{ route('lamgame.thue-team-dev') }}" class="sg-tag">{{ __('lamgame.catalog.link_hire') }}</a>
-                <a href="/khoa-hoc/unity" class="sg-tag">{{ __('lamgame.catalog.link_unity') }}</a>
-                <a href="/khoa-hoc/unreal" class="sg-tag">{{ __('lamgame.catalog.link_unreal') }}</a>
+                <a href="/learn/unity" class="sg-tag">{{ __('lamgame.catalog.link_unity') }}</a>
+                <a href="/blog?tag=unreal-engine" class="sg-tag">{{ __('lamgame.catalog.link_unreal') }}</a>
                 <a href="{{ route('seller.register') }}" class="sg-tag">🏪 Đăng ký Seller</a>
                 <a href="{{ route('employer.register') }}" class="sg-tag">🏢 Đăng tuyển dụng</a>
             </div>

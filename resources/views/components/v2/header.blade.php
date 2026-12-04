@@ -110,14 +110,14 @@
                 {{-- Mobile hamburger --}}
                 <button @click="mobileOpen = !mobileOpen" class="lg-v2-nav__hamburger">
                     <svg x-show="!mobileOpen" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-                    <svg x-show="mobileOpen" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    <svg x-show="mobileOpen" x-cloak width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
             </div>
         </nav>
     </div>
 
-    {{-- Mobile Drawer --}}
-    <div x-show="mobileOpen" x-transition:enter="transition ease-out duration-200" x-transition:leave="transition ease-in duration-150" class="lg-v2-nav__mobile-drawer">
+    {{-- Mobile Drawer. T-111: x-cloak hides it until Alpine starts (it pushed the page down ~490px on first paint, CLS 0.5) --}}
+    <div x-show="mobileOpen" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:leave="transition ease-in duration-150" class="lg-v2-nav__mobile-drawer">
         <a href="/" class="lg-v2-nav__mobile-link">🏠 Trang chủ</a>
         <a href="{{ route('lamgame.source-game') }}" class="lg-v2-nav__mobile-link">🎮 Source Game</a>
         <a href="{{ route('lamgame.ai-chat') }}" class="lg-v2-nav__mobile-link">🤖 {{ __('lamgame.nav.ai') }}</a>
@@ -135,7 +135,7 @@
     </div>
 
     {{-- Search Modal (Ctrl+K) --}}
-    <div x-show="searchOpen" x-transition @keydown.escape.window="searchOpen = false" @keydown.ctrl.k.window.prevent="searchOpen = !searchOpen" class="lg-v2-search-modal" @click.self="searchOpen = false">
+    <div x-show="searchOpen" x-cloak x-transition @keydown.escape.window="searchOpen = false" @keydown.ctrl.k.window.prevent="searchOpen = !searchOpen" class="lg-v2-search-modal" @click.self="searchOpen = false">
         <div class="lg-v2-search-modal__content">
             <div class="lg-v2-search-modal__input-wrap">
                 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>

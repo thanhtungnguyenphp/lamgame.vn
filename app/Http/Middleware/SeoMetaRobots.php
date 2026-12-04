@@ -129,6 +129,18 @@ class SeoMetaRobots
             return redirect($khoaHocRedirects[$path], 301);
         }
 
+        // T-111 (owner, 03/12/2026): the courses feature no longer exists. /khoa-hoc and every other
+        // /khoa-hoc/* page go to the learning hub; Unity/Godot to their pillar pages.
+        if ($path === 'khoa-hoc' || str_starts_with($path, 'khoa-hoc/')) {
+            $target = match ($path) {
+                'khoa-hoc/unity' => '/learn/unity',
+                'khoa-hoc/godot' => '/learn/godot',
+                default          => '/learn',
+            };
+
+            return redirect($target, 301);
+        }
+
         // Exact match ghost URLs → proper 404
         if (in_array($path, $this->soft404Urls)) {
             abort(404);

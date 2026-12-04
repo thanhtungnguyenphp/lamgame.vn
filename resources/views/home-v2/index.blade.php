@@ -22,7 +22,7 @@
             <div class="lg-v2-hero__media">
                 {{-- Video --}}
                 <div class="lg-v2-hero__video" data-video-id="uGaXgHTvzAw" onclick="lgLoadHeroVideo(this)">
-                    <img src="https://img.youtube.com/vi/uGaXgHTvzAw/sddefault.jpg" alt="LamGame Marketplace" loading="eager" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/uGaXgHTvzAw/hqdefault.jpg';">
+                    <img src="https://img.youtube.com/vi/uGaXgHTvzAw/sddefault.jpg" alt="LamGame Marketplace" loading="eager" fetchpriority="high" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/uGaXgHTvzAw/hqdefault.jpg';">
                     <button class="lg-v2-hero__play-btn" type="button" aria-label="Phát video">
                         <svg width="48" height="48" fill="white" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     </button>

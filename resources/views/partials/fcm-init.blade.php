@@ -1,5 +1,7 @@
 {{-- Firebase Cloud Messaging — Push Notification Setup --}}
-@if(config('firebase.web'))
+{{-- T-111: only for logged-in customers (guests downloaded ~30 KB of Firebase that did nothing; registration
+     below is customer-only and the page reloads after login) --}}
+@if(config('firebase.web') && auth()->guard('customer')->check())
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js';

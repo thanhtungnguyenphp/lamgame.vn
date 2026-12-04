@@ -126,7 +126,7 @@
                 @if(count($sourceGame['images']) > 0)
                 <div class="sd-gallery__main">
                     <button type="button" class="sd-gallery__zoom" onclick="openSourceLightbox(document.getElementById('main-image').src)" aria-label="Phóng to ảnh sản phẩm">
-                        <img id="main-image" src="{{ $sourceGame['images'][0]['url'] }}" alt="Ảnh gameplay {{ $sourceGame['title'] }}">
+                        <img id="main-image" src="{{ $sourceGame['images'][0]['url'] }}" alt="Ảnh gameplay {{ $sourceGame['title'] }}" fetchpriority="high" decoding="async">{{-- T-111: LCP image --}}
                     </button>
                 </div>
                 @if(count($sourceGame['images']) > 1)

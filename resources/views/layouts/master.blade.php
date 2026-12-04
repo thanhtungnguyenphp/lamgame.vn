@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" data-theme="dark">
 <head>
-    <style>html,body{background:#070B14;color:#F5F7FA}</style>
+    <style>html,body{background:#070B14;color:#F5F7FA}[x-cloak]{display:none!important}</style>{{-- T-111: x-cloak for the v2 header (mobile drawer pushed the page ~490px on first paint) --}}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">

@@ -70,7 +70,7 @@
     <div class="bl-container">
         <a href="{{ route('lamgame.blog') }}/{{ $featuredBlog->slug }}" class="bl-featured">
             <div class="bl-featured__img">
-                <img src="{{ $featuredBlog->featured_image }}" alt="{{ $featuredBlog->name }}" loading="lazy">
+                <img src="{{ $featuredBlog->featured_image }}" alt="{{ $featuredBlog->name }}" loading="eager" fetchpriority="high" decoding="async">{{-- T-111: LCP image, must not be lazy --}}
                 <div class="bl-featured__overlay"></div>
             </div>
             <div class="bl-featured__body">
@@ -110,7 +110,7 @@
             @forelse($blogs as $blog)
             <a href="{{ route('lamgame.blog') }}/{{ $blog->slug }}" class="bl-card">
                 <div class="bl-card__img">
-                    <img src="{{ $blog->featured_image }}" alt="{{ $blog->name }}" loading="lazy">
+                    <img src="{{ $blog->featured_image }}" alt="{{ $blog->name }}" @if($loop->index < 2) loading="eager" fetchpriority="high" @else loading="lazy" @endif decoding="async">{{-- T-111: first cards can be the mobile LCP --}}
                     <span class="bl-badge">{{ $blog->category->name ?? '' }}</span>
                 </div>
                 <div class="bl-card__body">

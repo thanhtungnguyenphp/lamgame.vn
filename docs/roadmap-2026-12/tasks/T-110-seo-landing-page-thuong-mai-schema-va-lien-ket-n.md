@@ -28,6 +28,9 @@ Tăng lượt hiển thị và click từ Google cho các từ khóa có ý đ�
 - [ ] Theo dõi theo tuần: lượt hiển thị, click, vị trí trung bình cho nhóm từ khóa mục tiêu; cập nhật nội dung các trang tụt hạng.
 - [ ] Giữ AdSense có kiểm soát (consent đã có) và đo ảnh hưởng đến tốc độ.
 
+- [ ] Rà soát cảnh báo Search Console: Coverage, Core Web Vitals, Mobile Usability (chuyển từ T-111 ngày 04/12/2026; chủ dự án đang quản lý Search Console).
+- [ ] Thêm `/ai-tools` vào sitemap (chưa từng có; chuyển từ T-017).
+
 ## Tiêu chí nghiệm thu
 
 - [ ] 15 landing page đã xuất bản và được index (kiểm tra bằng Search Console).
