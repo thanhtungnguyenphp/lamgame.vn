@@ -7,8 +7,8 @@
 | Team gợi ý | Frontend + SEO |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Chưa bắt đầu |
-| Người nhận | (điền khi giao việc) |
+| Trạng thái | Đang làm (bắt đầu 03/12/2026) |
+| Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
 
@@ -20,6 +20,14 @@ Loại bỏ các lỗi kỹ thuật dễ sửa đang làm giảm chất lượng
 - `/khoa-hoc` trả 404 vì chỉ có route `khoa-hoc/{slug}`.
 - HTML trang chủ khoảng 96 KB, không được Cloudflare cache (`cache-control: no-cache, private`).
 - Máy chủ gốc phản hồi các trang chính trong khoảng 0,1-0,15 giây (đo ngày 02/12/2026).
+
+## Quyết định của chủ dự án (03/12/2026)
+
+1. Làm phần favicon.
+2. `/khoa-hoc`: chức năng khóa học không còn, chuyển hướng 301.
+3. Cache HTML: chủ dự án tự bật Cloudflare Cache Rule sau (task này chỉ ghi hướng dẫn).
+4. Tối ưu tốc độ 5 trang chính.
+5. Rà Search Console: chuyển sang task sau (T-110).
 
 ## Việc cần làm
 

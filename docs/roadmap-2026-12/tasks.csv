@@ -22,7 +22,7 @@ T-107,Tuyển và onboard seller,Giai đoạn 1 (tuần 2-5),P1,Backend + Produc
 T-108,Sửa luồng subscription PayPal và đặt paywall,Giai đoạn 1 (tuần 2-5),P0,Backend + Frontend,6,T-004;T-103,tasks/T-108-sua-luong-subscription-paypal-va-dat-paywall.md,"Code xong, chờ 1 thanh toán thật"
 T-109,Tập trung công cụ AI chủ lực và kiểm soát chi phí,Giai đoạn 1 (tuần 2-5),P1,Backend + Product,4,T-004,tasks/T-109-tap-trung-cong-cu-ai-chu-luc-va-kiem-soat-chi-ph.md,Chưa bắt đầu
 T-110,"SEO: landing page thương mại, schema và liên kết nội bộ",Giai đoạn 1 (tuần 2-5),P0,SEO + Frontend,6,T-106,tasks/T-110-seo-landing-page-thuong-mai-schema-va-lien-ket-n.md,Chưa bắt đầu
-T-111,SEO kỹ thuật: các lỗi nhỏ và tốc độ,Giai đoạn 1 (tuần 2-5),P1,Frontend + SEO,2,,tasks/T-111-seo-ky-thuat-cac-loi-nho-va-toc-do.md,Chưa bắt đầu
+T-111,SEO kỹ thuật: các lỗi nhỏ và tốc độ,Giai đoạn 1 (tuần 2-5),P1,Frontend + SEO,2,,tasks/T-111-seo-ky-thuat-cac-loi-nho-va-toc-do.md,Đang làm
 T-112,Email vòng đời người dùng,Giai đoạn 1 (tuần 2-5),P1,Backend,5,T-003,tasks/T-112-email-vong-doi-nguoi-dung.md,Chưa bắt đầu
 T-014,"Tích hợp OpenRouter, chọn model theo gói",Giai đoạn 1 (tuần 2-5),P0,Backend,2,T-004,tasks/T-014-tich-hop-openrouter-chon-model-theo-goi.md,"Xong (03/12/2026), đã thử qua HTTP thật"
 T-015,Tăng tốc AI Chat và trải nghiệm chờ,Giai đoạn 1 (tuần 2-5),P0,Backend + Frontend,1,T-014,tasks/T-015-tang-toc-ai-chat-va-trai-nghiem-cho.md,Xong (03/12/2026)
