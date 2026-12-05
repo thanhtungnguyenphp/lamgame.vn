@@ -7,7 +7,7 @@
 | Team gợi ý | Backend + Frontend |
 | Ước lượng | 2 người-ngày (ước lượng thô) |
 | Phụ thuộc | Không |
-| Trạng thái | Mã và dọn dữ liệu xong (02/12/2026). Còn: khóa Turnstile (chờ chủ dự án), theo dõi 7 ngày tới 09/12/2026 |
+| Trạng thái | Mã, dọn dữ liệu và Turnstile xong (05/12/2026). Còn: theo dõi tới 09/12/2026 |
 | Người nhận | Kiro (làm cùng chủ dự án) |
 
 ## Mục tiêu
@@ -49,7 +49,7 @@ Mọi tài khoản bot đều có `is_verified = 0` và `status = 0`, đúng v�
 | Honeypot | Trường ẩn `company_url`. Bot điền vào sẽ nhận phản hồi "thành công" giả, không tạo tài khoản, không gửi email. |
 | Thời gian điền form | Trường ẩn `form_token` (thời điểm render, mã hóa bằng app key). Gửi dưới 3 giây là bot (từ chối im lặng). Thiếu token hoặc quá 24 giờ thì báo "Biểu mẫu đã hết hạn" để người thật tải lại. |
 | Tên ngẫu nhiên | Họ và tên đều khớp `^[a-z]{8,}$` thì từ chối im lặng. |
-| Turnstile | Có sẵn mã, **chưa bật**: cần `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY`. Nếu Cloudflare lỗi, cho qua (không chặn người thật). |
+| Turnstile | **Đã bật 05/12/2026** (widget `lamgame-register`, chế độ Managed, hostname `lamgame.vn`). Key nằm trong `.env`, không commit. Nếu Cloudflare lỗi, form vẫn cho qua (không chặn người thật). |
 | Link xác minh | Ký HMAC-SHA256 trên `id|email|expires` bằng app key và bắt buộc có hạn 24 giờ. Trước đây là `sha1(email)` (ai cũng tính được) và hạn là tùy chọn. Không người thật nào bị ảnh hưởng: chỉ 2 tài khoản bot đang chờ xác minh lúc đổi. |
 | Đo lường | Mỗi lần chặn được đếm theo ngày trong cache (`auth_abuse_blocked:<lý do>:<ngày>`) và ghi vào `storage/logs/auth-guard.log` (lý do, đường dẫn, IP, domain email). |
 | Dọn dữ liệu | Lệnh `php artisan customers:prune-unverified [--days=7] [--bots-only] [--force]`. Mặc định chỉ chạy thử, luôn ghi danh sách ra `storage/logs/prune-customers-*.csv`, bỏ qua tài khoản được bất kỳ bảng nào tham chiếu, `--force` đòi backup DB mới hơn 24 giờ. |
@@ -108,6 +108,19 @@ Các file CSV trong `storage/logs/` chứa email, chỉ dùng để duyệt; nê
 - `app/Http/Middleware/GuardAuthAbuse.php`
 - `app/Console/Commands/PruneUnverifiedCustomers.php`
 - `resources/views/partials/anti-bot-fields.blade.php`
+
+## Cập nhật 05/12/2026: bật Turnstile
+
+- Chủ dự án tạo widget trên Cloudflare. Đã thêm `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY` vào `.env` (sao lưu `.env` trước ở `/root/lamgame-cleanup-2026-12-02/env.before-turnstile-*`), rồi chạy `config:cache` và restart `lg-php`.
+- Kiểm tra:
+  - Cloudflare `siteverify` với token giả trả `invalid-input-response`, tức secret hợp lệ.
+  - `/auth/register` hiện widget đúng Site Key và nạp `challenges.cloudflare.com/turnstile/v0/api.js`.
+  - Gửi form đủ CSRF, `form_token` và honeypot nhưng không có `cf-turnstile-response` bị chặn: 302 kèm thông báo "Không xác minh được bạn là người thật", `auth-guard.log` ghi `reason: turnstile`, không tạo tài khoản.
+- Log cùng ngày: 1 bot thật bị chặn bởi honeypot lúc 07:56.
+- **Việc của chủ dự án:**
+  - Secret Key đã được dán vào chat. Nên vào Cloudflare, chọn Turnstile, chọn widget, rồi **Rotate Secret Key**, cập nhật `TURNSTILE_SECRET_KEY` trong `.env`, chạy `docker exec lg-php php artisan config:cache` và `docker restart lg-php`.
+  - Đăng ký thử 1 tài khoản bằng email thật để xác nhận người thật đi qua được và nhận email xác minh.
+- **Đóng task sau ngày 09/12/2026** nếu số tài khoản bot mới về 0 (`php artisan customers:prune-unverified --bots-only --days=1` ở chế độ xem trước).
 
 ---
 Tài liệu gốc: [README](../README.md) | [Đánh giá](../00-ASSESSMENT.md) | [Danh sách task](../TASKS.md)

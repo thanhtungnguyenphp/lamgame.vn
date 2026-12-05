@@ -10,7 +10,7 @@ Cột Team là gợi ý. File `tasks.csv` cùng thư mục dùng để nhập v�
 | Chỉ số | Giá trị |
 |---|---|
 | Task xong | 17 trên 42 (T-001, T-002, T-004, T-006, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-019, T-020, T-101, T-103, T-111), 29 trên 153,5 người-ngày |
-| Task đang làm | 3 (T-108: chờ 1 thanh toán thật; T-005: chờ 2 báo cáo tuần; T-003: còn Turnstile và theo dõi tới 09/12/2026) |
+| Task đang làm | 3 (T-108: chờ 1 thanh toán thật; T-005: chờ 2 báo cáo tuần; T-003: Turnstile đã bật, theo dõi tới 09/12/2026) |
 | Task chưa bắt đầu | 20 |
 | Task tạm hoãn hoặc chờ | 2 (T-007 tạm hoãn; T-102 chờ chủ dự án chọn cổng) |
 
@@ -41,7 +41,7 @@ Tổng ước lượng: 18 người-ngày.
 |---|---|---|---|---|---|---|
 | [T-001](tasks/T-001-va-lo-hong-xoa-banner-khong-can-dang-nhap.md) | Vá lỗ hổng xóa banner không cần đăng nhập | P0 | Backend | 0,5 | - | Xong phần vá, còn 2 mục theo dõi |
 | [T-002](tasks/T-002-cap-nhat-cac-goi-php-co-lo-hong-bao-mat.md) | Cập nhật các gói PHP có lỗ hổng bảo mật | P0 | Backend | 3 | - | Xong đợt 1 (còn 4 gói cần đổi constraint) |
-| [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Mã và dọn dữ liệu xong, còn Turnstile và theo dõi tới 09/12 |
+| [T-003](tasks/T-003-chan-bot-dang-ky-tai-khoan.md) | Chặn bot đăng ký tài khoản | P0 | Backend + Frontend | 2 | - | Turnstile đã bật 05/12; theo dõi tới 09/12 |
 | [T-004](tasks/T-004-sua-ai-tools-chay-duoc-tu-dau-den-cuoi.md) | Sửa AI Tools chạy được từ đầu đến cuối | P0 | Backend | 3 | - | Xong (02/12/2026), qua OpenRouter |
 | [T-005](tasks/T-005-do-luong-doanh-thu-va-pheu-chuyen-doi.md) | Đo lường doanh thu và phễu chuyển đổi | P0 | Backend + Product | 3 | - | Code xong, chờ 2 báo cáo tuần (08/12, 15/12) |
 | [T-006](tasks/T-006-sua-trung-ten-route-lamgame-ai-subscribe-de-rout.md) | Sửa trùng tên route `lamgame.ai-subscribe` để `route:cache` chạy được | P1 | Backend | 0,5 | - | Xong (02/12/2026) |
