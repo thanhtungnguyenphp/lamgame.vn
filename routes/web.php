@@ -98,6 +98,13 @@ Route::get('dieu-khoan-ai', fn() => view('lamgame.pages.legal.ai-terms'))->name(
 // Lotto Live app — Privacy Policy & Account Deletion (Google Play requirement)
 Route::get('page/chinh-sach-bao-mat-lotto-live', fn() => view('lamgame.pages.legal.lotto-privacy'))->name('legal.lotto-privacy');
 
+// Domino Club app — Privacy Policy & Terms of Service (Google Play / App Store requirement)
+Route::get('privacy-policy-domino-club', fn() => view('lamgame.pages.legal.domino-privacy'))->name('legal.domino-privacy');
+Route::get('terms-of-service-domino-club', fn() => view('lamgame.pages.legal.domino-terms'))->name('legal.domino-terms');
+// Alias paths for app store deep-link convenience
+Route::get('page/chinh-sach-bao-mat-domino-club', fn() => view('lamgame.pages.legal.domino-privacy'))->name('legal.domino-privacy-vi');
+Route::get('page/dieu-khoan-su-dung-domino-club', fn() => view('lamgame.pages.legal.domino-terms'))->name('legal.domino-terms-vi');
+
 // ============================================================================
 // PILLAR PAGES — Topic Clusters
 // ============================================================================

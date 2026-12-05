@@ -18,6 +18,15 @@ Route::get('page/chinh-sach-bao-mat-lotto-live', fn() => view('lamgame.pages.leg
     ->name('legal.lotto-privacy');
 
 /**
+ * Domino Club — Privacy Policy & Terms of Service (Google Play / App Store requirement).
+ * Must be declared BEFORE the generic page/{slug} CMS route.
+ */
+Route::get('page/chinh-sach-bao-mat-domino-club', fn() => view('lamgame.pages.legal.domino-privacy'))
+    ->name('legal.domino-privacy-page');
+Route::get('page/dieu-khoan-su-dung-domino-club', fn() => view('lamgame.pages.legal.domino-terms'))
+    ->name('legal.domino-terms-page');
+
+/**
  * CMS pages.
  */
 Route::get('page/{slug}', [PageController::class, 'view'])

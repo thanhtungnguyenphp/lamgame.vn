@@ -57,12 +57,24 @@ class GenerateSitemap extends Command
     {
         $sitemap = Sitemap::create();
 
+        // Core pages
         $sitemap->add(Url::create('/')->setLastModificationDate(Carbon::now())->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)->setPriority(1.0));
         $sitemap->add(Url::create('/viec-lam-game')->setLastModificationDate(Carbon::now())->setChangeFrequency(Url::CHANGE_FREQUENCY_HOURLY)->setPriority(0.9));
         $sitemap->add(Url::create('/blog')->setLastModificationDate(Carbon::now())->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)->setPriority(0.9));
         $sitemap->add(Url::create('/forum')->setLastModificationDate(Carbon::now())->setChangeFrequency(Url::CHANGE_FREQUENCY_HOURLY)->setPriority(0.8));
         $sitemap->add(Url::create('/source-game')->setLastModificationDate(Carbon::now())->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)->setPriority(0.8));
         $sitemap->add(Url::create('/lien-he')->setLastModificationDate(Carbon::now())->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY)->setPriority(0.5));
+
+        // Legal pages — Lotto Live (Google Play requirement)
+        $lottoPolicyDate = Carbon::parse('2026-11-20');
+        $sitemap->add(Url::create('/page/chinh-sach-bao-mat-lotto-live')->setLastModificationDate($lottoPolicyDate)->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY)->setPriority(0.4));
+
+        // Legal pages — Domino Club (Google Play / App Store requirement)
+        $dominoLegalDate = Carbon::parse('2026-11-27');
+        $sitemap->add(Url::create('/privacy-policy-domino-club')->setLastModificationDate($dominoLegalDate)->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY)->setPriority(0.4));
+        $sitemap->add(Url::create('/terms-of-service-domino-club')->setLastModificationDate($dominoLegalDate)->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY)->setPriority(0.4));
+        $sitemap->add(Url::create('/page/chinh-sach-bao-mat-domino-club')->setLastModificationDate($dominoLegalDate)->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY)->setPriority(0.4));
+        $sitemap->add(Url::create('/page/dieu-khoan-su-dung-domino-club')->setLastModificationDate($dominoLegalDate)->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY)->setPriority(0.4));
 
         $sitemap->writeToFile(public_path('sitemap-pages.xml'));
         $this->info("✅ Pages sitemap generated");
