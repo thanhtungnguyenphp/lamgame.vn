@@ -218,6 +218,8 @@
                 </div>
             </div>
 
+            @include('partials.turnstile-widget'){{-- T-003: verify on sign-in too --}}
+
             <button type="submit" class="btn-primary" id="loginBtn">
                 Đăng nhập
             </button>

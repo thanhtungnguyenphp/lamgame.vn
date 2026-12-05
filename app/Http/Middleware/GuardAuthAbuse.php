@@ -76,6 +76,12 @@ class GuardAuthAbuse
             }
         }
 
+        // Both web sign-in forms render partials/turnstile-widget.blade.php (owner request, 05/12/2026).
+        // The JSON login API (checkout modal, mobile apps) cannot show a widget and keeps the rate limits only.
+        if ($request->is('auth/login', 'customer/login') && config('services.turnstile.secret') && ! $this->turnstileOk($request)) {
+            return $this->visibleReject($request, 'turnstile_login', 'Không xác minh được bạn là người thật. Vui lòng thử lại.');
+        }
+
         return $next($request);
     }
 

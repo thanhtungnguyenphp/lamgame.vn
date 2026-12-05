@@ -120,6 +120,14 @@ Các file CSV trong `storage/logs/` chứa email, chỉ dùng để duyệt; nê
 - **Việc của chủ dự án:**
   - Secret Key đã được dán vào chat. Nên vào Cloudflare, chọn Turnstile, chọn widget, rồi **Rotate Secret Key**, cập nhật `TURNSTILE_SECRET_KEY` trong `.env`, chạy `docker exec lg-php php artisan config:cache` và `docker restart lg-php`.
   - Đăng ký thử 1 tài khoản bằng email thật để xác nhận người thật đi qua được và nhận email xác minh.
+- **Bật thêm ở màn hình đăng nhập (05/12/2026, chủ dự án yêu cầu):**
+  - Partial mới `partials/turnstile-widget.blade.php`, dùng chung cho form đăng ký (`anti-bot-fields`) và 2 form đăng nhập: `/auth/login` (`auth/login.blade.php`) và `/customer/login` (Bagisto `customers/sign-in.blade.php`).
+  - `GuardAuthAbuse` kiểm tra token với `POST auth/login` và `POST customer/login`. Thiếu hoặc sai token thì báo "Không xác minh được bạn là người thật" và ghi log `turnstile_login`. Cloudflare lỗi thì vẫn cho qua.
+  - API đăng nhập JSON (`api/customer/login`, popup đăng nhập ở checkout, app mobile) không hiện được widget, nên chỉ có giới hạn số lần thử như trước.
+  - Kiểm tra:
+    - 4 trang (`/auth/login`, `/customer/login`, `/login`, `/auth/register`) đều có widget và script.
+    - Trên Chrome thật, widget vẽ được trong form (cả form Vue của Bagisto) và có ô `cf-turnstile-response`.
+    - `POST` đăng nhập không có token ở cả 2 form bị chặn (302 kèm thông báo), `auth-guard.log` ghi `turnstile_login`.
 - **Đóng task sau ngày 09/12/2026** nếu số tài khoản bot mới về 0 (`php artisan customers:prune-unverified --bots-only --days=1` ở chế độ xem trước).
 
 ---

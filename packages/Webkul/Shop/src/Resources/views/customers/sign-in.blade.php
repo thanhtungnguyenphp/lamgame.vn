@@ -130,6 +130,9 @@
                         </div>
                     </div>
 
+                    {{-- T-003: Cloudflare Turnstile (lamgame) --}}
+                    @include('partials.turnstile-widget')
+
                     <!-- Captcha -->
                     @if (core()->getConfigData('customer.captcha.credentials.status'))
                         <div class="mt-5 flex">
